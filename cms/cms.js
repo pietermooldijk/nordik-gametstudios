@@ -1,6 +1,10 @@
 /**
- * Gamet Studios CMSS — Aufgeräumter Single-Sidebar Visual Editor & Multi-Site Framework
+ * Gamet Studios Nordik — Aufgeräumter Single-Sidebar Visual Editor & Multi-Site Framework
  */
+
+const NORDIK_LOGO_SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2500 510.13" fill="currentColor" role="img" aria-label="Gamet Studios Nordik"><polygon points="1633.05 503.32 1755.35 503.32 2081.79 7.56 1959.56 7.56 1633.05 503.32"/><path d="M1634.07,122.78q-28.93-55.36-82.63-85.12t-128.18-29.76h-149.04v495.42h147.38q75.48,0,129.51-29.76,54.03-29.75,82.96-85.28,28.93-55.53,28.93-133Q1663,178.14,1634.07,122.78ZM1545.62,346.38q-16.29,35.59-48.71,52.54-32.42,16.95-80.3,16.96h-40.98V95.35h41.65q47.54,0,79.63,16.96,32.08,16.95,48.55,52.36,16.46,35.42,16.46,90.61Q1561.92,310.81,1545.62,346.38Z"/><polygon points="267.71 312.47 107.45 9.22 102.18 9.22 86.78 9.22 0 9.22 0 501.67 102.18 501.67 102.18 198.18 262.56 501.67 267.71 501.67 273.89 501.67 369.88 501.67 369.88 9.22 267.71 9.22 267.71 312.47"/><path d="M1108.85,501.67h113.26l-93.49-195.51c46.54-22.9,81.18-70.8,81.18-144.53,0-88.86-60.55-152.35-160.83-152.35h-185.79v492.45h102.17v-179.75h57.58L1108.85,501.67ZM965.35,96.1h74.68c37.73,0,67.07,25.89,68.02,69.53.95,43.69-28.06,71.95-64.04,71.95h-78.66V96.1Z"/><path d="M617.32,0c-155.16.55-196.23,133.1-196.23,255.07,0,132.53,44.86,254.55,196.23,255.06,151.37-.51,196.24-122.53,196.24-255.06C813.56,133.1,772.49.55,617.32,0ZM617.32,421.44c-79.78-.72-92.12-89.78-92.39-166.37-.27-77.13,13.9-167.27,92.39-167.27s92.66,90.14,92.39,167.27C709.44,331.66,697.11,420.72,617.32,421.44Z"/><polygon points="2382.16 503.32 2500 503.32 2323.76 224.05 2481.78 7.56 2366.71 7.56 2217.22 212.38 2217.22 7.57 2115.04 7.57 2115.04 503.32 2217.22 503.32 2217.22 370.02 2264.22 305.63 2382.16 503.32"/></svg>';
+
+const NORDIK_SYSTEM_LOGO_SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 4000 524.16" fill="currentColor" role="img" aria-label="Gamet Studios Nordik System"><polygon points="1677.96 517.16 1803.62 517.16 2139.04 7.77 2013.45 7.77 1677.96 517.16"/><path d="M1679,126.15q-29.72-56.88-84.9-87.45t-131.7-30.58h-153.14v509.04h151.43q77.55,0,133.07-30.57,55.52-30.57,85.24-87.63,29.73-57.06,29.73-136.66Q1708.73,183.04,1679,126.15ZM1588.13,355.91q-16.75,36.56-50.05,53.98-33.31,17.42-82.51,17.42h-42.11V97.97h42.79q48.85,0,81.83,17.42,32.96,17.43,49.87,53.81,16.92,36.39,16.92,93.1Q1604.87,319.36,1588.13,355.91Z"/><polygon points="275.07 321.06 110.4 9.47 104.99 9.47 89.17 9.47 0 9.47 0 515.46 104.99 515.46 104.99 203.63 269.78 515.46 275.07 515.46 281.42 515.46 380.05 515.46 380.05 9.47 275.07 9.47 275.07 321.06"/><path d="M1139.34,515.46h116.37l-96.05-200.88c47.81-23.53,83.41-72.75,83.41-148.5,0-91.31-62.22-156.54-165.25-156.54h-190.91v505.99h104.99v-184.7h59.16L1139.34,515.46ZM991.9,98.74h76.73c38.77,0,68.91,26.6,69.89,71.44.97,44.9-28.83,73.94-65.8,73.94h-80.82V98.74Z"/><path d="M634.3,0c-159.43.56-201.64,136.76-201.64,262.08,0,136.18,46.11,261.55,201.64,262.08,155.53-.53,201.63-125.9,201.63-262.08C835.93,136.76,793.73.56,634.3,0ZM634.3,433.03c-81.98-.74-94.66-92.25-94.93-170.95-.28-79.24,14.27-171.87,94.93-171.87s95.21,92.63,94.93,171.87C728.95,340.78,716.28,432.29,634.3,433.03Z"/><polygon points="2447.66 517.16 2568.75 517.16 2387.66 230.21 2550.02 7.77 2431.79 7.77 2278.19 218.22 2278.19 7.78 2173.2 7.78 2173.2 517.16 2278.19 517.16 2278.19 380.2 2326.48 314.03 2447.66 517.16"/><g><path d="M2829.22,261.68q-5.96-5.13-13.88-8.65t-17.1-5.57l-13.2-3.23q-6.06-1.46-11.43-3.66-5.38-2.2-8.61-5.77-3.22-3.57-3.22-8.94,0-4.89,2.78-8.7,2.79-3.81,8.17-5.96,5.37-2.15,12.9-2.16,11.14,0,17.84,4.79,6.69,4.79,7.48,13.59h28.83q-.2-12.8-6.94-22.63-6.74-9.82-18.77-15.34-12.02-5.52-28.15-5.53-15.83,0-28.2,5.48-12.36,5.47-19.45,15.35-7.09,9.87-7.09,23.06,0,15.84,10.46,25.47,10.46,9.62,28.94,14.12l16.03,4.01q8.01,1.85,13.58,4.3,5.57,2.44,8.56,5.81,2.98,3.37,2.98,8.36,0,5.57-3.33,9.78-3.32,4.2-9.23,6.49-5.92,2.3-13.93,2.3-8.02,0-14.37-2.44-6.36-2.44-10.17-7.38-3.81-4.94-4.39-12.27h-29.04q.39,15.45,7.63,26,7.23,10.56,20.18,15.94,12.95,5.37,30.45,5.37,17.69,0,30.3-5.37,12.61-5.38,19.26-15.2,6.64-9.83,6.64-23.02,0-9.19-3.27-16.23Q2835.18,266.81,2829.22,261.68Z"/><path d="M3022.01,231.23q-3.62,6.75-6.45,13.49c-.87,2.08-1.76,4.37-2.66,6.83-.92-2.42-1.82-4.68-2.71-6.73q-2.94-6.75-6.75-13.59l-24.63-45.35h-34.9l53.96,90.9v54.74h29.71v-54.74l53.08-90.9h-34.8L3022.01,231.23Z"/><path d="M3284.79,261.68q-5.96-5.13-13.88-8.65t-17.11-5.57l-13.19-3.23q-6.06-1.46-11.44-3.66-5.37-2.2-8.6-5.77-3.22-3.57-3.23-8.94,0-4.89,2.79-8.7,2.78-3.81,8.16-5.96,5.38-2.15,12.91-2.16,11.14,0,17.83,4.79,6.7,4.79,7.48,13.59h28.84q-.2-12.8-6.94-22.63-6.75-9.82-18.77-15.34-12.02-5.52-28.15-5.53-15.84,0-28.2,5.48-12.37,5.47-19.45,15.35-7.09,9.87-7.09,23.06,0,15.84,10.46,25.47,10.46,9.62,28.93,14.12l16.03,4.01q8.02,1.85,13.59,4.3,5.57,2.44,8.55,5.81,2.98,3.37,2.98,8.36,0,5.57-3.32,9.78-3.32,4.2-9.24,6.49-5.91,2.3-13.92,2.3-8.02,0-14.37-2.44-6.36-2.44-10.17-7.38-3.81-4.94-4.4-12.27h-29.03q.39,15.45,7.63,26,7.23,10.56,20.18,15.94,12.95,5.37,30.45,5.37,17.69,0,30.3-5.37,12.61-5.38,19.25-15.2,6.65-9.83,6.65-23.02,0-9.19-3.27-16.23Q3290.75,266.81,3284.79,261.68Z"/><polygon points="3400.56 210.61 3445.13 210.61 3445.13 331.52 3475.04 331.52 3475.04 210.61 3519.51 210.61 3519.51 185.88 3400.56 185.88 3400.56 210.61"/><polygon points="3658.93 270.14 3721.49 270.14 3721.49 245.8 3658.93 245.8 3658.93 210.61 3726.57 210.61 3726.57 185.88 3629.12 185.88 3629.12 331.52 3726.77 331.52 3726.77 306.79 3658.93 306.79 3658.93 270.14"/><path d="M3954.06,185.88l-23.26,66.86q-1.47,4.69-3.38,12.22t-3.86,16.12q-1.89,8.33-3.55,16.14-1.68-7.93-3.58-16.33-1.96-8.6-3.86-16.03-1.91-7.43-3.38-12.12l-23.65-66.86h-45.74v145.64h29.61v-68.62q0-4.98-.14-12.17-.15-7.18-.39-15.54-.25-8.36-.45-16.67c-.04-2.02-.09-3.96-.13-5.87.65,2.48,1.31,4.97,1.99,7.49q2.35,8.65,4.64,16.76,2.3,8.12,4.35,14.81,2.06,6.7,3.52,11.19l24.54,68.62h25.12l24.14-68.62q1.47-4.49,3.52-11.29,2.05-6.79,4.35-14.9,2.29-8.12,4.54-16.77,1.11-4.24,2.11-8.35c-.04,2.4-.09,4.85-.15,7.38q-.2,8.35-.44,16.61-.24,8.27-.39,15.4-.15,7.13-.15,11.92v68.62h30.01v-145.64H3954.06Z"/></g></svg>';
 
 const COOLICONS = {
   dashboard: '<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>',
@@ -325,12 +329,16 @@ async function loadAll() {
   state.totpEnabled = Boolean(data.totpEnabled);
   state.users = data.users || [];
   state.systemSettings = data.systemSettings || { discord_webhook_url: '', discord_role_id: '', site_url: '' };
+  const serverUiTheme = data.uiTheme || state.systemSettings?.nordik_ui_theme;
+  if (serverUiTheme === 'nordic' || serverUiTheme === 'default') {
+    applyNordikUiTheme(serverUiTheme);
+  }
   renderApp();
   } catch (err) {
     hideCmsSplash();
     const root = document.getElementById('gs-cms-app');
     if (root) {
-      root.innerHTML = `<div class="cms-login"><div class="cms-login__card"><h2>CMSS-Ladefehler</h2><p style="color:var(--danger); font-size:13px;">${esc(err?.message || 'Unbekannter Fehler')}</p><button type="button" class="btn btn--primary" onclick="location.reload()">Neu laden</button></div></div>`;
+      root.innerHTML = `<div class="cms-login"><div class="cms-login__card"><h2>Nordik-Ladefehler</h2><p style="color:var(--danger); font-size:13px;">${esc(err?.message || 'Unbekannter Fehler')}</p><button type="button" class="btn btn--primary" onclick="location.reload()">Neu laden</button></div></div>`;
     }
   }
 }
@@ -502,8 +510,8 @@ function renderApp() {
       root.innerHTML = `
         <div class="cms-login">
           <div class="cms-login__card">
-            <img class="cms-login__logo" src="/assets/icons/gs_logo_small_white.png" alt="Gamet Studios" />
-            <h1 style="font-family:var(--font-display); font-size:1.35rem; margin-bottom:0.35rem;">Gamet Studios CMSS ${verVal ? `<span style="font-size:0.85rem; color:var(--fg-subtle); font-weight:500;">v${esc(verVal)}</span>` : ''}</h1>
+            <div class="cms-login__logo">${NORDIK_SYSTEM_LOGO_SVG}</div>
+            <h1 style="font-family:var(--font-display); font-size:1.35rem; margin-bottom:0.35rem;">Gamet Studios Nordik ${verVal ? `<span style="font-size:0.85rem; color:var(--fg-subtle); font-weight:500;">v${esc(verVal)}</span>` : ''}</h1>
             <p style="color:var(--fg-muted); font-size:13px; margin-bottom:1.5rem;">
               Willkommen! Es gibt noch keinen Account für diese Webseite. Lege jetzt den ersten Administrator-Account an.
             </p>
@@ -521,7 +529,7 @@ function renderApp() {
                 <input type="password" name="password" minlength="8" required />
               </div>
               <div id="cms-login-err" style="color:var(--danger); font-size:12px; display:none;"></div>
-              <button type="submit" class="btn btn--primary" style="width:100%; margin-top:0.25rem;">Account anlegen & CMSS starten</button>
+              <button type="submit" class="btn btn--primary" style="width:100%; margin-top:0.25rem;">Account anlegen & Nordik starten</button>
             </form>
           </div>
         </div>
@@ -569,7 +577,7 @@ function renderApp() {
         }
         if (btn) {
           btn.disabled = false;
-          btn.textContent = 'Account anlegen & CMSS starten';
+          btn.textContent = 'Account anlegen & Nordik starten';
         }
       });
       return;
@@ -623,8 +631,8 @@ function renderApp() {
     root.innerHTML = `
       <div class="cms-login">
         <div class="cms-login__card">
-          <img class="cms-login__logo" src="/assets/icons/gs_logo_small_white.png" alt="Gamet Studios" />
-          <h1 style="font-family:var(--font-display); font-size:1.35rem; margin-bottom:0.35rem;">Gamet Studios CMSS ${verVal ? `<span style="font-size:0.85rem; color:var(--fg-subtle); font-weight:500;">v${esc(verVal)}</span>` : ''}</h1>
+          <div class="cms-login__logo">${NORDIK_SYSTEM_LOGO_SVG}</div>
+          <h1 style="font-family:var(--font-display); font-size:1.35rem; margin-bottom:0.35rem;">Gamet Studios Nordik ${verVal ? `<span style="font-size:0.85rem; color:var(--fg-subtle); font-weight:500;">v${esc(verVal)}</span>` : ''}</h1>
           <p style="color:var(--fg-muted); font-size:13px; margin-bottom:1.5rem;">
             ${oidcReady
               ? 'Melde dich zentral über <strong>Authentik SSO</strong> an, um Seiten, Übergänge, Journal-Posts, Postfach und Einstellungen zu verwalten.'
@@ -735,9 +743,8 @@ function renderApp() {
     <div class="cms-shell">
       <header class="cms-topbar">
         <div class="cms-topbar__left" style="flex-shrink:0; gap:0.5rem;">
-          <a href="/de/" class="cms-brand" style="gap:0.45rem; white-space:nowrap;">
-            <img src="/assets/icons/gs_logo_small_white.png" alt="Gamet Studios" />
-            <span>CMSS</span>
+          <a href="/de/" class="cms-brand" style="gap:0.45rem; white-space:nowrap;" title="Gamet Studios Nordik">
+            <span class="nordik-logo-mark">${NORDIK_LOGO_SVG}</span>
           </a>
           <button type="button" id="cms-changelog-btn" title="System-Version &amp; Neuigkeiten anzeigen" style="display:inline-flex; align-items:center; gap:0.25rem; background:var(--bg-card); border:1px solid var(--border); border-radius:99px; padding:0.18rem 0.55rem; font-size:11px; color:var(--fg-muted); font-weight:600; cursor:pointer; white-space:nowrap;">
             v${esc(verVal)}
@@ -792,7 +799,7 @@ function renderApp() {
           <div id="cms-update-banner" style="display:flex; align-items:center; justify-content:space-between; gap:0.75rem; padding:0.45rem 1.25rem; background:rgba(45,205,255,0.12); border-bottom:1px solid rgba(45,205,255,0.35); font-size:12.5px;">
             <div style="display:flex; align-items:center; gap:0.5rem;">
               ${ci('rocket', 15)}
-              <span><strong>Neues CMSS-Update v${esc(updVer)}</strong> verfügbar${upd.latestTitle ? ` (${esc(upd.latestTitle)})` : ''} — deine Version: v${esc(upd.localVersion || verVal)}</span>
+              <span><strong>Neues Nordik-Update v${esc(updVer)}</strong> verfügbar${upd.latestTitle ? ` (${esc(upd.latestTitle)})` : ''} — deine Version: v${esc(upd.localVersion || verVal)}</span>
             </div>
             <div style="display:flex; align-items:center; gap:0.45rem;">
               ${admin ? `<button type="button" class="btn btn--primary btn--sm" id="cms-banner-remote-update">Jetzt automatisch updaten</button>` : ''}
@@ -896,7 +903,7 @@ function renderApp() {
       return;
     }
     state.user = null;
-    toast('✓ Aus dem Gamet Studios CMSS abgemeldet');
+    toast('✓ Aus Gamet Studios Nordik abgemeldet');
     renderApp();
   });
 
@@ -938,11 +945,23 @@ function applyCmsTheme(mode) {
   } catch { /* ignore */ }
 }
 
+function applyNordikUiTheme(style) {
+  const s = style === 'nordic' ? 'nordic' : 'default';
+  document.documentElement.setAttribute('data-ui-theme', s);
+  try {
+    localStorage.setItem('gs_nordik_ui_theme', s);
+  } catch { /* ignore */ }
+}
+
 (() => {
   try {
     const saved = localStorage.getItem('gs_cms_theme');
     if (saved === 'light' || saved === 'dark') {
       document.documentElement.setAttribute('data-theme', saved);
+    }
+    const savedUi = localStorage.getItem('gs_nordik_ui_theme');
+    if ((savedUi === 'nordic' || savedUi === 'default') && !document.documentElement.getAttribute('data-ui-theme')) {
+      document.documentElement.setAttribute('data-ui-theme', savedUi);
     }
   } catch { /* ignore */ }
 })();
@@ -980,10 +999,10 @@ function showOnboardingModal(forceConsent = false) {
       <div class="cms-onb-card">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:1rem; margin-bottom:1rem;">
           <div style="display:flex; align-items:center; gap:0.65rem;">
-            <img src="/assets/icons/gs_logo_small_white.png" alt="Gamet Studios" style="height:1.65rem; width:auto; ${chosenTheme === 'light' ? 'filter:invert(1);' : ''}" />
+            <div class="nordik-logo-mark" style="height:1.25rem; color:${chosenTheme === 'light' ? '#1d1b47' : '#ffffff'};">${NORDIK_LOGO_SVG}</div>
             <div>
               <div style="font-size:11px; text-transform:uppercase; letter-spacing:0.08em; color:var(--accent); font-weight:700;">Schritt ${step} von 3</div>
-              <div style="font-size:16px; font-weight:700;">Gamet Studios CMSS Onboarding</div>
+              <div style="font-size:16px; font-weight:700;">Gamet Studios Nordik Onboarding</div>
             </div>
           </div>
           ${canClose ? `<button type="button" class="cms-modal__close" id="cms-onb-close" aria-label="Schließen">✕</button>` : `<span style="font-size:11px; color:var(--fg-subtle); border:1px solid var(--border); border-radius:99px; padding:0.2rem 0.6rem;">Pflicht-Einwilligung</span>`}
@@ -997,13 +1016,13 @@ function showOnboardingModal(forceConsent = false) {
           <div style="display:flex; flex-direction:column; gap:1rem;">
             <h2 style="margin:0; font-size:22px;">Datenschutz &amp; System-Einwilligung</h2>
             <p style="margin:0; font-size:13.5px; color:var(--fg-muted); line-height:1.6;">
-              Bevor sich das CMSS mit dem <strong>Gamet Studios Masterserver</strong> oder dem <strong>Cloud Core</strong> verbindet, lies bitte diesen Hinweis und bestätige ihn:
+              Bevor sich Nordik mit dem <strong>Gamet Studios Masterserver</strong> oder dem <strong>Cloud Core</strong> verbindet, lies bitte diesen Hinweis und bestätige ihn:
             </p>
             <div style="padding:1rem 1.1rem; border:1px solid rgba(var(--accent-rgb),0.35); border-radius:12px; background:rgba(var(--accent-rgb),0.06); font-size:13px; line-height:1.6; display:flex; flex-direction:column; gap:0.55rem;">
               <div>• <strong>Zugriff &amp; Prüfung:</strong> Gamet Studios kann diese Webseite zu Support-, Lizenz- und Sicherheitszwecken aufrufen.</div>
               <div>• <strong>IP-Speicherung:</strong> Die IP-Adresse und Domain dieser Webseite werden auf dem Gamet Studios Masterserver gespeichert.</div>
-              <div>• <strong>Remote-Sperre:</strong> Bei Lizenzverstößen oder Sicherheitsvorfällen kann Gamet Studios diese CMSS-Instanz jederzeit remote sperren.</div>
-              <div>• <strong>Keine Vorab-Verbindung:</strong> Erst nach deiner Einwilligung verbindet sich das CMSS mit Masterserver &amp; Cloud Core und wird freigeschaltet.</div>
+              <div>• <strong>Remote-Sperre:</strong> Bei Lizenzverstößen oder Sicherheitsvorfällen kann Gamet Studios diese Nordik-Instanz jederzeit remote sperren.</div>
+              <div>• <strong>Keine Vorab-Verbindung:</strong> Erst nach deiner Einwilligung verbindet sich Nordik mit Masterserver &amp; Cloud Core und wird freigeschaltet.</div>
             </div>
             <label style="display:flex; align-items:flex-start; gap:0.6rem; cursor:pointer; font-size:13px; padding:0.65rem 0.85rem; border:1px solid var(--border); border-radius:10px; background:var(--bg-card);">
               <input type="checkbox" id="cms-onb-consent-chk" ${state.masterConsent ? 'checked' : ''} style="margin-top:0.2rem;" />
@@ -1195,7 +1214,7 @@ function showChangelogModal(markSeenOnClose = true) {
         </div>
         <button type="button" id="cms-cl-close-x" class="cms-icon-btn" style="font-size:1.25rem;">×</button>
       </div>
-      <h2 style="font-family:var(--font-display); font-size:1.2rem; margin:0 0 0.85rem;">${esc(latest.title || 'Neues CMSS-Update')}</h2>
+      <h2 style="font-family:var(--font-display); font-size:1.2rem; margin:0 0 0.85rem;">${esc(latest.title || 'Neues Nordik-Update')}</h2>
       <ul style="margin:0 0 1.15rem; padding-left:1.2rem; display:flex; flex-direction:column; gap:0.45rem; font-size:13px; color:var(--fg-muted); line-height:1.5;">
         ${(latest.changes || []).map((c) => `<li>${esc(c)}</li>`).join('')}
       </ul>
@@ -1323,14 +1342,14 @@ function renderDashboardSidebar(sidebar) {
         <div style="font-size:11px; text-transform:uppercase; letter-spacing:0.06em; color:var(--fg-subtle);">Willkommen zurück</div>
         <h2 style="font-family:var(--font-display); font-size:1.25rem; margin:0.15rem 0 0.25rem;">Hallo, ${esc(state.user?.name || 'Team')}</h2>
         <div style="font-size:12px; color:var(--fg-muted);">
-          Rolle: <strong>${admin ? 'Admin' : 'Editor'}</strong> · CMSS <strong>v${esc(verVal)}</strong> · Tipp: <code>⌘K</code> / <code>Strg+K</code>
+          Rolle: <strong>${admin ? 'Admin' : 'Editor'}</strong> · Nordik <strong>v${esc(verVal)}</strong> · Tipp: <code>⌘K</code> / <code>Strg+K</code>
         </div>
       </div>
 
       ${upd.hasUpdate ? `
         <div class="cms-upload-box" style="border-color:rgba(45,205,255,0.55); background:rgba(45,205,255,0.08);">
           <div style="font-size:12.5px; font-weight:700; color:#2dcdff; margin-bottom:0.25rem; display:flex; align-items:center; gap:0.4rem;">
-            ${ci('rocket', 15)} Neues CMSS-Update verfügbar (v${esc(upd.latestVersion || '')})
+            ${ci('rocket', 15)} Neues Nordik-Update verfügbar (v${esc(upd.latestVersion || '')})
           </div>
           <div style="font-size:12px; color:var(--fg-muted); line-height:1.45; margin-bottom:0.65rem;">
             ${upd.latestTitle ? `<strong>${esc(upd.latestTitle)}</strong><br/>` : ''}
@@ -1602,7 +1621,7 @@ function renderPagesOverview(sidebar) {
     };
     state.pagesDe[slug] = {
       hero: { eyebrow: name, title: name, subtitle: 'Willkommen auf der neuen Seite.' },
-      text: { eyebrow: 'Überblick', title: 'Inhalt der Seite', body: ['Bearbeite diesen Text direkt im Gamet Studios CMSS.'] },
+      text: { eyebrow: 'Überblick', title: 'Inhalt der Seite', body: ['Bearbeite diesen Text direkt in Gamet Studios Nordik.'] },
     };
     state.pagesEn[slug] = JSON.parse(JSON.stringify(state.pagesDe[slug]));
     state.selectedPageKey = slug;
@@ -1690,7 +1709,7 @@ function defaultBlockData(blockType) {
   if (blockType === 'video') return { blockType: 'video', title: '', videoUrl: '', caption: '' };
   if (blockType === 'buttons') return { blockType: 'buttons', align: 'center', buttons: [{ label: 'Mehr erfahren', href: '/de/', style: 'primary' }] };
   if (blockType === 'quote') return { blockType: 'quote', quote: 'Gutes Design entsteht, wenn Form und Funktion zusammenfinden.', author: 'Gamet Studios' };
-  if (blockType === 'faq') return { blockType: 'faq', title: 'Häufige Fragen', items: [{ q: 'Wie funktioniert das?', a: 'Du kannst jede Frage direkt im CMSS anpassen.' }] };
+  if (blockType === 'faq') return { blockType: 'faq', title: 'Häufige Fragen', items: [{ q: 'Wie funktioniert das?', a: 'Du kannst jede Frage direkt in Nordik anpassen.' }] };
   if (blockType === 'spacer') return { blockType: 'spacer', height: 'md', line: true };
   return { blockType: 'text', eyebrow: '', title: 'Neuer Textblock', body: ['Schreibe hier deinen Absatz.'], align: 'left' };
 }
@@ -4252,7 +4271,7 @@ function renderInboxSidebar(sidebar) {
         </div>
 
         <div class="cms-field">
-          <label>Öffentliche Webseiten-URL <span class="hint">für den Direktlink zum CMSS</span></label>
+          <label>Öffentliche Webseiten-URL <span class="hint">für den Direktlink zu Nordik</span></label>
           <input
             type="url"
             id="cms-sys-site-url"
@@ -4561,7 +4580,7 @@ function renderInboxSidebar(sidebar) {
 
           <div class="cms-field">
             <label>Issuer / Discovery URL <span class="hint">aus Authentik-Provider</span></label>
-            <input type="url" id="cms-oidc-issuer" value="${esc(sys.oidc_issuer || '')}" placeholder="https://auth.deine-domain.de/application/o/gamet-cmss/" />
+            <input type="url" id="cms-oidc-issuer" value="${esc(sys.oidc_issuer || '')}" placeholder="https://auth.deine-domain.de/application/o/gamet-nordik/" />
           </div>
 
           <div class="cms-field">
@@ -4575,13 +4594,13 @@ function renderInboxSidebar(sidebar) {
           </div>
 
           <div class="cms-field">
-            <label>Admin-Gruppe <span class="hint">Vollzugriff (optional, z. B. cmss-admins)</span></label>
-            <input type="text" id="cms-oidc-admin-group" value="${esc(sys.oidc_admin_group || '')}" placeholder="z. B. cmss-admins" />
+            <label>Admin-Gruppe <span class="hint">Vollzugriff (optional, z. B. nordik-admins)</span></label>
+            <input type="text" id="cms-oidc-admin-group" value="${esc(sys.oidc_admin_group || '')}" placeholder="z. B. nordik-admins" />
           </div>
 
           <div class="cms-field">
-            <label>Editor-Gruppe <span class="hint">nur Inhalte & Postfach (optional, z. B. cmss-editors)</span></label>
-            <input type="text" id="cms-oidc-editor-group" value="${esc(sys.oidc_editor_group || '')}" placeholder="z. B. cmss-editors" />
+            <label>Editor-Gruppe <span class="hint">nur Inhalte & Postfach (optional, z. B. nordik-editors)</span></label>
+            <input type="text" id="cms-oidc-editor-group" value="${esc(sys.oidc_editor_group || '')}" placeholder="z. B. nordik-editors" />
           </div>
 
           <div class="cms-field">
@@ -5293,12 +5312,12 @@ function renderFrameworkSidebar(sidebar) {
   } else {
     body.innerHTML = `
       <div class="cms-upload-box">
-        <div style="font-size:13px; font-weight:600; color:#fff; display:flex; align-items:center; gap:0.4rem;">${ci('sparkles', 15)} Blanko GS CMSS Framework Export (.zip)</div>
+        <div style="font-size:13px; font-weight:600; color:#fff; display:flex; align-items:center; gap:0.4rem;">${ci('sparkles', 15)} Blanko Gamet Studios Nordik Framework Export (.zip)</div>
         <p style="font-size:12px; color:var(--fg-muted); line-height:1.5; margin:0;">
-          Exportiert eine komplett eigenständige, leere Starter-Webseite inkl. <strong>SETUP.md</strong>, 3 Platzhalter-Seiten, <strong>leerer Datenbank (0 Accounts → automatischer Admin-Aufsetz-Screen)</strong> und allen aktuellen CMSS-Features.
+          Exportiert eine komplett eigenständige, leere Starter-Webseite inkl. <strong>SETUP.md</strong>, 3 Platzhalter-Seiten, <strong>leerer Datenbank (0 Accounts → automatischer Admin-Aufsetz-Screen)</strong> und allen aktuellen Nordik-Features.
         </p>
         <a href="/api/cms.php?action=export_blanko_framework_zip" class="btn btn--primary btn--sm" style="width:100%; justify-content:center; text-decoration:none;">
-          ${ci('download', 14)} Blanko GS CMSS Framework (.zip) herunterladen
+          ${ci('download', 14)} Blanko Gamet Studios Nordik Framework (.zip) herunterladen
         </a>
       </div>
 
@@ -5306,7 +5325,7 @@ function renderFrameworkSidebar(sidebar) {
         <div class="cms-upload-box" style="border-color:rgba(45,205,255,0.35);">
           <div style="font-size:13px; font-weight:600; color:#fff; display:flex; align-items:center; gap:0.4rem;">${ci('wrench', 15)} Gamet Studios Engine-Basis (.zip)</div>
           <p style="font-size:12px; color:var(--fg-muted); line-height:1.5; margin:0;">
-            Exportiert nur die reine <strong>App-Engine</strong> (<code>includes/engine.php</code>, <code>api/app.php</code>, <code>assets/js/core/engine.js</code>, Auth/OIDC, SQLite App-Store &amp; Beispiel-App unter <code>apps/example-notes/</code>) für eigene Projekte ohne CMSS-Seiteninhalte.
+            Exportiert nur die reine <strong>App-Engine</strong> (<code>includes/engine.php</code>, <code>api/app.php</code>, <code>assets/js/core/engine.js</code>, Auth/OIDC, SQLite App-Store &amp; Beispiel-App unter <code>apps/example-notes/</code>) für eigene Projekte ohne Nordik-Seiteninhalte.
           </p>
           <a href="/api/cms.php?action=export_engine_zip" class="btn btn--secondary btn--sm" style="width:100%; justify-content:center; text-decoration:none;">
             ${ci('download', 14)} Standalone Engine (.zip) herunterladen
@@ -5330,7 +5349,7 @@ function renderFrameworkSidebar(sidebar) {
       </div>
 
       <div class="cms-upload-box" style="border-color:rgba(186,82,186,0.45);">
-        <div style="font-size:13px; font-weight:600; color:#fff;">${ci('bolt', 14)} Schlaues CMSS Core-Update (.zip)</div>
+        <div style="font-size:13px; font-weight:600; color:#fff;">${ci('bolt', 14)} Schlaues Nordik Core-Update (.zip)</div>
         <p style="font-size:12px; color:var(--fg-muted); line-height:1.5; margin:0;">
           Der <strong>einfachste Weg für Framework-Updates</strong>: Exportiere hier die reinen Systemordner (<code>cms/</code>, <code>api/</code>, <code>includes/</code>, <code>assets/js/</code>, <code>assets/css/</code>, <code>tools/</code>, <code>admin/</code>) ohne Daten/Bilder/Datenbank — und spiele sie auf jeder anderen Seite ein, ohne dass deren Inhalte überschrieben werden.
         </p>
@@ -5340,7 +5359,7 @@ function renderFrameworkSidebar(sidebar) {
         <div class="cms-field" style="margin-top:0.25rem;">
           <label>Core-Update-ZIP einspielen</label>
           <input type="file" id="cms-import-core-zip" accept=".zip" />
-          <span class="hint" id="cms-core-zip-status">Deine Webseite bleibt zu 100 % erhalten – nur das CMSS-System wird aktualisiert.</span>
+          <span class="hint" id="cms-core-zip-status">Deine Webseite bleibt zu 100 % erhalten – nur das Nordik-System wird aktualisiert.</span>
         </div>
       </div>
 
@@ -5369,50 +5388,96 @@ function renderFrameworkSidebar(sidebar) {
       </details>
     `;
 
-    document.getElementById('cms-import-full-zip')?.addEventListener('change', async (e) => {
-      const file = e.target.files?.[0];
+    const openZipConfirmModal = (title, description, file, confirmLabel, onConfirm) => {
+      document.getElementById('cms-zip-confirm-modal')?.remove();
+      const sizeKb = Math.max(1, Math.round((file.size || 0) / 1024));
+      const modal = document.createElement('div');
+      modal.id = 'cms-zip-confirm-modal';
+      modal.className = 'cms-modal';
+      modal.innerHTML = `
+        <div class="cms-modal__backdrop" data-zip-cancel></div>
+        <div class="cms-modal__card" style="width:min(440px,100%); padding:1.4rem 1.5rem;">
+          <div class="cms-modal__head" style="margin-bottom:0.75rem;">
+            <strong style="font-size:15px;">${esc(title)}</strong>
+            <button type="button" class="cms-modal__close" data-zip-cancel aria-label="Schließen">✕</button>
+          </div>
+          <p style="font-size:13px; color:var(--fg-muted); line-height:1.55; margin:0 0 0.85rem;">${esc(description)}</p>
+          <div style="font-size:12px; padding:0.55rem 0.75rem; border-radius:8px; background:var(--bg); border:1px solid var(--border); margin-bottom:1.1rem; word-break:break-all;">
+            <strong>${esc(file.name)}</strong> <span style="color:var(--fg-subtle);">(${sizeKb} KB)</span>
+          </div>
+          <div style="display:flex; justify-content:flex-end; gap:0.5rem;">
+            <button type="button" class="btn btn--secondary btn--sm" data-zip-cancel>Abbrechen</button>
+            <button type="button" class="btn btn--primary btn--sm" id="cms-zip-confirm-go">${esc(confirmLabel)}</button>
+          </div>
+        </div>
+      `;
+      document.body.appendChild(modal);
+      const close = () => modal.remove();
+      modal.querySelectorAll('[data-zip-cancel]').forEach((b) => b.addEventListener('click', close));
+      modal.querySelector('#cms-zip-confirm-go')?.addEventListener('click', () => {
+        close();
+        onConfirm();
+      });
+    };
+
+    document.getElementById('cms-import-full-zip')?.addEventListener('change', (e) => {
+      const input = e.target;
+      const file = input.files?.[0];
       if (!file) return;
-      if (!confirm('Möchtest du dieses komplette ZIP-Backup wirklich einspielen? Bestehende Inhalte, Medien und die Datenbank werden durch das Backup ersetzt.')) {
-        e.target.value = '';
-        return;
-      }
-      const statusEl = document.getElementById('cms-full-zip-status');
-      try {
-        const res = await uploadZipFile(file, 'full', (pct) => {
-          if (statusEl) statusEl.textContent = `Spielt Backup ein (${pct}%)…`;
-        });
-        toast(`✓ Backup eingespielt (${res.extractedCount} Dateien)! Seite wird neu geladen…`);
-        setTimeout(() => location.reload(), 1200);
-      } catch (err) {
-        if (statusEl) statusEl.textContent = 'Fehler: ' + err.message;
-        toast('Fehler: ' + err.message);
-      }
+      input.value = '';
+      openZipConfirmModal(
+        'Komplettes ZIP-Backup einspielen?',
+        'Bestehende Inhalte, Medien und die Datenbank werden durch den Inhalt dieses Backups ersetzt.',
+        file,
+        'Backup jetzt einspielen',
+        async () => {
+          const statusEl = document.getElementById('cms-full-zip-status');
+          if (statusEl) statusEl.textContent = 'Spielt Backup ein (0%)…';
+          try {
+            const res = await uploadZipFile(file, 'full', (pct) => {
+              if (statusEl) statusEl.textContent = `Spielt Backup ein (${pct}%)…`;
+            });
+            toast(`✓ Backup eingespielt (${res.extractedCount} Dateien)! Seite wird neu geladen…`);
+            setTimeout(() => location.reload(), 1200);
+          } catch (err) {
+            if (statusEl) statusEl.textContent = 'Fehler: ' + err.message;
+            toast('Fehler: ' + err.message);
+          }
+        }
+      );
     });
 
-    document.getElementById('cms-import-core-zip')?.addEventListener('change', async (e) => {
-      const file = e.target.files?.[0];
+    document.getElementById('cms-import-core-zip')?.addEventListener('change', (e) => {
+      const input = e.target;
+      const file = input.files?.[0];
       if (!file) return;
-      if (!confirm('CMSS Framework-Core-Update jetzt einspielen? Alle Systemdateien werden aktualisiert, deine Inhalte, Bilder und Datenbank bleiben erhalten.')) {
-        e.target.value = '';
-        return;
-      }
-      const statusEl = document.getElementById('cms-core-zip-status');
-      try {
-        const res = await uploadZipFile(file, 'core', (pct) => {
-          if (statusEl) statusEl.textContent = `Installiert Core-Update (${pct}%)…`;
-        });
-        toast(`✓ Core-Update installiert (${res.extractedCount} Systemdateien)! Lade CMSS neu…`);
-        setTimeout(() => location.reload(), 1200);
-      } catch (err) {
-        if (statusEl) statusEl.textContent = 'Fehler: ' + err.message;
-        toast('Fehler: ' + err.message);
-      }
+      input.value = '';
+      openZipConfirmModal(
+        'Nordik Core-Update einspielen?',
+        'Alle Systemdateien werden aktualisiert. Deine Seiteninhalte, Bilder und Datenbank bleiben zu 100 % erhalten.',
+        file,
+        'Core-Update installieren',
+        async () => {
+          const statusEl = document.getElementById('cms-core-zip-status');
+          if (statusEl) statusEl.textContent = 'Installiert Core-Update (0%)…';
+          try {
+            const res = await uploadZipFile(file, 'core', (pct) => {
+              if (statusEl) statusEl.textContent = `Installiert Core-Update (${pct}%)…`;
+            });
+            toast(`✓ Core-Update installiert (${res.extractedCount} Systemdateien)! Lade Nordik neu…`);
+            setTimeout(() => location.reload(), 1200);
+          } catch (err) {
+            if (statusEl) statusEl.textContent = 'Fehler: ' + err.message;
+            toast('Fehler: ' + err.message);
+          }
+        }
+      );
     });
 
     document.getElementById('cms-export-bundle')?.addEventListener('click', () => {
       const ver = String(state.site.version ?? '1.0').replace(/^v/i, '') || '1.0';
       const bundle = {
-        framework: `Gamet Studios CMSS v${ver}`,
+        framework: `Gamet Studios Nordik v${ver}`,
         exportedAt: new Date().toISOString(),
         site: state.site,
         layout: state.layout,
@@ -5492,17 +5557,53 @@ function renderFrameworkSidebar(sidebar) {
     const snaps = state.snapshots || [];
     const logs = state.auditLog || [];
 
+    const currentUiTheme = (document.documentElement.getAttribute('data-ui-theme') || state.systemSettings?.nordik_ui_theme || 'default') === 'nordic' ? 'nordic' : 'default';
+
     body.innerHTML = `
       ${state.hasControlHub ? `
         <div class="cms-upload-box" style="border-color:rgba(45,205,255,0.45);">
           <div style="font-size:12px; color:var(--fg-muted); margin-bottom:0.5rem;">
-            <strong>${ci('shield', 14)} CMSS Control Hub</strong> — Alle verbundenen Webseiten ansehen, anpingen oder remote sperren/freigeben.
+            <strong>${ci('shield', 14)} Nordik Control Hub</strong> — Alle verbundenen Webseiten ansehen, anpingen oder remote sperren/freigeben.
           </div>
           <a href="/control/" class="btn btn--primary btn--sm" style="width:100%; justify-content:center; text-decoration:none;">
             ${ci('shield', 14)} Control Hub öffnen (/control/)
           </a>
         </div>
       ` : ''}
+      <details class="cms-acc" open>
+        <summary><span style="display:inline-flex;align-items:center;gap:0.4rem;">${ci('sparkles', 14)} System-Oberfläche (Farbwelt)</span><span>▾</span></summary>
+        <div class="cms-acc__body">
+          <p style="font-size:12px; color:var(--fg-muted); margin:0 0 0.65rem; line-height:1.5;">
+            Wähle das Farbdesign für die Nordik-Oberfläche (gilt für Light &amp; Dark Mode im System — die öffentliche Webseite bleibt unberührt).
+          </p>
+          <div class="cms-grid-2">
+            <button type="button" class="nordik-theme-card ${currentUiTheme === 'default' ? 'is-active' : ''}" data-nordik-ui-theme="default">
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:0.4rem;">
+                <strong style="font-size:12.5px;">Studio Standard</strong>
+                <span class="nordik-theme-swatches">
+                  <span class="nordik-theme-swatch" style="background:#0a0a0b;"></span>
+                  <span class="nordik-theme-swatch" style="background:#f6f6f8;"></span>
+                  <span class="nordik-theme-swatch" style="background:#ba52ba;"></span>
+                </span>
+              </div>
+              <span style="font-size:11px; color:var(--fg-muted); line-height:1.4;">Klassisches dunkles &amp; helles System-Design.</span>
+            </button>
+            <button type="button" class="nordik-theme-card ${currentUiTheme === 'nordic' ? 'is-active' : ''}" data-nordik-ui-theme="nordic">
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:0.4rem;">
+                <strong style="font-size:12.5px;">Nordik-Farbwelt</strong>
+                <span class="nordik-theme-swatches">
+                  <span class="nordik-theme-swatch" style="background:#0b0e17;"></span>
+                  <span class="nordik-theme-swatch" style="background:#f4f6fa;"></span>
+                  <span class="nordik-theme-swatch" style="background:#1d1b47;"></span>
+                  <span class="nordik-theme-swatch" style="background:#7db4ff;"></span>
+                </span>
+              </div>
+              <span style="font-size:11px; color:var(--fg-muted); line-height:1.4;">Fjord Night (Dark) &amp; Oslo Snow mit Nordik-Blau (Light).</span>
+            </button>
+          </div>
+        </div>
+      </details>
+
       <details class="cms-acc" open>
         <summary><span style="display:inline-flex;align-items:center;gap:0.4rem;">${ci('wrench', 14)} Wartungsmodus</span><span>▾</span></summary>
         <div class="cms-acc__body">
@@ -5659,6 +5760,31 @@ function renderFrameworkSidebar(sidebar) {
       } else {
         toast('❌ ' + (d.error || '2FA Setup fehlgeschlagen'));
       }
+    });
+
+    body.querySelectorAll('[data-nordik-ui-theme]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const chosen = btn.getAttribute('data-nordik-ui-theme') === 'nordic' ? 'nordic' : 'default';
+        applyNordikUiTheme(chosen);
+        state.systemSettings = { ...(state.systemSettings || {}), nordik_ui_theme: chosen };
+        body.querySelectorAll('[data-nordik-ui-theme]').forEach((b) => {
+          b.classList.toggle('is-active', b.getAttribute('data-nordik-ui-theme') === chosen);
+        });
+        try {
+          await fetch('/api/cms.php', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': state.csrf },
+            body: JSON.stringify({
+              action: 'save_system_settings',
+              csrf: state.csrf,
+              systemSettings: { nordik_ui_theme: chosen },
+            }),
+          });
+          toast(chosen === 'nordic' ? '✓ Nordik-Farbwelt (Fjord Night / Oslo Snow) aktiviert' : '✓ Studio Standard-Design aktiviert');
+        } catch {
+          toast('⚠ Lokal umgeschaltet, Speichern fehlgeschlagen');
+        }
+      });
     });
 
     document.getElementById('cms-totp-enable-btn')?.addEventListener('click', async () => {
@@ -6655,7 +6781,7 @@ function buildCommandCatalog() {
     {
       icon: ci('external', 15),
       title: 'Abmelden / Ausloggen',
-      subtitle: 'Beendet die aktuelle CMSS-Sitzung',
+      subtitle: 'Beendet die aktuelle Nordik-Sitzung',
       category: 'Konto',
       synonyms: ['logout', 'ausloggen', 'abmelden', 'sign out', 'sitzung beenden'],
       run: () => document.getElementById('cms-logout-btn')?.click(),
@@ -6797,7 +6923,7 @@ function buildCommandCatalog() {
     if (state.hasControlHub) {
       cmds.push({
         icon: ci('shield', 15),
-        title: 'CMSS Control Hub öffnen (/control/)',
+        title: 'Nordik Control Hub öffnen (/control/)',
         subtitle: 'Alle verbundenen Instanzen ansehen, anpingen oder sperren',
         category: 'System (Admin)',
         synonyms: ['control hub', 'notschalter', 'instanzen', 'lizenzen', 'remote'],

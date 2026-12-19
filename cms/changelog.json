@@ -1,6 +1,30 @@
 {
-  "latestId": "1.7.0",
+  "latestId": "1.8.1",
   "releases": [
+    {
+      "id": "1.8.1",
+      "version": "1.8.1",
+      "type": "update",
+      "title": "Gamet Studios Nordik v1.8.1 — Optionale Nordik-Farbwelt (Fjord Night & Oslo Snow)",
+      "date": "2026-12-18",
+      "changes": [
+        "Neue optionale System-Farbwelt unter System → Betrieb: Umschaltbar zwischen „Studio Standard“ und der skandinavischen „Nordik-Farbwelt“ (Fjord Night im Dark Mode, Oslo Snow mit Nordik-Blau #1d1b47 im Light Mode).",
+        "Sofortige Live-Vorschau ohne Neuladen, dauerhafte Speicherung in der SQLite-Datenbank und automatische Übernahme auf Login-Screen, Splash-Screen und Admin-Dashboard."
+      ]
+    },
+    {
+      "id": "1.8.0",
+      "version": "1.8",
+      "type": "update",
+      "title": "Gamet Studios Nordik v1.8 — Neues Nordik Rebranding & System-Design",
+      "date": "2026-12-18",
+      "changes": [
+        "Offizielles Rebranding: Gamet Studios CMSS heißt ab sofort Gamet Studios Nordik.",
+        "Fest integriertes Nordik-Logo im System-Header sowie Nordik-System-Logo auf dem Login-Screen — automatisch in Weiß im Dark Mode und im Nordik-Blau (#1d1b47) im Light Mode.",
+        "Weißes Nordik-Icon als eigenes System-Favicon für die Nordik-Oberfläche; das Kunden-Favicon auf der öffentlichen Webseite bleibt vollständig unberührt.",
+        "Integritätsgeschützte System-Logos: Alle Nordik-Systemlogos sind direkt im signierten Core verankert und werden automatisch per Core-Update verteilt."
+      ]
+    },
     {
       "id": "1.7.0",
       "version": "1.7",

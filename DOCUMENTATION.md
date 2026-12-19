@@ -1,4 +1,4 @@
-# Gamet Studios CMSS — Dokumentation (v1.4)
+# Gamet Studios Nordik — Dokumentation (v1.8)
 
 Vollständiges Handbuch für Redakteure und Administratoren.  
 Für die Erstinstallation siehe [`SETUP.md`](SETUP.md) · Lizenzbedingungen siehe [`LICENSE`](LICENSE) · Kurzüberblick siehe [`README.md`](README.md).
@@ -7,7 +7,7 @@ Für die Erstinstallation siehe [`SETUP.md`](SETUP.md) · Lizenzbedingungen sieh
 
 ## 1. System-Überblick
 
-Das **Gamet Studios CMSS** besteht aus zwei klar getrennten Schichten:
+Das **Gamet Studios Nordik** besteht aus zwei klar getrennten Schichten:
 1. **Systemkern (updatefähig per Core-Update):** `cms/`, `api/`, `includes/`, `assets/js/`, `assets/css/`, `tools/`, `admin/`, `.htaccess`
 2. **Deine Inhalte & Daten (bleiben bei Updates erhalten):** `data/`, `assets/images/`, `assets/icons/`, `storage/`, `de/`, `en/`
 
@@ -19,10 +19,10 @@ Das **Gamet Studios CMSS** besteht aus zwei klar getrennten Schichten:
 Direkt nach dem Login unter `/cms` landest du auf dem **Start-Dashboard** mit:
 - Schnellstatistiken (Seiten, Projekte, Mitglieder, Journal-Posts, ungelesene Postfach-Nachrichten, Medien)
 - Direktaktionen (*Seiten bearbeiten*, *Neuer Blogpost*, *Design & Marke*, *System & Backups*)
-- **Automatischer Update-Benachrichtigung:** Sobald auf `gametstudios.media` eine neuere CMSS-Version verfügbar ist, erscheint ein Hinweis-Banner mit direktem Link zum Discord (`https://dsc.gg/gametstudios`).
+- **Automatischer Update-Benachrichtigung:** Sobald auf `gametstudios.media` eine neuere Nordik-Version verfügbar ist, erscheint ein Hinweis-Banner mit direktem Link zum Discord (`https://dsc.gg/gametstudios`).
 
 ### Siri-Style Command Palette (`Cmd + K` / `Strg + K`)
-Drücke überall im CMSS **`Cmd + K`** (Mac) bzw. **`Strg + K`** (Windows/Linux), um Aktionen per natürlicher Sprache auszuführen, z. B.:
+Drücke überall in Nordik **`Cmd + K`** (Mac) bzw. **`Strg + K`** (Windows/Linux), um Aktionen per natürlicher Sprache auszuführen, z. B.:
 - *„Startseite“*, *„Journal“*, *„Medien“*, *„Postfach“*
 - *„Wartungsmodus an“* / *„Wartungsmodus aus“*
 - *„Neuer Blogpost“*, *„Bild einfügen“*, *„Handy-Vorschau“*, *„Desktop-Vorschau“*
@@ -58,9 +58,9 @@ Im Reiter **„Seiten“** bearbeitest du bestehende Seiten oder legst über **`
 
 ### SEO, Redirects, Rechtstexte & Sitemap
 - Pro Seite lassen sich **Meta-Title**, **Meta-Description** und **OpenGraph-Bild** pflegen.
-- **Redirect-Manager:** Weiterleitungen (`von` → `nach`) direkt im CMSS pflegen.
-- **Rechtstexte:** Impressum und Datenschutz können optional direkt im CMSS (`legalHtml`) bearbeitet werden.
-- **`sitemap.xml`:** Wird beim Speichern im CMSS automatisch aktualisiert.
+- **Redirect-Manager:** Weiterleitungen (`von` → `nach`) direkt in Nordik pflegen.
+- **Rechtstexte:** Impressum und Datenschutz können optional direkt in Nordik (`legalHtml`) bearbeitet werden.
+- **`sitemap.xml`:** Wird beim Speichern in Nordik automatisch aktualisiert.
 
 ---
 
@@ -92,5 +92,5 @@ Im Reiter **„Seiten“** bearbeitest du bestehende Seiten oder legst über **`
 
 ## 7. Lizenz & Integritätsschutz
 
-Diese Software unterliegt der **Gamet Studios CMSS Source-Available License** ([`LICENSE`](LICENSE)).  
+Diese Software unterliegt der **Gamet Studios Nordik Source-Available License** ([`LICENSE`](LICENSE)).  
 Der Systemkern ist durch ein **SHA-256-Integritätssiegel** (`includes/integrity.php`, `GS_INTEGRITY_SEAL`) sowie eine **signierte Lizenzprüfung** (`includes/telemetry.php`) geschützt. Veränderungen am geschützten Systemkern oder Umgehungen der Schutzmechanismen führen zur automatischen Deaktivierung der Instanz.

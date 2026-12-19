@@ -1095,7 +1095,7 @@ function gs_smtp_send(string $to, string $subject, string $htmlBody, string $fro
     }
 
     $encSubj = '=?UTF-8?B?' . base64_encode($subject) . '?=';
-    $msg = "From: Gamet Studios CMSS <{$cleanFrom}>\r\n"
+    $msg = "From: Gamet Studios Nordik <{$cleanFrom}>\r\n"
          . "To: <{$cleanTo}>\r\n"
          . "Subject: {$encSubj}\r\n"
          . "MIME-Version: 1.0\r\n"
@@ -1622,7 +1622,7 @@ function gs_totp_verify(string $base32Secret, string $code, int $window = 1): bo
     return false;
 }
 
-function gs_totp_uri(string $email, string $secret, string $issuer = 'Gamet Studios CMSS'): string
+function gs_totp_uri(string $email, string $secret, string $issuer = 'Gamet Studios Nordik'): string
 {
     $label = rawurlencode($issuer . ':' . $email);
     return 'otpauth://totp/' . $label . '?secret=' . rawurlencode($secret) . '&issuer=' . rawurlencode($issuer) . '&digits=6&period=30';
@@ -2355,12 +2355,42 @@ HTML;
 HTML;
 }
 
+function gs_track_404_hit(string $path): void
+{
+    $lower = strtolower($path);
+    // Bot-/Scanner-Müll & statische Assets automatisch herausfiltern
+    if (
+        $path === '/' ||
+        strlen($path) > 220 ||
+        preg_match('#/(wp-login|wp-admin|wp-content|wp-includes|xmlrpc|phpmyadmin|pma|adminer|cgi-bin|vendor|node_modules|\.env|\.git|\.well-known)#i', $lower) ||
+        preg_match('#\.(php|phtml|asp|aspx|jsp|cgi|sql|bak|zip|tar|gz|rar|env|ini|log|png|jpe?g|webp|gif|svg|ico|css|js|map|woff2?|ttf|eot|mp4|webm|mp3)$#i', $lower)
+    ) {
+        return;
+    }
+    try {
+        $key = md5($lower);
+        $existing = gs_store_get('warp_404_hits', $key);
+        $hits = (int) ($existing['data']['hits'] ?? 0) + 1;
+        gs_store_put('warp_404_hits', $key, [
+            'path'     => $path,
+            'hits'     => $hits,
+            'lastSeen' => date('c'),
+        ]);
+    } catch (Throwable) {
+        // 404-Tracking darf niemals die Fehlerseite stören
+    }
+}
+
 function gs_send_404(?string $requestedPath = null, array $opts = []): never
 {
     $path = gs_detect_request_path($requestedPath);
 
     if (empty($opts['skipRedirects'])) {
         gs_check_site_redirects($path);
+    }
+
+    if (empty($opts['skipTracking'])) {
+        gs_track_404_hit($path);
     }
 
     while (ob_get_level() > 0) {
@@ -2390,5 +2420,104 @@ function gs_send_404(?string $requestedPath = null, array $opts = []): never
     header('Content-Type: text/html; charset=utf-8');
     header('Cache-Control: no-store, no-cache, must-revalidate');
     echo gs_render_404($path, $opts);
+    exit;
+}
+
+// ============================================================================
+// 15. WARP Engine Dynamisches /robots.txt (SEO & GEO für Suchmaschinen & KI)
+// ============================================================================
+
+function gs_render_robots_txt(): string
+{
+    $siteUrl = rtrim(trim((string) get_setting('site_url', defined('SITE_URL') ? SITE_URL : '')), '/');
+    if ($siteUrl === '') {
+        $host = trim((string) ($_SERVER['HTTP_HOST'] ?? ''));
+        if ($host !== '' && !str_contains($host, 'localhost') && !str_contains($host, '127.0.0.1')) {
+            $scheme = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
+            $siteUrl = $scheme . '://' . $host;
+        }
+    }
+
+    $root = dirname(__DIR__);
+    $lines = [
+        '# ' . GS_ENGINE_NAME . ' v' . GS_ENGINE_VERSION . ' — SEO & GEO Robots Policy',
+        '',
+        'User-agent: *',
+        'Allow: /',
+        'Disallow: /cms/',
+        'Disallow: /admin/',
+        'Disallow: /api/',
+        'Disallow: /storage/',
+        'Disallow: /includes/',
+        'Disallow: /tools/',
+        'Disallow: /control/',
+        '',
+        '# KI-Suchmaschinen & GEO-Crawler ausdrücklich erlauben',
+        'User-agent: GPTBot',
+        'Allow: /',
+        'Disallow: /cms/',
+        'Disallow: /admin/',
+        'Disallow: /api/',
+        '',
+        'User-agent: OAI-SearchBot',
+        'Allow: /',
+        'Disallow: /cms/',
+        'Disallow: /admin/',
+        'Disallow: /api/',
+        '',
+        'User-agent: ChatGPT-User',
+        'Allow: /',
+        '',
+        'User-agent: ClaudeBot',
+        'Allow: /',
+        'Disallow: /cms/',
+        'Disallow: /admin/',
+        'Disallow: /api/',
+        '',
+        'User-agent: PerplexityBot',
+        'Allow: /',
+        'Disallow: /cms/',
+        'Disallow: /admin/',
+        'Disallow: /api/',
+        '',
+        'User-agent: Google-Extended',
+        'Allow: /',
+        'Disallow: /cms/',
+        'Disallow: /admin/',
+        'Disallow: /api/',
+        '',
+        'User-agent: Applebot-Extended',
+        'Allow: /',
+        'Disallow: /cms/',
+        'Disallow: /admin/',
+        'Disallow: /api/',
+    ];
+
+    if ($siteUrl !== '') {
+        $lines[] = '';
+        if (is_file($root . '/sitemap.xml')) {
+            $lines[] = 'Sitemap: ' . $siteUrl . '/sitemap.xml';
+        }
+        if (is_file($root . '/llms.txt')) {
+            $lines[] = '# AI / GEO Knowledge Index: ' . $siteUrl . '/llms.txt';
+        }
+        if (is_file($root . '/llms-full.txt')) {
+            $lines[] = '# AI / GEO Full Context: ' . $siteUrl . '/llms-full.txt';
+        }
+    }
+
+    return implode("\n", $lines) . "\n";
+}
+
+function gs_send_robots_txt(): never
+{
+    while (ob_get_level() > 0) {
+        @ob_end_clean();
+    }
+    http_response_code(200);
+    header('Content-Type: text/plain; charset=utf-8');
+    header('Cache-Control: public, max-age=3600');
+    header('X-Warp-Engine: ' . GS_ENGINE_CODENAME . '/' . GS_ENGINE_VERSION);
+    echo gs_render_robots_txt();
     exit;
 }

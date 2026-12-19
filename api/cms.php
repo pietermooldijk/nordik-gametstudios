@@ -699,6 +699,7 @@ function cms_load_system_settings(): array
         'oidc_editor_group'        => get_setting('oidc_editor_group', ''),
         'oidc_allow_local_fallback'=> get_setting('oidc_allow_local_fallback', '0'),
         'oidc_redirect_uri'        => oidc_redirect_uri(),
+        'nordik_ui_theme'          => get_setting('nordik_ui_theme', 'default'),
     ];
 }
 
@@ -724,7 +725,7 @@ if (($_GET['action'] ?? '') !== 'public_status') {
     if ($hub['disabled']) {
         cms_json([
             'ok'    => false,
-            'error' => 'Diese CMSS-Instanz wurde deaktiviert' . ($hub['reason'] !== '' ? ': ' . $hub['reason'] : '.'),
+            'error' => 'Diese Nordik-Instanz wurde deaktiviert' . ($hub['reason'] !== '' ? ': ' . $hub['reason'] : '.'),
         ], 403);
     }
 }
@@ -960,7 +961,7 @@ if ($method === 'GET') {
         $zip->close();
 
         $brandSlug = preg_replace('/[^a-z0-9-]+/i', '-', strtolower((string) ($siteData['brand']['name'] ?? 'website'))) ?: 'website';
-        $downloadName = trim($brandSlug, '-') . '-cmss-vollbackup-' . date('Y-m-d') . '.zip';
+        $downloadName = trim($brandSlug, '-') . '-nordik-vollbackup-' . date('Y-m-d') . '.zip';
 
         header('Content-Type: application/zip');
         header('Content-Disposition: attachment; filename="' . $downloadName . '"');
@@ -1029,7 +1030,7 @@ if ($method === 'GET') {
 
         $zip->close();
 
-        $downloadName = 'gs-cmss-core-v' . $ver . '-' . date('Y-m-d') . '.zip';
+        $downloadName = 'gs-nordik-core-v' . $ver . '-' . date('Y-m-d') . '.zip';
         header('Content-Type: application/zip');
         header('Content-Disposition: attachment; filename="' . $downloadName . '"');
         header('Content-Length: ' . filesize($tmpZip));
@@ -1096,7 +1097,7 @@ if ($method === 'GET') {
             $zip->addFromString('includes/config.php', $cfgContent);
         }
 
-        foreach (['api/app.php', 'api/oidc.php', 'api/submit.php', 'tools/router.php', '.htaccess', 'storage/.htaccess', 'storage/index.php', 'LICENSE'] as $single) {
+        foreach (['api/app.php', 'api/oidc.php', 'api/submit.php', 'tools/router.php', 'tools/warp.php', 'tools/cron.php', '.htaccess', 'storage/.htaccess', 'storage/index.php', 'LICENSE'] as $single) {
             if (is_file($root . '/' . $single)) {
                 $zip->addFile($root . '/' . $single, $single);
             }
@@ -1266,8 +1267,8 @@ ENG
             ],
             'footer' => [
                 'tagline' => [
-                    'de' => 'Erstellt mit dem Gamet Studios CMSS Framework.',
-                    'en' => 'Built with the Gamet Studios CMSS Framework.',
+                    'de' => 'Erstellt mit dem Gamet Studios Nordik Framework.',
+                    'en' => 'Built with the Gamet Studios Nordik Framework.',
                 ],
                 'columns' => [
                     'de' => [[
@@ -1347,7 +1348,7 @@ ENG
             'home' => [
                 'hero' => [
                     'eyebrow'  => 'Willkommen',
-                    'title'    => 'Deine neue <span class="accent">Webseite</span> mit CMSS.',
+                    'title'    => 'Deine neue <span class="accent">Webseite</span> mit Nordik.',
                     'subtitle' => 'Dies ist ein blanko Starter-Template. Öffne /cms, lege deinen ersten Account an und passe Texte, Farben, Logos und Abschnitte direkt live an.',
                     'ctas'     => [['label' => 'Über uns', 'href' => '/de/ueber-uns'], ['label' => 'Kontakt', 'href' => '/de/kontakt']],
                     'meta'     => [
@@ -1359,7 +1360,7 @@ ENG
                 'features' => [
                     'eyebrow' => 'Platzhalter-Bereich',
                     'title'   => 'Drei Dinge, die dieses Template kann.',
-                    'intro'   => 'Bearbeite diese Karten im CMSS oder füge weitere Abschnitte hinzu.',
+                    'intro'   => 'Bearbeite diese Karten in Nordik oder füge weitere Abschnitte hinzu.',
                     'items'   => [
                         ['icon' => '✦', 'title' => 'Visueller Baukasten', 'body' => 'In /cms Texte, Übergänge und Hintergründe live anpassen.'],
                         ['icon' => '◐', 'title' => 'Eigene Marke & Farben', 'body' => 'Logos, Schriften und Akzentfarben unter Design & Framework ändern.'],
@@ -1369,7 +1370,7 @@ ENG
             ],
             'about' => [
                 'hero' => ['eyebrow' => 'Über uns', 'title' => 'Platzhalter-Seite für deine <span class="accent">Geschichte</span>.', 'subtitle' => 'Hier kannst du beschreiben, wer du bist.'],
-                'text' => ['eyebrow' => 'Vorstellung', 'title' => 'Ein sauberer Text-Abschnitt.', 'body' => ['Dieser Text ist ein Platzhalter und kann direkt im Gamet Studios CMSS bearbeitet werden.']],
+                'text' => ['eyebrow' => 'Vorstellung', 'title' => 'Ein sauberer Text-Abschnitt.', 'body' => ['Dieser Text ist ein Platzhalter und kann direkt in Gamet Studios Nordik bearbeitet werden.']],
             ],
             'join' => [
                 'cta' => ['eyebrow' => 'Nächster Schritt', 'title' => 'Bereit für deine eigene Seite?', 'subtitle' => 'Öffne /cms und lege deinen ersten Admin-Account an.', 'ctas' => [['label' => 'Zum Kontaktformular', 'href' => '/de/kontakt']]],
@@ -1397,7 +1398,7 @@ ENG
             'home' => [
                 'hero' => [
                     'eyebrow'  => 'Welcome',
-                    'title'    => 'Your new <span class="accent">website</span> powered by CMSS.',
+                    'title'    => 'Your new <span class="accent">website</span> powered by Nordik.',
                     'subtitle' => 'This is a blank starter template. Open /cms, create your first admin account, and customize everything live.',
                     'ctas'     => [['label' => 'About us', 'href' => '/en/about'], ['label' => 'Contact', 'href' => '/en/contact']],
                     'meta'     => [
@@ -1409,7 +1410,7 @@ ENG
                 'features' => [
                     'eyebrow' => 'Placeholder section',
                     'title'   => 'Three things this template gives you.',
-                    'intro'   => 'Edit these cards in the CMSS or add more sections.',
+                    'intro'   => 'Edit these cards in Nordik or add more sections.',
                     'items'   => [
                         ['icon' => '✦', 'title' => 'Visual page builder', 'body' => 'Edit copy, transitions, and backgrounds live in /cms.'],
                         ['icon' => '◐', 'title' => 'Custom brand & colors', 'body' => 'Customize logos, fonts, and colors under Design & Framework.'],
@@ -1419,7 +1420,7 @@ ENG
             ],
             'about' => [
                 'hero' => ['eyebrow' => 'About us', 'title' => 'Placeholder page for your <span class="accent">story</span>.', 'subtitle' => 'Share who you are.'],
-                'text' => ['eyebrow' => 'Introduction', 'title' => 'A clean text block.', 'body' => ['This is placeholder text you can edit directly in Gamet Studios CMSS.']],
+                'text' => ['eyebrow' => 'Introduction', 'title' => 'A clean text block.', 'body' => ['This is placeholder text you can edit directly in Gamet Studios Nordik.']],
             ],
             'join' => [
                 'cta' => ['eyebrow' => 'Next step', 'title' => 'Ready to build your site?', 'subtitle' => 'Open /cms and create your first admin account.', 'ctas' => [['label' => 'Go to contact form', 'href' => '/en/contact']]],
@@ -1443,19 +1444,19 @@ ENG
             'imprint' => ['hero' => ['eyebrow' => 'Legal', 'title' => 'Imprint', 'subtitle' => 'Legal disclosure.']],
         ], JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) . "\n");
 
-        $zip->addFromString('data/de/projects.json', json_encode(['items' => [['slug' => 'beispiel-projekt', 'title' => 'Beispiel-Projekt', 'tagline' => 'Ein Platzhalter-Projekt.', 'tags' => ['Platzhalter'], 'image' => '', 'status' => 'Aktiv', 'year' => '2026', 'role' => 'Konzept', 'website' => 'https://beispiel.de', 'body' => ['Beispieltext im GS CMSS Framework.']]]], JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE) . "\n");
-        $zip->addFromString('data/en/projects.json', json_encode(['items' => [['slug' => 'beispiel-projekt', 'title' => 'Sample Project', 'tagline' => 'A placeholder project.', 'tags' => ['Placeholder'], 'image' => '', 'status' => 'Active', 'year' => '2026', 'role' => 'Concept', 'website' => 'https://example.com', 'body' => ['Sample text inside GS CMSS Framework.']]]], JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE) . "\n");
+        $zip->addFromString('data/de/projects.json', json_encode(['items' => [['slug' => 'beispiel-projekt', 'title' => 'Beispiel-Projekt', 'tagline' => 'Ein Platzhalter-Projekt.', 'tags' => ['Platzhalter'], 'image' => '', 'status' => 'Aktiv', 'year' => '2026', 'role' => 'Konzept', 'website' => 'https://beispiel.de', 'body' => ['Beispieltext im Gamet Studios Nordik Framework.']]]], JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE) . "\n");
+        $zip->addFromString('data/en/projects.json', json_encode(['items' => [['slug' => 'beispiel-projekt', 'title' => 'Sample Project', 'tagline' => 'A placeholder project.', 'tags' => ['Placeholder'], 'image' => '', 'status' => 'Active', 'year' => '2026', 'role' => 'Concept', 'website' => 'https://example.com', 'body' => ['Sample text inside Gamet Studios Nordik Framework.']]]], JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE) . "\n");
         $zip->addFromString('data/de/members.json', json_encode(['items' => [['slug' => 'beispiel-mitglied', 'name' => 'Max Mustermann', 'role' => 'Gründer / Beispiel-Mitglied', 'since' => '2026', 'quote' => 'Ein kurzes Zitat als Platzhalter.', 'bio' => ['Hier steht eine kurze Biografie.'], 'skills' => [], 'links' => []]]], JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE) . "\n");
         $zip->addFromString('data/en/members.json', json_encode(['items' => [['slug' => 'beispiel-mitglied', 'name' => 'Alex Example', 'role' => 'Founder / Sample Member', 'since' => '2026', 'quote' => 'A short placeholder quote.', 'bio' => ['A short biography.'], 'skills' => [], 'links' => []]]], JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE) . "\n");
-        $zip->addFromString('data/journal/de/willkommen.md', "---\ntitle: Willkommen im Journal\ndate: " . date('Y-m-d') . "\nexcerpt: Ein erster Platzhalter-Artikel im Markdown-Format.\ncategory: Info\nauthor: Redaktion\n---\n\n## Dein erster Blog-Post\n\nDies ist ein **Platzhalter-Artikel** im GS CMSS Framework.\n");
+        $zip->addFromString('data/journal/de/willkommen.md', "---\ntitle: Willkommen im Journal\ndate: " . date('Y-m-d') . "\nexcerpt: Ein erster Platzhalter-Artikel im Markdown-Format.\ncategory: Info\nauthor: Redaktion\n---\n\n## Dein erster Blog-Post\n\nDies ist ein **Platzhalter-Artikel** im Gamet Studios Nordik Framework.\n");
         $zip->addFromString('data/journal/de/index.json', json_encode(['willkommen'], JSON_PRETTY_PRINT) . "\n");
 
         // 4) Dokumentation & Lizenz (SETUP.md, README.md, LICENSE) immer aktuell aus dem System einbinden
         $docFiles = [
             'SETUP.md' => <<<'STP'
-# GS CMSS Framework — Setup & Erste Schritte
+# Gamet Studios Nordik — Setup & Erste Schritte
 
-Dieses Dokument beschreibt Schritt für Schritt, wie du auf Basis des **GS CMSS Frameworks** eine komplett neue, eigene Webseite aufsetzt, konfigurierst und live schaltest.
+Dieses Dokument beschreibt Schritt für Schritt, wie du auf Basis von **Gamet Studios Nordik** eine komplett neue, eigene Webseite aufsetzt, konfigurierst und live schaltest.
 
 ---
 
@@ -1467,7 +1468,7 @@ Dieses Dokument beschreibt Schritt für Schritt, wie du auf Basis des **GS CMSS 
 - **Schreibrechte** für den Webserver-Benutzer auf:
   - `storage/` (SQLite-Tresor-Datenbank)
   - `data/` (Seiten-, Layout-, Projekt-, Mitglieder- & Journal-Dateien)
-  - `assets/icons/` & `assets/images/` (Medien-Uploads aus dem CMSS)
+  - `assets/icons/` & `assets/images/` (Medien-Uploads aus Nordik)
   - `de/` & `en/` (für neue Seiten und generierte Journal-HTMLs)
 
 ### Lokal auf dem Mac testen
@@ -1477,7 +1478,7 @@ php -S localhost:8080 tools/router.php
 ```
 Danach erreichst du:
 - Webseite: `http://localhost:8080/de/`
-- Gamet Studios CMSS: `http://localhost:8080/cms`
+- Gamet Studios Nordik: `http://localhost:8080/cms`
 
 ---
 
@@ -1485,18 +1486,18 @@ Danach erreichst du:
 
 1. Öffne im Browser **`https://deine-domain.de/cms`** (oder lokal `http://localhost:8080/cms`, funktioniert bewusst nur am Desktop).
 2. Beim ersten Start mit einer frischen Blanko-Datenbank (`0` Accounts) erscheint automatisch der Einrichtungs-Screen **„Ersten Administrator-Account anlegen“** (Name, E-Mail, Passwort mit mind. 8 Zeichen).
-3. Sobald du auf **„Account anlegen & CMSS starten“** klickst, wird dein Admin-Konto erstellt, du wirst direkt eingeloggt und die neue Instanz meldet sich beim Lizenz-Hub.
+3. Sobald du auf **„Account anlegen & Nordik starten“** klickst, wird dein Admin-Konto erstellt, du wirst direkt eingeloggt und die neue Instanz meldet sich beim Lizenz-Hub.
 4. Weitere Team-Mitglieder (als `Admin` oder `Editor`) kannst du jederzeit unter **„Postfach & Accounts“ → „Accounts“** anlegen oder später **Authentik SSO (OIDC)** verbinden.
 
 ---
 
 ## 3. Marke, Logos, Farben & Version einstellen
 
-Öffne oben im CMSS den Reiter **„Design & Framework“ → „Marke & Farben“**:
+Öffne oben in Nordik den Reiter **„System“ → „Marke & Farben“**:
 
 1. **Webseiten- / Markenname & Version (`v:`):**
    - Ändere „Meine Marke“ auf deinen Projektnamen.
-   - Rechts neben dem Logo in der oberen CMSS-Leiste (oder hier im Tab) kannst du über `v:` deine eigene Versionsnummer eintragen (z. B. `1.0`).
+   - Rechts neben dem Logo in der oberen Nordik-Leiste (oder hier im Tab) kannst du über `v:` deine eigene Versionsnummer eintragen (z. B. `1.0`).
 2. **Logos & Favicon hochladen:**
    - Wähle bei „Logo-Darstellung“ entweder **Text-Logo** oder **Eigenes Logo-Bild (Dark / Light)**.
    - Lade ein helles Logo für den Dark Mode, ein dunkles Logo für den Light Mode sowie dein **Favicon** hoch.
@@ -1562,11 +1563,11 @@ Bevor die Seite öffentlich geht, unbedingt noch folgende Dateien mit deinen eig
 
 - [ ] **HTTPS / SSL** aktivieren (Session-Cookies setzen dann automatisch das `Secure`-Flag).
 - [ ] Prüfen, dass **`https://deine-domain.de/storage/`**, **`/includes/`** und **`/tools/`** im Browser mit **`403 Forbidden`** blockiert werden (`.htaccess` muss aktiv sein).
-- [ ] Alle Änderungen im CMSS über **`● Speichern`** oben rechts sichern.
+- [ ] Alle Änderungen in Nordik über **`● Speichern`** oben rechts sichern.
 - [ ] Optionales Test-Postfach prüfen und Test-Einsendungen löschen.
 STP,
             'README.md' => <<<'RDM'
-# Gamet Studios CMSS (v1.4)
+# Gamet Studios Nordik (v1.8)
 
 Ein schnelles, modulares **Visual-CMS & Multi-Site-Framework** ohne Build-Server, ohne Node.js-Pflicht im Hosting und ohne MySQL — entwickelt für klassisches Shared-Hosting (Plesk, Apache, nginx) sowie lokale Entwicklung.
 
@@ -1575,11 +1576,13 @@ Ein schnelles, modulares **Visual-CMS & Multi-Site-Framework** ohne Build-Server
 > **Dokumentation:** Siehe [`DOCUMENTATION.md`](DOCUMENTATION.md).  
 > **Updates & Community:** Die neusten verschlüsselten Core-Updates gibt es immer auf unserem [Discord](https://dsc.gg/gametstudios).
 
+> **Wichtiger Hinweis zu System-Logos:** Die **Gamet Studios Nordik**-Logos und Icons in den Systemdateien (`cms/`, `admin/`, `includes/`, `assets/js/` usw.) sind fester Bestandteil des geschützten Systemkerns und **dürfen nicht einfach ausgetauscht, entfernt oder verändert werden**. Das eigene Kunden-Logo und Kunden-Favicon für die öffentliche Webseite werden ausschließlich in den Einstellungen unter *Marke & Farben* (`data/site.json`) gepflegt.
+
 ---
 
 ## Was dieses System besonders macht
 
-- **Start-Dashboard & automatische Update-Benachrichtigung:** Übersicht über Seiten, Projekte, Mitglieder, Journal, Postfach und Medien. Zeigt automatisch ein Banner an, sobald eine neuere CMSS-Version verfügbar ist, plus Changelog-Modal nach jedem Update oder Hotfix.
+- **Start-Dashboard & automatische Update-Benachrichtigung:** Übersicht über Seiten, Projekte, Mitglieder, Journal, Postfach und Medien. Zeigt automatisch ein Banner an, sobald eine neuere Nordik-Version verfügbar ist, plus Changelog-Modal nach jedem Update oder Hotfix.
 - **Visual Drag & Drop Page Builder:**
   - Abschnitte direkt in der Live-Vorschau per **`⠿ Ziehen`** verschieben, duplizieren oder löschen.
   - **Bausteine-Palette:** `Spalten-Layout` (1–4 Spalten mit *Auto*-Sizing), `Textblock`, `Bild`, `Bild + Text`, `Video (YouTube/MP4)`, `Buttons`, `Zitat`, `FAQ / Accordion`, `Trenner / Abstand`, `CTA-Banner`, `Features`, `Projekte-Grid`, `Team-Grid`.
@@ -1592,7 +1595,7 @@ Ein schnelles, modulares **Visual-CMS & Multi-Site-Framework** ohne Build-Server
 - **Medien & SEO-Automatisierung:**
   - Chunked Uploads (`512 KB` Multipart) + automatische **WebP-Konvertierung & Skalierung** (max. `1920px`).
   - Markierung ungenutzter Medien (`⚠ Ungenutzt`).
-  - Pro-Seite **SEO- & OpenGraph-Editor**, **Redirect-Manager**, optional im CMSS editierbare **Rechtstexte** und automatische **`sitemap.xml`** beim Speichern.
+  - Pro-Seite **SEO- & OpenGraph-Editor**, **Redirect-Manager**, optional in Nordik editierbare **Rechtstexte** und automatische **`sitemap.xml`** beim Speichern.
 - **Betrieb & Sicherheit:**
   - **System-Health-Check**, **automatische JSON-Snapshots** (letzte 15 Stände mit 1-Klick-Rollback), **SQLite-Audit-Log** und **Wartungsmodus** (Team arbeitet weiter normal).
   - Geschützte SQLite-Datenbank in `storage/.ht_gs_vault_9f4c2a8e1b7d3e6f.sqlite`, `.htaccess`-Sperren, Brute-Force-Rate-Limit, Cloudflare Turnstile, **SHA-256-Integritätssiegel** & **signierte Lizenz-Prüfung**.
@@ -1608,9 +1611,9 @@ Ein schnelles, modulares **Visual-CMS & Multi-Site-Framework** ohne Build-Server
 ├── index.html               # Einstieg (Standard: /de/)
 ├── .htaccess                # Clean URLs & Schutz für storage/, includes/, tools/
 ├── SETUP.md                 # Schritt-für-Schritt-Setup (Plesk / Server / Lokal)
-├── DOCUMENTATION.md         # Vollständiges CMSS-Handbuch
+├── DOCUMENTATION.md         # Vollständiges Nordik-Handbuch
 ├── LICENSE                  # Gamet Studios Source-Available License
-├── cms/                     # Visual CMSS Oberfläche (cms.js, index.php, changelog.json)
+├── cms/                     # Visual Nordik Oberfläche (cms.js, index.php, changelog.json)
 ├── api/                     # Backend-Endpunkte (cms.php, oidc.php, submit.php, social-feed.php)
 ├── includes/                # DB, Auth/RBAC, OIDC, Discord, Integritäts- & Lizenzprüfung
 ├── admin/                   # Klassisches Postfach- & Formular-Dashboard
@@ -1639,7 +1642,7 @@ php -S localhost:8080 tools/router.php
 Danach im Browser **`http://localhost:8080/cms`** öffnen.
 RDM,
             'LICENSE' => <<<'LIC'
-# Gamet Studios CMSS — Source-Available License (v1.0)
+# Gamet Studios Nordik — Source-Available License (v1.0)
 
 Copyright (c) 2026 Gamet Studios – Pieter Mooldijk (`contact@gametstudios.media`)  
 All Rights Reserved. / Alle Rechte vorbehalten.
@@ -1648,20 +1651,20 @@ All Rights Reserved. / Alle Rechte vorbehalten.
 
 ## DEUTSCHE FASSUNG (Maßgebliche Bedingungen)
 
-Diese Software („Gamet Studios CMSS“ bzw. „die Software“) ist **Source-Available** (der Quellcode ist einsehbar), jedoch **keine Open-Source-Software** im Sinne von MIT, Apache oder GPL. Mit dem Herunterladen, Kopieren, Installieren oder Betreiben der Software erklären Sie sich mit den folgenden Bedingungen einverstanden:
+Diese Software („Gamet Studios Nordik“ bzw. „die Software“) ist **Source-Available** (der Quellcode ist einsehbar), jedoch **keine Open-Source-Software** im Sinne von MIT, Apache oder GPL. Mit dem Herunterladen, Kopieren, Installieren oder Betreiben der Software erklären Sie sich mit den folgenden Bedingungen einverstanden:
 
 ### 1. Erlaubte Nutzung
 Ihnen wird ein einfaches, widerrufliches, nicht übertragbares und nicht unterlizenzierbares Recht eingeräumt, die Software auf einem eigenen Webserver oder Webhosting für **private, nicht-kommerzielle oder ausdrücklich von Gamet Studios freigegebene Projekte** zu betreiben. Sie dürfen eigene Inhalte (`data/`), eigene Medien (`assets/images/`, `assets/icons/`) sowie eigene Inhaltsseiten (`de/`, `en/`) frei erstellen und pflegen.
 
 ### 2. Verbotene Handlungen (Kein Eingriff in den Kern & kein Missbrauch)
 Ohne vorherige schriftliche Genehmigung durch Gamet Studios ist es **ausdrücklich untersagt**:
-1. **Veränderung des Systemkerns:** Dateien des CMSS-Systemkerns (`cms/`, `api/`, `includes/`, `assets/js/`, `assets/css/`, `tools/`, `admin/`) zu verändern, zu manipulieren, zu umgehen oder in abgeleiteter Form weiterzuverbreiten.
+1. **Veränderung des Systemkerns:** Dateien des Nordik-Systemkerns (`cms/`, `api/`, `includes/`, `assets/js/`, `assets/css/`, `tools/`, `admin/`) zu verändern, zu manipulieren, zu umgehen oder in abgeleiteter Form weiterzuverbreiten.
 2. **Umgehung von Schutzmechanismen:** Die Integritätsprüfung (`includes/integrity.php`, `GS_INTEGRITY_SEAL`), den stündlichen Lizenz-Heartbeat (`includes/telemetry.php`), die Remote-Deaktivierung oder den Core-Update-Schutz zu entfernen, zu blockieren, zu verfälschen oder zu deaktivieren.
 3. **Kommerzielle Nutzung & Weiterverkauf:** Die Software gegen Entgelt weiterzuverkaufen, zu vermieten, als eigene White-Label-Lösung oder als gehosteten Dienst (SaaS) Dritten anzubieten oder für kommerzielle Kundenprojekte einzusetzen.
 4. **Missbrauch:** Die Software für rechtswidrige Zwecke, Phishing, Spam, Malware-Verbreitung, Betrug, Urheberrechtsverletzungen oder sonstige missbräuchliche Inhalte zu nutzen.
 
 ### 3. Telemetrie, Integritätsprüfung & Remote-Deaktivierung
-1. Jede betriebene Instanz übermittelt zur Lizenz-, Versions- und Integritätsprüfung einmal pro Stunde sowie bei explizitem Abgleich technische Betriebsdaten (`site_id`, Domain/URL, Markenname, CMSS-Version, PHP-Version, Server-IP) an den zentralen Lizenz-Server von Gamet Studios (`https://gametstudios.media/control/api.php`).
+1. Jede betriebene Instanz übermittelt zur Lizenz-, Versions- und Integritätsprüfung einmal pro Stunde sowie bei explizitem Abgleich technische Betriebsdaten (`site_id`, Domain/URL, Markenname, Nordik-Version, PHP-Version, Server-IP) an den zentralen Lizenz-Server von Gamet Studios (`https://gametstudios.media/control/api.php`).
 2. Bei einem Verstoß gegen diese Lizenzbedingungen, bei Manipulation am geschützten Systemkern oder bei missbräuchlicher Nutzung der Software erlischt Ihr Nutzungsrecht automatisch mit sofortiger Wirkung. Gamet Studios ist in diesem Fall berechtigt, die betroffene Instanz technisch über den Remote-Notschalter zu deaktivieren.
 
 ### 4. Gewährleistungs- und Haftungsausschluss
@@ -1674,20 +1677,20 @@ Es gilt das Recht der Bundesrepublik Deutschland unter Ausschluss des UN-Kaufrec
 
 ## ENGLISH VERSION
 
-This software ("Gamet Studios CMSS" or "the Software") is **Source-Available**, NOT Open Source (not MIT, Apache, or GPL). By downloading, copying, installing, or operating the Software, you agree to the following terms:
+This software ("Gamet Studios Nordik" or "the Software") is **Source-Available**, NOT Open Source (not MIT, Apache, or GPL). By downloading, copying, installing, or operating the Software, you agree to the following terms:
 
 ### 1. Permitted Use
 You are granted a non-exclusive, revocable, non-transferable, non-sublicensable right to install and operate the Software on your own hosting/server for **personal, non-commercial, or explicitly Gamet Studios-approved projects**. You may freely create and edit your own content (`data/`), media (`assets/images/`, `assets/icons/`), and page shells (`de/`, `en/`).
 
 ### 2. Prohibited Actions (No Core Modification & No Abuse)
 Without prior written permission from Gamet Studios, you are **strictly prohibited** from:
-1. **Modifying the Core:** Modifying, patching, bypassing, or redistributing modified versions of the CMSS core files (`cms/`, `api/`, `includes/`, `assets/js/`, `assets/css/`, `tools/`, `admin/`).
+1. **Modifying the Core:** Modifying, patching, bypassing, or redistributing modified versions of the Nordik core files (`cms/`, `api/`, `includes/`, `assets/js/`, `assets/css/`, `tools/`, `admin/`).
 2. **Bypassing Protections:** Removing, blocking, spoofing, or disabling the integrity check (`includes/integrity.php`, `GS_INTEGRITY_SEAL`), the hourly telemetry heartbeat (`includes/telemetry.php`), remote deactivation, or Core Update encryption.
 3. **Commercial Use & Resale:** Selling, renting, sublicensing, rebranding as your own product, offering as SaaS, or deploying for commercial client projects.
 4. **Abuse:** Using the Software for unlawful purposes, phishing, spam, malware distribution, fraud, copyright infringement, or abusive content.
 
 ### 3. Telemetry, Integrity & Remote Deactivation
-1. Each active instance transmits technical status metadata (`site_id`, domain/URL, brand name, CMSS version, PHP version, server IP) once per hour and on explicit sync to Gamet Studios (`https://gametstudios.media/control/api.php`) to verify license and integrity status.
+1. Each active instance transmits technical status metadata (`site_id`, domain/URL, brand name, Nordik version, PHP version, server IP) once per hour and on explicit sync to Gamet Studios (`https://gametstudios.media/control/api.php`) to verify license and integrity status.
 2. Any violation of these terms, tampering with protected core files, or abusive operation immediately terminates your license. Gamet Studios reserves the right to remotely deactivate non-compliant or abusive instances at any time.
 
 ### 4. Disclaimer of Warranty & Limitation of Liability
@@ -1701,7 +1704,7 @@ This license is governed by the laws of the Federal Republic of Germany.
 Kontakt / Licensing Inquiries: `contact@gametstudios.media`
 LIC,
             'DOCUMENTATION.md' => <<<'DOC'
-# Gamet Studios CMSS — Dokumentation (v1.4)
+# Gamet Studios Nordik — Dokumentation (v1.8)
 
 Vollständiges Handbuch für Redakteure und Administratoren.  
 Für die Erstinstallation siehe [`SETUP.md`](SETUP.md) · Lizenzbedingungen siehe [`LICENSE`](LICENSE) · Kurzüberblick siehe [`README.md`](README.md).
@@ -1710,7 +1713,7 @@ Für die Erstinstallation siehe [`SETUP.md`](SETUP.md) · Lizenzbedingungen sieh
 
 ## 1. System-Überblick
 
-Das **Gamet Studios CMSS** besteht aus zwei klar getrennten Schichten:
+Das **Gamet Studios Nordik** besteht aus zwei klar getrennten Schichten:
 1. **Systemkern (updatefähig per Core-Update):** `cms/`, `api/`, `includes/`, `assets/js/`, `assets/css/`, `tools/`, `admin/`, `.htaccess`
 2. **Deine Inhalte & Daten (bleiben bei Updates erhalten):** `data/`, `assets/images/`, `assets/icons/`, `storage/`, `de/`, `en/`
 
@@ -1722,10 +1725,10 @@ Das **Gamet Studios CMSS** besteht aus zwei klar getrennten Schichten:
 Direkt nach dem Login unter `/cms` landest du auf dem **Start-Dashboard** mit:
 - Schnellstatistiken (Seiten, Projekte, Mitglieder, Journal-Posts, ungelesene Postfach-Nachrichten, Medien)
 - Direktaktionen (*Seiten bearbeiten*, *Neuer Blogpost*, *Design & Marke*, *System & Backups*)
-- **Automatischer Update-Benachrichtigung:** Sobald auf `gametstudios.media` eine neuere CMSS-Version verfügbar ist, erscheint ein Hinweis-Banner mit direktem Link zum Discord (`https://dsc.gg/gametstudios`).
+- **Automatischer Update-Benachrichtigung:** Sobald auf `gametstudios.media` eine neuere Nordik-Version verfügbar ist, erscheint ein Hinweis-Banner mit direktem Link zum Discord (`https://dsc.gg/gametstudios`).
 
 ### Siri-Style Command Palette (`Cmd + K` / `Strg + K`)
-Drücke überall im CMSS **`Cmd + K`** (Mac) bzw. **`Strg + K`** (Windows/Linux), um Aktionen per natürlicher Sprache auszuführen, z. B.:
+Drücke überall in Nordik **`Cmd + K`** (Mac) bzw. **`Strg + K`** (Windows/Linux), um Aktionen per natürlicher Sprache auszuführen, z. B.:
 - *„Startseite“*, *„Journal“*, *„Medien“*, *„Postfach“*
 - *„Wartungsmodus an“* / *„Wartungsmodus aus“*
 - *„Neuer Blogpost“*, *„Bild einfügen“*, *„Handy-Vorschau“*, *„Desktop-Vorschau“*
@@ -1761,9 +1764,9 @@ Im Reiter **„Seiten“** bearbeitest du bestehende Seiten oder legst über **`
 
 ### SEO, Redirects, Rechtstexte & Sitemap
 - Pro Seite lassen sich **Meta-Title**, **Meta-Description** und **OpenGraph-Bild** pflegen.
-- **Redirect-Manager:** Weiterleitungen (`von` → `nach`) direkt im CMSS pflegen.
-- **Rechtstexte:** Impressum und Datenschutz können optional direkt im CMSS (`legalHtml`) bearbeitet werden.
-- **`sitemap.xml`:** Wird beim Speichern im CMSS automatisch aktualisiert.
+- **Redirect-Manager:** Weiterleitungen (`von` → `nach`) direkt in Nordik pflegen.
+- **Rechtstexte:** Impressum und Datenschutz können optional direkt in Nordik (`legalHtml`) bearbeitet werden.
+- **`sitemap.xml`:** Wird beim Speichern in Nordik automatisch aktualisiert.
 
 ---
 
@@ -1795,7 +1798,7 @@ Im Reiter **„Seiten“** bearbeitest du bestehende Seiten oder legst über **`
 
 ## 7. Lizenz & Integritätsschutz
 
-Diese Software unterliegt der **Gamet Studios CMSS Source-Available License** ([`LICENSE`](LICENSE)).  
+Diese Software unterliegt der **Gamet Studios Nordik Source-Available License** ([`LICENSE`](LICENSE)).  
 Der Systemkern ist durch ein **SHA-256-Integritätssiegel** (`includes/integrity.php`, `GS_INTEGRITY_SEAL`) sowie eine **signierte Lizenzprüfung** (`includes/telemetry.php`) geschützt. Veränderungen am geschützten Systemkern oder Umgehungen der Schutzmechanismen führen zur automatischen Deaktivierung der Instanz.
 DOC,
         ];
@@ -1805,7 +1808,7 @@ DOC,
 
         $zip->close();
 
-        $downloadName = 'gs-cmss-blanko-framework-v' . $ver . '-' . date('Y-m-d') . '.zip';
+        $downloadName = 'gs-nordik-blanko-framework-v' . $ver . '-' . date('Y-m-d') . '.zip';
         header('Content-Type: application/zip');
         header('Content-Disposition: attachment; filename="' . $downloadName . '"');
         header('Content-Length: ' . filesize($tmpZip));
@@ -1828,6 +1831,7 @@ DOC,
                 'allowLocal' => $allowLocal,
             ],
             'site'      => ['version' => $siteData['version'] ?? '1.2'],
+            'uiTheme'   => get_setting('nordik_ui_theme', 'default'),
         ]);
     }
 
@@ -1835,6 +1839,7 @@ DOC,
     cms_json([
         'ok'              => true,
         'user'            => $user,
+        'uiTheme'         => get_setting('nordik_ui_theme', 'default'),
         'bootstrap'       => false,
         'masterConsent'   => gs_has_master_consent(),
         'masterConsentAt' => get_setting('gs_master_consent_at', ''),
@@ -2210,10 +2215,10 @@ if ($method === 'POST') {
             $baseUrl = ($isHttps ? 'https://' : 'http://') . ($_SERVER['HTTP_HOST'] ?? 'localhost');
             $resetUrl = $baseUrl . '/cms/?reset_token=' . urlencode($token);
             $html = '<p>Hallo ' . htmlspecialchars((string) $uRow['name'], ENT_QUOTES) . ',</p>'
-                  . '<p>für deinen CMSS-Team-Zugang wurde ein Passwort-Reset angefordert.</p>'
+                  . '<p>für deinen Nordik-Team-Zugang wurde ein Passwort-Reset angefordert.</p>'
                   . '<p><a href="' . htmlspecialchars($resetUrl, ENT_QUOTES) . '">Passwort jetzt zurücksetzen (30 Minuten gültig)</a></p>'
                   . '<p>Oder kopiere diesen Code ins Reset-Feld: <code>' . htmlspecialchars($token, ENT_QUOTES) . '</code></p>';
-            $sent = gs_mail((string) $uRow['email'], 'Gamet Studios CMSS — Passwort zurücksetzen', $html, ['from' => 'noreply@gametstudios.media']);
+            $sent = gs_mail((string) $uRow['email'], 'Gamet Studios Nordik — Passwort zurücksetzen', $html, ['from' => 'noreply@gametstudios.media']);
             if (!$sent) {
                 gs_log_error('mail', 'Passwort-Reset-E-Mail konnte nicht versendet werden (SMTP prüfen)', ['email' => $email], 'warn');
             }
@@ -2591,7 +2596,7 @@ if ($method === 'POST') {
         }
         if (is_admin() && isset($input['systemSettings']) && is_array($input['systemSettings'])) {
             $s = $input['systemSettings'];
-            foreach (['discord_webhook_url', 'discord_role_id', 'site_url', 'turnstile_site_key', 'turnstile_secret_key', 'cloud_core_url', 'smtp_host', 'smtp_port', 'smtp_encryption', 'smtp_user', 'smtp_from', 'dsgvo_retention_days', 'dsgvo_mode'] as $sk) {
+            foreach (['discord_webhook_url', 'discord_role_id', 'site_url', 'turnstile_site_key', 'turnstile_secret_key', 'cloud_core_url', 'smtp_host', 'smtp_port', 'smtp_encryption', 'smtp_user', 'smtp_from', 'dsgvo_retention_days', 'dsgvo_mode', 'nordik_ui_theme'] as $sk) {
                 if (array_key_exists($sk, $s)) {
                     set_setting($sk, (string) $s[$sk]);
                 }
@@ -2688,7 +2693,7 @@ if ($method === 'POST') {
                 $curJournal = cms_load_journal_posts();
             }
 
-            // 2. Fehlende/leere EN-Projekte aus DE übertragen
+            // 2. Fehlende, leere oder noch unübersetzte EN-Projekte aus DE übertragen
             if (!empty($curProjDe['items']) && is_array($curProjDe['items'])) {
                 if (!isset($curProjEn['items']) || !is_array($curProjEn['items'])) {
                     $curProjEn['items'] = [];
@@ -2699,7 +2704,7 @@ if ($method === 'POST') {
                         $enBySlug[(string) $ep['slug']] = $idx;
                     }
                 }
-                $trBudget = 2;
+                $trBudget = 3;
                 $enChanged = false;
                 foreach ($curProjDe['items'] as $dp) {
                     if ($trBudget <= 0 || empty($dp['slug'])) {
@@ -2707,7 +2712,25 @@ if ($method === 'POST') {
                     }
                     $slug = (string) $dp['slug'];
                     $hasIdx = $enBySlug[$slug] ?? null;
-                    $needTr = ($hasIdx === null) || (trim((string) ($curProjEn['items'][$hasIdx]['summary'] ?? '')) === '');
+                    $deTagline = trim((string) ($dp['tagline'] ?? ''));
+                    $deTitle = trim((string) ($dp['title'] ?? ''));
+
+                    $needTr = false;
+                    if ($hasIdx === null) {
+                        $needTr = true;
+                    } else {
+                        $ep = $curProjEn['items'][$hasIdx];
+                        $enTagline = trim((string) ($ep['tagline'] ?? ''));
+                        $enTitle = trim((string) ($ep['title'] ?? ''));
+                        // Übersetzen wenn EN leer ist ODER noch 1:1 der deutsche Klon drinsteht
+                        if (
+                            ($deTagline !== '' && ($enTagline === '' || $enTagline === $deTagline)) ||
+                            ($deTitle !== '' && $enTitle === '')
+                        ) {
+                            $needTr = true;
+                        }
+                    }
+
                     if ($needTr) {
                         $tr = gs_gemini_translate_project($dp);
                         if ($tr) {
@@ -2715,16 +2738,46 @@ if ($method === 'POST') {
                                 $clone = $dp;
                                 $clone['title'] = $tr['title'];
                                 $clone['tagline'] = $tr['tagline'];
-                                $clone['summary'] = $tr['summary'];
+                                if ($tr['tags'] !== []) {
+                                    $clone['tags'] = $tr['tags'];
+                                }
+                                if ($tr['status'] !== '') {
+                                    $clone['status'] = $tr['status'];
+                                }
+                                if ($tr['role'] !== '') {
+                                    $clone['role'] = $tr['role'];
+                                }
+                                if ($tr['body'] !== []) {
+                                    $clone['body'] = $tr['body'];
+                                }
+                                if (isset($dp['summary']) && $tr['summary'] !== '') {
+                                    $clone['summary'] = $tr['summary'];
+                                }
                                 $curProjEn['items'][] = $clone;
                             } else {
-                                if (trim((string) ($curProjEn['items'][$hasIdx]['title'] ?? '')) === '') {
-                                    $curProjEn['items'][$hasIdx]['title'] = $tr['title'];
+                                $ep = &$curProjEn['items'][$hasIdx];
+                                if (trim((string) ($ep['title'] ?? '')) === '' || trim((string) ($ep['title'] ?? '')) === $deTitle) {
+                                    $ep['title'] = $tr['title'];
                                 }
-                                if (trim((string) ($curProjEn['items'][$hasIdx]['tagline'] ?? '')) === '') {
-                                    $curProjEn['items'][$hasIdx]['tagline'] = $tr['tagline'];
+                                if (trim((string) ($ep['tagline'] ?? '')) === '' || trim((string) ($ep['tagline'] ?? '')) === $deTagline) {
+                                    $ep['tagline'] = $tr['tagline'];
                                 }
-                                $curProjEn['items'][$hasIdx]['summary'] = $tr['summary'];
+                                if ($tr['tags'] !== [] && (empty($ep['tags']) || $ep['tags'] === ($dp['tags'] ?? []))) {
+                                    $ep['tags'] = $tr['tags'];
+                                }
+                                if ($tr['status'] !== '' && (trim((string) ($ep['status'] ?? '')) === '' || trim((string) ($ep['status'] ?? '')) === trim((string) ($dp['status'] ?? '')))) {
+                                    $ep['status'] = $tr['status'];
+                                }
+                                if ($tr['role'] !== '' && (trim((string) ($ep['role'] ?? '')) === '' || trim((string) ($ep['role'] ?? '')) === trim((string) ($dp['role'] ?? '')))) {
+                                    $ep['role'] = $tr['role'];
+                                }
+                                if ($tr['body'] !== [] && (empty($ep['body']) || $ep['body'] === ($dp['body'] ?? []))) {
+                                    $ep['body'] = $tr['body'];
+                                }
+                                if (isset($dp['summary']) && $tr['summary'] !== '') {
+                                    $ep['summary'] = $tr['summary'];
+                                }
+                                unset($ep);
                             }
                             $enChanged = true;
                             $trBudget--;
@@ -3049,6 +3102,7 @@ if ($method === 'POST') {
             'oidc_admin_group',
             'oidc_editor_group',
             'oidc_allow_local_fallback',
+            'nordik_ui_theme',
         ];
         foreach ($allowedSettings as $sk) {
             if (array_key_exists($sk, $settings)) {
@@ -3105,7 +3159,7 @@ if ($method === 'POST') {
         if (array_key_exists('site_url', $settings)) {
             set_setting('site_url', (string) $settings['site_url']);
         }
-        $res = notify_discord('test', ['subject' => 'Webhook-Test aus dem Gamet Studios CMSS'], true);
+        $res = notify_discord('test', ['subject' => 'Webhook-Test aus Gamet Studios Nordik'], true);
         cms_json([
             'ok'             => $res['ok'],
             'error'          => $res['error'] ?? '',

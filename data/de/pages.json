@@ -2,7 +2,7 @@
     "home": {
         "hero": {
             "eyebrow": "Willkommen",
-            "title": "Deine neue <span class=\"accent\">Webseite</span> mit CMSS.",
+            "title": "Deine neue <span class=\"accent\">Webseite</span> mit Nordik.",
             "subtitle": "Dies ist ein blanko Starter-Template. Öffne /cms, lege deinen ersten Account an und passe Texte, Farben, Logos und Abschnitte direkt live an.",
             "ctas": [
                 {
@@ -32,7 +32,7 @@
         "features": {
             "eyebrow": "Platzhalter-Bereich",
             "title": "Drei Dinge, die dieses Template kann.",
-            "intro": "Bearbeite diese Karten im CMSS oder füge weitere Abschnitte hinzu.",
+            "intro": "Bearbeite diese Karten in Nordik oder füge weitere Abschnitte hinzu.",
             "items": [
                 {
                     "icon": "✦",
@@ -62,7 +62,7 @@
             "eyebrow": "Vorstellung",
             "title": "Ein sauberer Text-Abschnitt.",
             "body": [
-                "Dieser Text ist ein Platzhalter und kann direkt im Gamet Studios CMSS bearbeitet werden."
+                "Dieser Text ist ein Platzhalter und kann direkt in Gamet Studios Nordik bearbeitet werden."
             ]
         }
     },

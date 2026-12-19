@@ -4,7 +4,7 @@ const SUPPORTED = ["de", "en"];
 const DEFAULT_LANG = "de";
 
 function detectLang() {
-  if (location.pathname === "/cmss" || location.pathname === "/cmss.html") return "en";
+  if (location.pathname === "/nordik" || location.pathname === "/nordik.html" || location.pathname === "/cmss" || location.pathname === "/cmss.html") return "en";
   const segs = location.pathname.split("/").filter(Boolean);
   const first = segs[0];
   if (SUPPORTED.includes(first)) return first;

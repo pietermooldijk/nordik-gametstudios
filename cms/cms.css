@@ -1,6 +1,10 @@
 /* ==========================================================================
-   Gamet Studios CMSS — Clean, Airy Single-Sidebar Interface
+   Gamet Studios Nordik — Clean, Airy Single-Sidebar Interface
    ========================================================================== */
+
+:root {
+  --nordik-logo-color: #ffffff;
+}
 
 html[data-theme="light"] {
   --bg: #f6f6f8;
@@ -12,11 +16,150 @@ html[data-theme="light"] {
   --fg-subtle: #71717a;
   --border: rgba(17, 17, 21, 0.1);
   --border-strong: rgba(17, 17, 21, 0.2);
+  --nordik-logo-color: #1d1b47;
 }
 
-html[data-theme="light"] .cms-topbar__left img,
-html[data-theme="light"] .cms-login__logo {
-  filter: invert(1);
+/* ==========================================================================
+   Optionale Nordik-Farbwelt (Fjord Night / Oslo Snow)
+   ========================================================================== */
+html[data-ui-theme="nordic"],
+html[data-ui-theme="nordic"][data-theme="dark"] {
+  --bg: #0b0e17;
+  --bg-elev: #0f1422;
+  --surface: #13192a;
+  --surface-hover: #192138;
+  --surface-active: #1f2944;
+  --bg-card: #13192a;
+  --fg: #f1f5f9;
+  --fg-muted: #94a3b8;
+  --fg-subtle: #64748b;
+  --border: rgba(148, 163, 184, 0.14);
+  --border-strong: rgba(148, 163, 184, 0.26);
+  --accent: #7db4ff;
+  --accent-rgb: 125, 180, 255;
+  --accent-muted: rgba(125, 180, 255, 0.14);
+  --nordik-logo-color: #ffffff;
+}
+
+html[data-ui-theme="nordic"][data-theme="dark"] .btn--primary {
+  background: #2c4380;
+  border-color: #3d5aa8;
+  color: #f8fafc;
+}
+
+html[data-ui-theme="nordic"][data-theme="dark"] .btn--primary:hover {
+  background: #37539c;
+  border-color: #5072c7;
+}
+
+html[data-ui-theme="nordic"][data-theme="dark"] .cms-login {
+  background:
+    radial-gradient(circle at 18% 12%, rgba(125, 180, 255, 0.12), transparent 44%),
+    radial-gradient(circle at 84% 88%, rgba(29, 27, 71, 0.35), transparent 48%),
+    var(--bg);
+}
+
+html[data-ui-theme="nordic"][data-theme="dark"] .cms-onb-overlay {
+  background:
+    radial-gradient(circle at 18% 12%, rgba(125, 180, 255, 0.12), transparent 44%),
+    rgba(11, 14, 23, 0.94);
+}
+
+html[data-ui-theme="nordic"][data-theme="light"] {
+  --bg: #f4f6fa;
+  --bg-elev: #edf1f7;
+  --surface: #ffffff;
+  --surface-hover: #edf1f7;
+  --surface-active: #e2e8f3;
+  --bg-card: #ffffff;
+  --fg: #131829;
+  --fg-muted: #4b556b;
+  --fg-subtle: #6e7a94;
+  --border: rgba(29, 27, 71, 0.10);
+  --border-strong: rgba(29, 27, 71, 0.22);
+  --accent: #1d1b47;
+  --accent-rgb: 29, 27, 71;
+  --accent-muted: rgba(29, 27, 71, 0.09);
+  --nordik-logo-color: #1d1b47;
+}
+
+html[data-ui-theme="nordic"][data-theme="light"] .btn--primary {
+  background: #1d1b47;
+  border-color: #1d1b47;
+  color: #ffffff;
+}
+
+html[data-ui-theme="nordic"][data-theme="light"] .btn--primary:hover {
+  background: #2b2863;
+  border-color: #2b2863;
+}
+
+html[data-ui-theme="nordic"][data-theme="light"] .cms-login {
+  background:
+    radial-gradient(circle at 18% 12%, rgba(29, 27, 71, 0.08), transparent 46%),
+    var(--bg);
+}
+
+html[data-ui-theme="nordic"][data-theme="light"] .cms-onb-overlay {
+  background:
+    radial-gradient(circle at 18% 12%, rgba(29, 27, 71, 0.07), transparent 45%),
+    rgba(244, 246, 250, 0.96);
+}
+
+html[data-ui-theme="nordic"] .cms-topbar {
+  border-bottom-width: 1px;
+}
+
+.nordik-theme-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  padding: 0.7rem 0.8rem;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  color: var(--fg);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 150ms ease, background-color 150ms ease, box-shadow 150ms ease;
+}
+
+.nordik-theme-card:hover {
+  border-color: var(--border-strong);
+  background: var(--surface-hover);
+}
+
+.nordik-theme-card.is-active {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-muted);
+}
+
+.nordik-theme-swatches {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.nordik-theme-swatch {
+  width: 12px;
+  height: 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(128, 128, 140, 0.35);
+}
+
+.nordik-logo-mark {
+  color: var(--nordik-logo-color);
+  display: inline-flex;
+  align-items: center;
+  line-height: 0;
+  flex-shrink: 0;
+}
+
+.nordik-logo-mark svg,
+#gs-cms-splash svg {
+  height: 100%;
+  width: auto;
+  display: block;
 }
 
 /* Fullscreen Animated Onboarding & Consent Gate */
@@ -137,9 +280,20 @@ body {
 }
 
 .cms-login__logo {
-  height: 2rem;
+  height: 1.65rem;
   width: auto;
-  margin-bottom: 1.25rem;
+  max-width: 100%;
+  margin-bottom: 1.35rem;
+  color: var(--nordik-logo-color);
+  display: inline-flex;
+  align-items: center;
+}
+
+.cms-login__logo svg {
+  height: 100%;
+  width: auto;
+  max-width: 100%;
+  display: block;
 }
 
 /* Main Studio Shell: Topbar + (Single Clean Sidebar + Large Live Preview) */
@@ -179,9 +333,15 @@ body {
   white-space: nowrap;
 }
 
-.cms-brand img {
-  height: 1.55rem;
+.cms-brand img,
+.cms-brand svg {
+  height: 1.18rem;
   width: auto;
+  display: block;
+}
+
+.cms-brand .nordik-logo-mark {
+  height: 1.18rem;
 }
 
 .cms-brand__badge {

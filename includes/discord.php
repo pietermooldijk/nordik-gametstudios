@@ -3,7 +3,7 @@ require_once __DIR__ . '/db.php';
 
 /**
  * Schickt eine Benachrichtigung an Discord per Incoming Webhook (über die im
- * Gamet Studios CMSS hinterlegte Webhook-URL) und pingt optional die hinterlegte
+ * Gamet Studios Nordik hinterlegte Webhook-URL) und pingt optional die hinterlegte
  * DISCORD_ROLE_ID.
  * Schlägt bewusst niemals fehl nach außen — eine kaputte Benachrichtigung
  * darf eine bereits gespeicherte Einsendung nicht verwerfen.
@@ -21,7 +21,7 @@ function notify_discord(string $formKey, array $fields, bool $isTest = false): a
     $labels = [
         'contact' => 'Kontaktformular',
         'careers' => 'Bewerbungsformular',
-        'test'    => 'CMSS Webhook-Test',
+        'test'    => 'Nordik Webhook-Test',
     ];
     $label = $labels[$formKey] ?? $formKey;
 
@@ -30,7 +30,7 @@ function notify_discord(string $formKey, array $fields, bool $isTest = false): a
 
     if ($isTest) {
         $lines = [
-            $pingPrefix . '✅ **Gamet Studios CMSS** – Test-Benachrichtigung erfolgreich verbunden!',
+            $pingPrefix . '✅ **Gamet Studios Nordik** – Test-Benachrichtigung erfolgreich verbunden!',
         ];
     } else {
         $lines = [

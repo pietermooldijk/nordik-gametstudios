@@ -2,6 +2,9 @@ DirectoryIndex index.html index.php
 Options -MultiViews -Indexes +SymLinksIfOwnerMatch
 RewriteEngine On
 
+# Standard-Hoster-404 (Apache/Plesk) immer auf die WARP Engine umleiten
+ErrorDocument 404 /api/app.php?action=warp_404
+
 # 0) Interne Systemordner (storage, includes, tools) und versteckte/DB-Dateien
 #    strikt vor jedem direkten HTTP-Zugriff sperren (403 Forbidden)
 RewriteRule ^(storage|includes|tools)(/|$) - [F,L]
@@ -16,7 +19,10 @@ RewriteRule ^(storage|includes|tools)(/|$) - [F,L]
   </IfModule>
 </FilesMatch>
 
-# 1) Redirect .html URLs to clean URLs (301 — gut für SEO und Bookmarks)
+# 1) Legacy-Redirect /cmss -> /nordik (301)
+RewriteRule ^cmss(\.html)?/?$ /nordik [R=301,L,NC]
+
+# 1b) Redirect .html URLs to clean URLs (301 — gut für SEO und Bookmarks)
 #    Beispiel: /de/kontakt.html → /de/kontakt
 RewriteCond %{THE_REQUEST} \s/+(.*?)\.html[\s?] [NC]
 RewriteRule ^ /%1 [R=301,L,QSA]
@@ -25,3 +31,13 @@ RewriteRule ^ /%1 [R=301,L,QSA]
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{DOCUMENT_ROOT}/$1.html -f
 RewriteRule ^(.+?)/?$ $1.html [L,QSA]
+
+# 2b) Dynamisches /robots.txt über die WARP Engine (falls keine statische robots.txt existiert)
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteRule ^robots\.txt$ api/app.php?action=warp_robots [L,NC]
+
+# 3) WARP Engine 404-Catch-All: Alle nicht existierenden URLs direkt an die WARP Engine
+#    übergeben, damit Standard-404-Seiten von Hostern zuverlässig umgangen werden
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^ api/app.php?action=warp_404 [L,QSA]

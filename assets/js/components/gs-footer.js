@@ -70,9 +70,9 @@ class GsFooter extends HTMLElement {
     // Einwilligung fuer externe Skripte jederzeit widerrufbar (Art. 7 Abs. 3 DSGVO)
     const consentLabel = lang === "de" ? "Cookie-Einstellungen" : "Cookie settings";
     const consentHtml = `<button type="button" class="gs-footer__consent-btn" data-consent-reset>${consentLabel}</button>`;
-    const rawVer = String(site?.version ?? "1.7").trim().replace(/^v/i, "");
-    const cmssBadgeHtml = `<a href="/cms?nosplash=1" class="gs-footer__cmss-badge" data-no-transition title="CMSS Login">v${rawVer}</a>`;
-    const poweredBacklinkHtml = `<a href="https://gametstudios.media/cmss" target="_blank" rel="noopener" class="gs-footer__powered-btn" title="Powered by Gamet Studios CMSS"><span class="gs-footer__powered-dot" aria-hidden="true"></span><span>Powered by <strong>Gamet Studios CMSS</strong></span></a>`;
+    const rawVer = String(site?.version ?? "1.8").trim().replace(/^v/i, "");
+    const cmssBadgeHtml = `<a href="/cms?nosplash=1" class="gs-footer__cmss-badge" data-no-transition title="Nordik Login">v${rawVer}</a>`;
+    const poweredBacklinkHtml = `<a href="https://gametstudios.media/nordik" target="_blank" rel="noopener" class="gs-footer__powered-btn" title="Powered by Gamet Studios Nordik"><span class="gs-footer__powered-dot" aria-hidden="true"></span><span>Powered by <strong>Gamet Studios Nordik</strong></span></a>`;
 
     this.innerHTML = `
       <footer class="gs-footer" role="contentinfo">

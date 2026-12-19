@@ -4,6 +4,57 @@
    Design-Tokens für Konsistenz, aber eigenes, funktionales Layout.
    ========================================================================== */
 
+:root {
+  --nordik-logo-color: #ffffff;
+}
+
+html[data-theme="light"] {
+  --nordik-logo-color: #1d1b47;
+}
+
+html[data-ui-theme="nordic"],
+html[data-ui-theme="nordic"][data-theme="dark"] {
+  --bg: #0b0e17;
+  --bg-elev: #0f1422;
+  --surface: #13192a;
+  --surface-hover: #192138;
+  --fg: #f1f5f9;
+  --fg-muted: #94a3b8;
+  --fg-subtle: #64748b;
+  --border: rgba(148, 163, 184, 0.14);
+  --accent: #7db4ff;
+  --accent-muted: rgba(125, 180, 255, 0.14);
+  --nordik-logo-color: #ffffff;
+}
+
+html[data-ui-theme="nordic"][data-theme="light"] {
+  --bg: #f4f6fa;
+  --bg-elev: #edf1f7;
+  --surface: #ffffff;
+  --surface-hover: #edf1f7;
+  --fg: #131829;
+  --fg-muted: #4b556b;
+  --fg-subtle: #6e7a94;
+  --border: rgba(29, 27, 71, 0.12);
+  --accent: #1d1b47;
+  --accent-muted: rgba(29, 27, 71, 0.10);
+  --nordik-logo-color: #1d1b47;
+}
+
+.nordik-logo-mark {
+  color: var(--nordik-logo-color);
+  display: inline-flex;
+  align-items: center;
+  height: 1.2rem;
+  line-height: 0;
+}
+
+.nordik-logo-mark svg {
+  height: 100%;
+  width: auto;
+  display: block;
+}
+
 html {
   font-family: var(--font-sans);
   color: var(--fg);
@@ -96,6 +147,22 @@ a {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
+}
+
+.admin-login__logo {
+  height: 1.55rem;
+  max-width: 100%;
+  margin-bottom: var(--space-4);
+  color: var(--nordik-logo-color);
+  display: inline-flex;
+  align-items: center;
+}
+
+.admin-login__logo svg {
+  height: 100%;
+  width: auto;
+  max-width: 100%;
+  display: block;
 }
 
 .admin-login__card h1 {

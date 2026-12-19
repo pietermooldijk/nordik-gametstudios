@@ -1,4 +1,4 @@
-# Gamet Studios CMSS (v1.4)
+# Gamet Studios Nordik (v1.8)
 
 Ein schnelles, modulares **Visual-CMS & Multi-Site-Framework** ohne Build-Server, ohne Node.js-Pflicht im Hosting und ohne MySQL — entwickelt für klassisches Shared-Hosting (Plesk, Apache, nginx) sowie lokale Entwicklung.
 
@@ -7,11 +7,13 @@ Ein schnelles, modulares **Visual-CMS & Multi-Site-Framework** ohne Build-Server
 > **Dokumentation:** Siehe [`DOCUMENTATION.md`](DOCUMENTATION.md).  
 > **Updates & Community:** Die neusten verschlüsselten Core-Updates gibt es immer auf unserem [Discord](https://dsc.gg/gametstudios).
 
+> **Wichtiger Hinweis zu System-Logos:** Die **Gamet Studios Nordik**-Logos und Icons in den Systemdateien (`cms/`, `admin/`, `includes/`, `assets/js/` usw.) sind fester Bestandteil des geschützten Systemkerns und **dürfen nicht einfach ausgetauscht, entfernt oder verändert werden**. Das eigene Kunden-Logo und Kunden-Favicon für die öffentliche Webseite werden ausschließlich in den Einstellungen unter *Marke & Farben* (`data/site.json`) gepflegt.
+
 ---
 
 ## Was dieses System besonders macht
 
-- **Start-Dashboard & automatische Update-Benachrichtigung:** Übersicht über Seiten, Projekte, Mitglieder, Journal, Postfach und Medien. Zeigt automatisch ein Banner an, sobald eine neuere CMSS-Version verfügbar ist, plus Changelog-Modal nach jedem Update oder Hotfix.
+- **Start-Dashboard & automatische Update-Benachrichtigung:** Übersicht über Seiten, Projekte, Mitglieder, Journal, Postfach und Medien. Zeigt automatisch ein Banner an, sobald eine neuere Nordik-Version verfügbar ist, plus Changelog-Modal nach jedem Update oder Hotfix.
 - **Visual Drag & Drop Page Builder:**
   - Abschnitte direkt in der Live-Vorschau per **`⠿ Ziehen`** verschieben, duplizieren oder löschen.
   - **Bausteine-Palette:** `Spalten-Layout` (1–4 Spalten mit *Auto*-Sizing), `Textblock`, `Bild`, `Bild + Text`, `Video (YouTube/MP4)`, `Buttons`, `Zitat`, `FAQ / Accordion`, `Trenner / Abstand`, `CTA-Banner`, `Features`, `Projekte-Grid`, `Team-Grid`.
@@ -24,7 +26,7 @@ Ein schnelles, modulares **Visual-CMS & Multi-Site-Framework** ohne Build-Server
 - **Medien & SEO-Automatisierung:**
   - Chunked Uploads (`512 KB` Multipart) + automatische **WebP-Konvertierung & Skalierung** (max. `1920px`).
   - Markierung ungenutzter Medien (`⚠ Ungenutzt`).
-  - Pro-Seite **SEO- & OpenGraph-Editor**, **Redirect-Manager**, optional im CMSS editierbare **Rechtstexte** und automatische **`sitemap.xml`** beim Speichern.
+  - Pro-Seite **SEO- & OpenGraph-Editor**, **Redirect-Manager**, optional in Nordik editierbare **Rechtstexte** und automatische **`sitemap.xml`** beim Speichern.
 - **Betrieb & Sicherheit:**
   - **System-Health-Check**, **automatische JSON-Snapshots** (letzte 15 Stände mit 1-Klick-Rollback), **SQLite-Audit-Log** und **Wartungsmodus** (Team arbeitet weiter normal).
   - Geschützte SQLite-Datenbank in `storage/.ht_gs_vault_9f4c2a8e1b7d3e6f.sqlite`, `.htaccess`-Sperren, Brute-Force-Rate-Limit, Cloudflare Turnstile, **SHA-256-Integritätssiegel** & **signierte Lizenz-Prüfung**.
@@ -40,9 +42,9 @@ Ein schnelles, modulares **Visual-CMS & Multi-Site-Framework** ohne Build-Server
 ├── index.html               # Einstieg (Standard: /de/)
 ├── .htaccess                # Clean URLs & Schutz für storage/, includes/, tools/
 ├── SETUP.md                 # Schritt-für-Schritt-Setup (Plesk / Server / Lokal)
-├── DOCUMENTATION.md         # Vollständiges CMSS-Handbuch
+├── DOCUMENTATION.md         # Vollständiges Nordik-Handbuch
 ├── LICENSE                  # Gamet Studios Source-Available License
-├── cms/                     # Visual CMSS Oberfläche (cms.js, index.php, changelog.json)
+├── cms/                     # Visual Nordik Oberfläche (cms.js, index.php, changelog.json)
 ├── api/                     # Backend-Endpunkte (cms.php, oidc.php, submit.php, social-feed.php)
 ├── includes/                # DB, Auth/RBAC, OIDC, Discord, Integritäts- & Lizenzprüfung
 ├── admin/                   # Klassisches Postfach- & Formular-Dashboard

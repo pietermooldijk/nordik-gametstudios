@@ -2,7 +2,7 @@
     "home": {
         "hero": {
             "eyebrow": "Welcome",
-            "title": "Your new <span class=\"accent\">website</span> powered by CMSS.",
+            "title": "Your new <span class=\"accent\">website</span> powered by Nordik.",
             "subtitle": "This is a blank starter template. Open /cms, create your first admin account, and customize everything live.",
             "ctas": [
                 {
@@ -32,7 +32,7 @@
         "features": {
             "eyebrow": "Placeholder section",
             "title": "Three things this template gives you.",
-            "intro": "Edit these cards in the CMSS or add more sections.",
+            "intro": "Edit these cards in Nordik or add more sections.",
             "items": [
                 {
                     "icon": "✦",
@@ -62,7 +62,7 @@
             "eyebrow": "Introduction",
             "title": "A clean text block.",
             "body": [
-                "This is placeholder text you can edit directly in Gamet Studios CMSS."
+                "This is placeholder text you can edit directly in Gamet Studios Nordik."
             ]
         }
     },

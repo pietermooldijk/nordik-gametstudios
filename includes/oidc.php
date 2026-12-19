@@ -286,7 +286,7 @@ function oidc_map_groups_to_role(array $groups, array $cfg): string
         } elseif ($hasEditorGroup && in_array(strtolower((string) $cfg['editor_group']), $normalizedGroups, true)) {
             $role = 'editor';
         } else {
-            throw new RuntimeException('Dein Authentik-Account besitzt keine berechtigte CMSS-Rolle (Admin/Editor).');
+            throw new RuntimeException('Dein Authentik-Account besitzt keine berechtigte Nordik-Rolle (Admin/Editor).');
         }
     }
     return $role;
@@ -324,7 +324,7 @@ function oidc_refresh_session_role(int $minIntervalSec = 15): void
             $_SESSION['user']['role'] = oidc_map_groups_to_role($groups, $cfg);
         }
     } catch (Throwable $e) {
-        if (str_contains($e->getMessage(), 'keine berechtigte CMSS-Rolle')) {
+        if (str_contains($e->getMessage(), 'keine berechtigte Nordik-Rolle')) {
             logout();
         }
     }

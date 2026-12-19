@@ -1,5 +1,5 @@
 {
-    "version": "1.7",
+    "version": "1.8.1",
     "brand": {
         "name": "Meine Marke",
         "logo": {
@@ -62,8 +62,8 @@
     },
     "footer": {
         "tagline": {
-            "de": "Erstellt mit dem Gamet Studios CMSS Framework.",
-            "en": "Built with the Gamet Studios CMSS Framework."
+            "de": "Erstellt mit dem Gamet Studios Nordik Framework.",
+            "en": "Built with the Gamet Studios Nordik Framework."
         },
         "columns": {
             "de": [

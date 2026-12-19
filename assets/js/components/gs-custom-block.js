@@ -29,7 +29,7 @@ function renderBlockPiece(d) {
     const align = d.align === "center" ? "text-align:center; margin-inline:auto;" : "";
     const paras = Array.isArray(d.body)
       ? d.body
-      : String(d.body || "Hier steht dein Textblock. Bearbeite ihn direkt im CMSS.").split(/\n\s*\n/).filter(Boolean);
+      : String(d.body || "Hier steht dein Textblock. Bearbeite ihn direkt in Nordik.").split(/\n\s*\n/).filter(Boolean);
     return `
       <div class="gs-cb__text" style="max-width:740px; ${align}" data-reveal>
         ${d.eyebrow ? `<div class="eyebrow">${escHtml(d.eyebrow)}</div>` : ""}
@@ -74,7 +74,7 @@ function renderBlockPiece(d) {
       ? `<div class="gs-cb__video-wrap"><iframe src="${escHtml(embed)}" title="${escHtml(d.title || "Video")}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen loading="lazy"></iframe></div>`
       : d.videoUrl
         ? `<div class="gs-cb__video-wrap"><video src="${escHtml(d.videoUrl)}" controls playsinline preload="metadata"></video></div>`
-        : `<div class="gs-cb__video-placeholder">${lang === "de" ? "Video-URL im CMSS eintragen (YouTube, Vimeo oder MP4)" : "Enter video URL in CMSS (YouTube, Vimeo or MP4)"}</div>`;
+        : `<div class="gs-cb__video-placeholder">${lang === "de" ? "Video-URL in Nordik eintragen (YouTube, Vimeo oder MP4)" : "Enter video URL in Nordik (YouTube, Vimeo or MP4)"}</div>`;
     return `
       <div class="gs-cb__video" data-reveal>
         ${d.title ? `<h2 class="gs-cb__title" style="margin-bottom:1rem;">${d.title}</h2>` : ""}
@@ -105,7 +105,7 @@ function renderBlockPiece(d) {
   if (type === "faq") {
     const items = Array.isArray(d.items) && d.items.length
       ? d.items
-      : [{ q: "Wie funktioniert das?", a: "Du kannst jede Frage und Antwort direkt im CMSS bearbeiten." }];
+      : [{ q: "Wie funktioniert das?", a: "Du kannst jede Frage und Antwort direkt in Nordik bearbeiten." }];
     return `
       <div class="gs-cb__faq" data-reveal>
         ${d.title ? `<h2 class="gs-cb__title" style="margin-bottom:1.25rem;">${d.title}</h2>` : ""}

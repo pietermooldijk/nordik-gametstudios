@@ -851,6 +851,48 @@ async function applyPageEnhancements(pageKey, isLivePreview = false) {
   const site = await loadSite().catch(() => null);
   const isPreview = isLivePreview || new URLSearchParams(location.search).get("cms_preview") === "1";
 
+  // 0) SEO & GEO Head-Fallback: Canonical + Organization/WebSite JSON-LD (falls nicht statisch vorhanden)
+  if (!isPreview && site && document.head) {
+    if (!document.head.querySelector('link[rel="canonical"]')) {
+      const can = document.createElement("link");
+      can.rel = "canonical";
+      can.href = `${location.origin}${location.pathname}`;
+      document.head.appendChild(can);
+    }
+    if (!document.head.querySelector('script[type="application/ld+json"]')) {
+      const lang = (document.documentElement.lang || "de").toLowerCase().startsWith("en") ? "en" : "de";
+      const sameAs = Array.isArray(site.footer?.social)
+        ? site.footer.social.map((s) => s?.href).filter((h) => typeof h === "string" && /^https?:\/\//i.test(h))
+        : [];
+      const brandName = site.brand?.name || "Gamet Studios";
+      const desc = site.brand?.tagline?.[lang] || site.brand?.tagline?.de || "";
+      const ld = {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "Organization",
+            name: brandName,
+            url: location.origin,
+            description: desc,
+            ...(site.brand?.logo?.dark ? { logo: `${location.origin}${site.brand.logo.dark}` } : {}),
+            ...(site.contact?.email ? { email: site.contact.email } : {}),
+            ...(sameAs.length ? { sameAs } : {}),
+          },
+          {
+            "@type": "WebSite",
+            name: brandName,
+            url: location.origin,
+            inLanguage: ["de", "en"],
+          },
+        ],
+      };
+      const sc = document.createElement("script");
+      sc.type = "application/ld+json";
+      sc.textContent = JSON.stringify(ld);
+      document.head.appendChild(sc);
+    }
+  }
+
   // 1) Redirect-Manager (nicht in der CMSS-Vorschau auslösen)
   if (!isPreview && Array.isArray(site?.redirects)) {
     const here = location.pathname.replace(/\/+$/, "") || "/";

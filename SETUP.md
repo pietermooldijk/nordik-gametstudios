@@ -1,6 +1,6 @@
-# GS CMSS Framework — Setup & Erste Schritte
+# Gamet Studios Nordik — Setup & Erste Schritte
 
-Dieses Dokument beschreibt Schritt für Schritt, wie du auf Basis des **GS CMSS Frameworks** eine komplett neue, eigene Webseite aufsetzt, konfigurierst und live schaltest.
+Dieses Dokument beschreibt Schritt für Schritt, wie du auf Basis von **Gamet Studios Nordik** eine komplett neue, eigene Webseite aufsetzt, konfigurierst und live schaltest.
 
 ---
 
@@ -12,7 +12,7 @@ Dieses Dokument beschreibt Schritt für Schritt, wie du auf Basis des **GS CMSS 
 - **Schreibrechte** für den Webserver-Benutzer auf:
   - `storage/` (SQLite-Tresor-Datenbank)
   - `data/` (Seiten-, Layout-, Projekt-, Mitglieder- & Journal-Dateien)
-  - `assets/icons/` & `assets/images/` (Medien-Uploads aus dem CMSS)
+  - `assets/icons/` & `assets/images/` (Medien-Uploads aus Nordik)
   - `de/` & `en/` (für neue Seiten und generierte Journal-HTMLs)
 
 ### Lokal auf dem Mac testen
@@ -22,7 +22,7 @@ php -S localhost:8080 tools/router.php
 ```
 Danach erreichst du:
 - Webseite: `http://localhost:8080/de/`
-- Gamet Studios CMSS: `http://localhost:8080/cms`
+- Gamet Studios Nordik: `http://localhost:8080/cms`
 
 ---
 
@@ -30,18 +30,18 @@ Danach erreichst du:
 
 1. Öffne im Browser **`https://deine-domain.de/cms`** (oder lokal `http://localhost:8080/cms`, funktioniert bewusst nur am Desktop).
 2. Beim ersten Start mit einer frischen Blanko-Datenbank (`0` Accounts) erscheint automatisch der Einrichtungs-Screen **„Ersten Administrator-Account anlegen“** (Name, E-Mail, Passwort mit mind. 8 Zeichen).
-3. Sobald du auf **„Account anlegen & CMSS starten“** klickst, wird dein Admin-Konto erstellt, du wirst direkt eingeloggt und die neue Instanz meldet sich beim Lizenz-Hub.
+3. Sobald du auf **„Account anlegen & Nordik starten“** klickst, wird dein Admin-Konto erstellt, du wirst direkt eingeloggt und die neue Instanz meldet sich beim Lizenz-Hub.
 4. Weitere Team-Mitglieder (als `Admin` oder `Editor`) kannst du jederzeit unter **„Postfach & Accounts“ → „Accounts“** anlegen oder später **Authentik SSO (OIDC)** verbinden.
 
 ---
 
 ## 3. Marke, Logos, Farben & Version einstellen
 
-Öffne oben im CMSS den Reiter **„Design & Framework“ → „Marke & Farben“**:
+Öffne oben in Nordik den Reiter **„System“ → „Marke & Farben“**:
 
 1. **Webseiten- / Markenname & Version (`v:`):**
    - Ändere „Meine Marke“ auf deinen Projektnamen.
-   - Rechts neben dem Logo in der oberen CMSS-Leiste (oder hier im Tab) kannst du über `v:` deine eigene Versionsnummer eintragen (z. B. `1.0`).
+   - Rechts neben dem Logo in der oberen Nordik-Leiste (oder hier im Tab) kannst du über `v:` deine eigene Versionsnummer eintragen (z. B. `1.0`).
 2. **Logos & Favicon hochladen:**
    - Wähle bei „Logo-Darstellung“ entweder **Text-Logo** oder **Eigenes Logo-Bild (Dark / Light)**.
    - Lade ein helles Logo für den Dark Mode, ein dunkles Logo für den Light Mode sowie dein **Favicon** hoch.
@@ -107,5 +107,5 @@ Bevor die Seite öffentlich geht, unbedingt noch folgende Dateien mit deinen eig
 
 - [ ] **HTTPS / SSL** aktivieren (Session-Cookies setzen dann automatisch das `Secure`-Flag).
 - [ ] Prüfen, dass **`https://deine-domain.de/storage/`**, **`/includes/`** und **`/tools/`** im Browser mit **`403 Forbidden`** blockiert werden (`.htaccess` muss aktiv sein).
-- [ ] Alle Änderungen im CMSS über **`● Speichern`** oben rechts sichern.
+- [ ] Alle Änderungen in Nordik über **`● Speichern`** oben rechts sichern.
 - [ ] Optionales Test-Postfach prüfen und Test-Einsendungen löschen.
