@@ -462,10 +462,16 @@ pub async fn legacy_cms_post(
                         .ok()
                 })
                 .unwrap_or_default();
-            if secret.is_empty() || !totp_verify(&secret, code, 1) {
+            let plain_secret = if warp_crypto::is_encrypted_v2(&secret) {
+                warp_crypto::decrypt_v2(&secret, state.warp.db.master_key(), &format!("user_totp:{}", user.id))
+                    .unwrap_or_default()
+            } else {
+                secret.clone()
+            };
+            if plain_secret.is_empty() || !totp_verify(&plain_secret, code, 1) {
                 return json_out(StatusCode::UNPROCESSABLE_ENTITY, json!({"ok": false, "error": "Ungültiger 2FA-Code."}));
             }
-            let _ = state.warp.auth.set_totp(user.id, &secret, true);
+            let _ = state.warp.auth.set_totp(user.id, &plain_secret, true);
             json_out(StatusCode::OK, json!({"ok": true}))
         }
         "disable_totp" => {
