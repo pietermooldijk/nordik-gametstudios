@@ -47,7 +47,7 @@ if (!headers_sent()) {
     header('X-Content-Type-Options: nosniff');
 }
 
-define('GS_INTEGRITY_SEAL', '86ea92c174764d3c47cad4e561161976d2a823051be24b20c7497219c0f4875a');
+define('GS_INTEGRITY_SEAL', 'aadd466a888487a5a9f4b698a4b710abb7d109cdd470ea037852227e3ab8e171');
 
 /**
  * Anonymisiert IPv4/IPv6-Adressen datenschutzkonform (letztes Oktett / letzte 80 Bit genullt).
