@@ -438,7 +438,8 @@ pub async fn legacy_cms_post(
                     }
                 }
             }
-            let _ = state.warp.jobs.log_audit(&user.name, &user.email, &user.role, "cms.save_all", "Website-Inhalte gespeichert");
+            let _ = state.rebuild_static_seo();
+            let _ = state.warp.jobs.log_audit(&user.name, &user.email, &user.role, "cms.save_all", "Website-Inhalte gespeichert & SEO/Sitemap neu gebaut");
             json_out(StatusCode::OK, json!({"ok": true}))
         }
         "setup_totp" => {

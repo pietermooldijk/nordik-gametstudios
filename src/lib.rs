@@ -7,6 +7,7 @@
 //! - Strikte Trennung zwischen geschütztem Systemkern und editierbaren Website-Inhalten (`data/`),
 //!   Themes (`themes/`) und Snapshots (`storage/snapshots/`).
 
+pub mod builder;
 pub mod legacy_cms;
 
 use axum::{
@@ -283,6 +284,7 @@ pub fn build_nordik_router(mut state: NordikState, static_root: Option<&Path>) -
         )
         .route("/api/v1/nordik/snapshots", post(nordik_snapshot_create))
         .route("/api/v1/nordik/snapshots/:id/restore", post(nordik_snapshot_restore))
+        .route("/api/v1/nordik/rebuild", post(nordik_rebuild_static))
         // Legacy-Kompatibilität für /api/cms.php (GET & POST: Bootstrap, Login, TOTP, PDF, DSGVO, Journal, Snapshots)
         .route("/api/cms.php", get(legacy_cms::legacy_cms_get).post(legacy_cms::legacy_cms_post))
         .with_state(state);
@@ -414,6 +416,19 @@ async fn nordik_snapshot_restore(
         Ok(count) => json_out(StatusCode::OK, json!({"ok": true, "restored_files": count})),
         Err(NordikError::SnapshotNotFound) => json_out(StatusCode::NOT_FOUND, json!({"ok": false, "error": "Snapshot nicht gefunden."})),
         Err(_) => json_out(StatusCode::INTERNAL_SERVER_ERROR, json!({"ok": false, "error": "Restore fehlgeschlagen."})),
+    }
+}
+
+async fn nordik_rebuild_static(
+    State(state): State<NordikState>,
+    headers: HeaderMap,
+) -> Response {
+    if require_bearer(&headers, &state).is_none() {
+        return json_out(StatusCode::UNAUTHORIZED, json!({"ok": false, "error": "Nicht angemeldet."}));
+    }
+    match state.rebuild_static_seo() {
+        Ok(report) => json_out(StatusCode::OK, json!({"ok": true, "report": report})),
+        Err(_) => json_out(StatusCode::INTERNAL_SERVER_ERROR, json!({"ok": false, "error": "Rebuild fehlgeschlagen."})),
     }
 }
 
