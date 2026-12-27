@@ -282,7 +282,7 @@ pub fn build_nordik_router(mut state: NordikState, static_root: Option<&Path>) -
             "/api/v1/nordik/content/*rel",
             get(nordik_content_get).put(nordik_content_put),
         )
-        .route("/api/v1/nordik/snapshots", post(nordik_snapshot_create))
+        .route("/api/v1/nordik/snapshots", get(nordik_snapshots_list).post(nordik_snapshot_create))
         .route("/api/v1/nordik/snapshots/:id/restore", post(nordik_snapshot_restore))
         .route("/api/v1/nordik/rebuild", post(nordik_rebuild_static))
         // Legacy-Kompatibilität für /api/cms.php (GET & POST: Bootstrap, Login, TOTP, PDF, DSGVO, Journal, Snapshots)
@@ -305,12 +305,30 @@ pub(crate) fn json_out(status: StatusCode, body: Value) -> Response {
         .into_response()
 }
 
-fn require_bearer(headers: &HeaderMap, state: &NordikState) -> Option<warp_auth::AuthUser> {
-    let raw = headers.get(header::AUTHORIZATION)?.to_str().ok()?.trim();
-    let tok = raw
-        .strip_prefix("Bearer ")
-        .or_else(|| raw.strip_prefix("bearer "))?;
-    state.warp.auth.verify_token(tok).ok().flatten()
+fn require_auth_user(headers: &HeaderMap, state: &NordikState) -> Option<warp_auth::AuthUser> {
+    if let Some(raw) = headers.get(header::AUTHORIZATION).and_then(|v| v.to_str().ok()) {
+        if let Some(tok) = raw
+            .trim()
+            .strip_prefix("Bearer ")
+            .or_else(|| raw.trim().strip_prefix("bearer "))
+        {
+            if let Ok(Some(u)) = state.warp.auth.verify_token(tok) {
+                return Some(u);
+            }
+        }
+    }
+    if let Some(raw_cookie) = headers.get(header::COOKIE).and_then(|v| v.to_str().ok()) {
+        for part in raw_cookie.split(';') {
+            if let Some((k, v)) = part.trim().split_once('=') {
+                if k.trim() == warp_http::SESSION_COOKIE_NAME {
+                    if let Ok(Some(u)) = state.warp.auth.verify_session(v.trim()) {
+                        return Some(u);
+                    }
+                }
+            }
+        }
+    }
+    None
 }
 
 async fn nordik_public_status(State(state): State<NordikState>) -> Response {
@@ -362,7 +380,7 @@ async fn nordik_content_put(
     AxumPath(rel): AxumPath<String>,
     Json(value): Json<Value>,
 ) -> Response {
-    let Some(user) = require_bearer(&headers, &state) else {
+    let Some(user) = require_auth_user(&headers, &state) else {
         return json_out(StatusCode::UNAUTHORIZED, json!({"ok": false, "error": "Nicht angemeldet."}));
     };
     if !AuthService::can_scope(&user, "content") {
@@ -384,12 +402,23 @@ struct SnapshotReq {
     label: String,
 }
 
+async fn nordik_snapshots_list(
+    State(state): State<NordikState>,
+    headers: HeaderMap,
+) -> Response {
+    if require_auth_user(&headers, &state).is_none() {
+        return json_out(StatusCode::UNAUTHORIZED, json!({"ok": false, "error": "Nicht angemeldet."}));
+    }
+    let snaps = legacy_cms::list_site_snapshots(&state.snapshots_dir);
+    json_out(StatusCode::OK, json!({"ok": true, "snapshots": snaps}))
+}
+
 async fn nordik_snapshot_create(
     State(state): State<NordikState>,
     headers: HeaderMap,
     Json(req): Json<SnapshotReq>,
 ) -> Response {
-    let Some(user) = require_bearer(&headers, &state) else {
+    let Some(user) = require_auth_user(&headers, &state) else {
         return json_out(StatusCode::UNAUTHORIZED, json!({"ok": false, "error": "Nicht angemeldet."}));
     };
     if user.role != "admin" {
@@ -406,7 +435,7 @@ async fn nordik_snapshot_restore(
     headers: HeaderMap,
     AxumPath(id): AxumPath<String>,
 ) -> Response {
-    let Some(user) = require_bearer(&headers, &state) else {
+    let Some(user) = require_auth_user(&headers, &state) else {
         return json_out(StatusCode::UNAUTHORIZED, json!({"ok": false, "error": "Nicht angemeldet."}));
     };
     if user.role != "admin" {
@@ -423,7 +452,7 @@ async fn nordik_rebuild_static(
     State(state): State<NordikState>,
     headers: HeaderMap,
 ) -> Response {
-    if require_bearer(&headers, &state).is_none() {
+    if require_auth_user(&headers, &state).is_none() {
         return json_out(StatusCode::UNAUTHORIZED, json!({"ok": false, "error": "Nicht angemeldet."}));
     }
     match state.rebuild_static_seo() {

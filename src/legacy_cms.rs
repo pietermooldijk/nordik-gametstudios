@@ -498,6 +498,185 @@ pub async fn legacy_cms_post(
             });
             json_out(StatusCode::OK, json!({"ok": true}))
         }
+        "toggle_submission_answered" => {
+            let id = payload.get("id").and_then(|v| v.as_i64()).unwrap_or(0);
+            let _ = state.warp.db.conn().and_then(|c| {
+                c.execute(
+                    "UPDATE submissions SET answered_at = CASE WHEN answered_at IS NULL THEN ?1 ELSE NULL END WHERE id = ?2",
+                    params![chrono::Utc::now().to_rfc3339(), id],
+                )
+                .map_err(warp_db::DbError::Sqlite)
+            });
+            json_out(StatusCode::OK, json!({"ok": true}))
+        }
+        "create_user" => {
+            if user.role != "admin" {
+                return json_out(StatusCode::FORBIDDEN, json!({"ok": false, "error": "Admin erforderlich."}));
+            }
+            let name = payload.get("name").and_then(|v| v.as_str()).unwrap_or("");
+            let email = payload.get("email").and_then(|v| v.as_str()).unwrap_or("");
+            let password = payload.get("password").and_then(|v| v.as_str()).unwrap_or("");
+            let role = payload.get("role").and_then(|v| v.as_str()).unwrap_or("editor");
+            if password.len() < 8 {
+                return json_out(StatusCode::UNPROCESSABLE_ENTITY, json!({"ok": false, "error": "Passwort muss mindestens 8 Zeichen haben."}));
+            }
+            match state.warp.auth.create_user(name, email, password, role) {
+                Ok(id) => {
+                    let _ = state.warp.jobs.log_audit(&user.name, &user.email, &user.role, "user.create", email);
+                    json_out(StatusCode::OK, json!({"ok": true, "id": id}))
+                }
+                Err(e) => json_out(StatusCode::BAD_REQUEST, json!({"ok": false, "error": e.to_string()})),
+            }
+        }
+        "update_user_role" => {
+            if user.role != "admin" {
+                return json_out(StatusCode::FORBIDDEN, json!({"ok": false, "error": "Admin erforderlich."}));
+            }
+            let id = payload.get("id").and_then(|v| v.as_i64()).unwrap_or(0);
+            let role = payload.get("role").and_then(|v| v.as_str()).unwrap_or("editor");
+            if !matches!(role, "admin" | "editor") || id == user.id {
+                return json_out(StatusCode::BAD_REQUEST, json!({"ok": false, "error": "Ungültige Rollenänderung."}));
+            }
+            let _ = state.warp.db.conn().and_then(|c| {
+                c.execute("UPDATE users SET role = ?1 WHERE id = ?2", params![role, id])
+                    .map_err(warp_db::DbError::Sqlite)
+            });
+            json_out(StatusCode::OK, json!({"ok": true}))
+        }
+        "change_password" => {
+            let current = payload.get("currentPassword").and_then(|v| v.as_str()).unwrap_or("");
+            let next = payload.get("newPassword").and_then(|v| v.as_str()).unwrap_or("");
+            if next.len() < 8 {
+                return json_out(StatusCode::UNPROCESSABLE_ENTITY, json!({"ok": false, "error": "Neues Passwort zu kurz (min. 8 Zeichen)."}));
+            }
+            let stored: String = state
+                .warp
+                .db
+                .conn()
+                .ok()
+                .and_then(|c| c.query_row("SELECT password_hash FROM users WHERE id = ?1", params![user.id], |r| r.get(0)).ok())
+                .unwrap_or_default();
+            if !warp_crypto::verify_password(current, &stored) {
+                return json_out(StatusCode::FORBIDDEN, json!({"ok": false, "error": "Aktuelles Passwort stimmt nicht."}));
+            }
+            let Ok(new_hash) = warp_crypto::hash_password(next) else {
+                return json_out(StatusCode::INTERNAL_SERVER_ERROR, json!({"ok": false, "error": "Hash-Fehler."}));
+            };
+            let _ = state.warp.db.conn().and_then(|c| {
+                c.execute("UPDATE users SET password_hash = ?1 WHERE id = ?2", params![new_hash, user.id])
+                    .map_err(warp_db::DbError::Sqlite)
+            });
+            json_out(StatusCode::OK, json!({"ok": true}))
+        }
+        "delete_user" => {
+            if user.role != "admin" {
+                return json_out(StatusCode::FORBIDDEN, json!({"ok": false, "error": "Admin erforderlich."}));
+            }
+            let id = payload.get("id").and_then(|v| v.as_i64()).unwrap_or(0);
+            if id == user.id {
+                return json_out(StatusCode::BAD_REQUEST, json!({"ok": false, "error": "Eigenes Konto kann nicht gelöscht werden."}));
+            }
+            let _ = state.warp.db.conn().and_then(|c| {
+                c.execute("DELETE FROM users WHERE id = ?1", params![id])
+                    .map_err(warp_db::DbError::Sqlite)
+            });
+            json_out(StatusCode::OK, json!({"ok": true}))
+        }
+        "revoke_session" => {
+            let sid = payload.get("id").and_then(|v| v.as_i64()).unwrap_or(0);
+            let _ = state.warp.db.conn().and_then(|c| {
+                c.execute(
+                    "UPDATE user_sessions SET revoked_at = ?1 WHERE id = ?2 AND (user_id = ?3 OR ?4 = 'admin')",
+                    params![chrono::Utc::now().to_rfc3339(), sid, user.id, user.role],
+                )
+                .map_err(warp_db::DbError::Sqlite)
+            });
+            json_out(StatusCode::OK, json!({"ok": true}))
+        }
+        "save_system_settings" => {
+            if user.role != "admin" {
+                return json_out(StatusCode::FORBIDDEN, json!({"ok": false, "error": "Admin erforderlich."}));
+            }
+            let allowed_keys = [
+                "site_url", "discord_webhook_url", "discord_role_id", "nordik_ui_theme",
+                "oidc_enabled", "oidc_issuer", "oidc_client_id", "oidc_client_secret",
+                "oidc_admin_group", "oidc_editor_group", "oidc_allow_local_fallback",
+                "smtp_host", "smtp_port", "smtp_user", "smtp_pass", "smtp_from", "smtp_encryption",
+                "turnstile_site_key", "turnstile_secret_key", "gemini_api_key",
+            ];
+            let settings_map = payload.get("settings").and_then(|v| v.as_object());
+            for k in allowed_keys {
+                let val_opt = settings_map
+                    .and_then(|m| m.get(k))
+                    .or_else(|| payload.get(k))
+                    .and_then(|v| v.as_str());
+                if let Some(val) = val_opt {
+                    let _ = state.warp.db.set_setting(k, val);
+                }
+            }
+            let _ = state.warp.jobs.log_audit(&user.name, &user.email, &user.role, "settings.save", "Systemeinstellungen (verschlüsselt) gespeichert");
+            json_out(StatusCode::OK, json!({"ok": true}))
+        }
+        "test_discord_webhook" => {
+            if user.role != "admin" {
+                return json_out(StatusCode::FORBIDDEN, json!({"ok": false, "error": "Admin erforderlich."}));
+            }
+            let ev = warp_core::WarpEvent::new(
+                "system.test",
+                "Gamet Studios Nordik v2 (Rust)",
+                "Test-Benachrichtigung erfolgreich verbunden!",
+                json!({}),
+            );
+            let sent = state.warp.jobs.emit_webhooks(&ev).await.unwrap_or(0);
+            json_out(StatusCode::OK, json!({"ok": true, "sent": sent}))
+        }
+        "clear_error_logs" => {
+            if user.role != "admin" {
+                return json_out(StatusCode::FORBIDDEN, json!({"ok": false, "error": "Admin erforderlich."}));
+            }
+            let _ = state.warp.db.conn().and_then(|c| c.execute("DELETE FROM error_logs", []).map_err(warp_db::DbError::Sqlite));
+            json_out(StatusCode::OK, json!({"ok": true}))
+        }
+        "log_error" => {
+            let msg = payload.get("message").and_then(|v| v.as_str()).unwrap_or("Client-Fehler");
+            let src = payload.get("source").and_then(|v| v.as_str()).unwrap_or("cms-client");
+            let _ = state.warp.jobs.log_error("error", src, msg, &json!({}), "");
+            json_out(StatusCode::OK, json!({"ok": true}))
+        }
+        "save_media_meta" => {
+            if let Some(meta) = payload.get("mediaMeta") {
+                let _ = state.write_json_collection("media-meta.json", meta);
+            }
+            json_out(StatusCode::OK, json!({"ok": true}))
+        }
+        "dsgvo_anonymize" => {
+            if user.role != "admin" {
+                return json_out(StatusCode::FORBIDDEN, json!({"ok": false, "error": "Admin erforderlich."}));
+            }
+            let days = payload.get("days").and_then(|v| v.as_i64()).unwrap_or(180).max(1);
+            let cutoff = (chrono::Utc::now() - chrono::Duration::days(days)).to_rfc3339();
+            let count = state
+                .warp
+                .db
+                .conn()
+                .and_then(|c| {
+                    c.execute(
+                        "UPDATE submissions SET name = '[anonymisiert]', email = '[anonymisiert]', data_json = '{}' WHERE created_at < ?1",
+                        params![cutoff],
+                    )
+                    .map_err(warp_db::DbError::Sqlite)
+                })
+                .unwrap_or(0);
+            let _ = state.warp.jobs.log_audit(&user.name, &user.email, &user.role, "dsgvo.anonymize", &format!("{count} Einträge anonymisiert"));
+            json_out(StatusCode::OK, json!({"ok": true, "anonymized": count}))
+        }
+        "publish_journal" => {
+            let rep = state.rebuild_static_seo();
+            match rep {
+                Ok(r) => json_out(StatusCode::OK, json!({"ok": true, "report": r})),
+                Err(_) => json_out(StatusCode::INTERNAL_SERVER_ERROR, json!({"ok": false, "error": "Journal-Rebuild fehlgeschlagen."})),
+            }
+        }
         "restore_snapshot" => {
             if user.role != "admin" {
                 return json_out(StatusCode::FORBIDDEN, json!({"ok": false, "error": "Admin erforderlich."}));
@@ -564,7 +743,7 @@ fn list_site_images(static_root: Option<&std::path::Path>) -> Vec<Value> {
     out
 }
 
-fn list_site_snapshots(snaps_dir: &std::path::Path) -> Vec<Value> {
+pub(crate) fn list_site_snapshots(snaps_dir: &std::path::Path) -> Vec<Value> {
     let Ok(entries) = std::fs::read_dir(snaps_dir) else {
         return Vec::new();
     };
