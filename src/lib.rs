@@ -285,6 +285,7 @@ pub fn build_nordik_router(mut state: NordikState, static_root: Option<&Path>) -
         .route("/api/v1/nordik/snapshots", get(nordik_snapshots_list).post(nordik_snapshot_create))
         .route("/api/v1/nordik/snapshots/:id/restore", post(nordik_snapshot_restore))
         .route("/api/v1/nordik/rebuild", post(nordik_rebuild_static))
+        .route("/api/v1/nordik/preview-link", post(nordik_create_preview_link))
         // Legacy-Kompatibilität für /api/cms.php (GET & POST: Bootstrap, Login, TOTP, PDF, DSGVO, Journal, Snapshots)
         .route("/api/cms.php", get(legacy_cms::legacy_cms_get).post(legacy_cms::legacy_cms_post))
         .with_state(state);
@@ -458,6 +459,41 @@ async fn nordik_rebuild_static(
     match state.rebuild_static_seo() {
         Ok(report) => json_out(StatusCode::OK, json!({"ok": true, "report": report})),
         Err(_) => json_out(StatusCode::INTERNAL_SERVER_ERROR, json!({"ok": false, "error": "Rebuild fehlgeschlagen."})),
+    }
+}
+
+#[derive(Deserialize)]
+struct PreviewLinkReq {
+    path: String,
+    #[serde(default = "default_preview_hours")]
+    ttl_hours: i64,
+}
+
+fn default_preview_hours() -> i64 {
+    24
+}
+
+async fn nordik_create_preview_link(
+    State(state): State<NordikState>,
+    headers: HeaderMap,
+    Json(req): Json<PreviewLinkReq>,
+) -> Response {
+    if require_auth_user(&headers, &state).is_none() {
+        return json_out(StatusCode::UNAUTHORIZED, json!({"ok": false, "error": "Nicht angemeldet."}));
+    }
+    let clean_path = if req.path.starts_with('/') { req.path.clone() } else { format!("/{}", req.path) };
+    let ttl_secs = req.ttl_hours.clamp(1, 168) * 3600;
+    let secret = state.warp.db.master_key().to_hex();
+    match warp_crypto::hmac_sign(json!({"path": clean_path, "scope": "preview"}), &secret, ttl_secs) {
+        Ok(token) => json_out(
+            StatusCode::OK,
+            json!({
+                "ok": true,
+                "url": format!("{clean_path}?preview_token={token}"),
+                "expires_in_hours": req.ttl_hours.clamp(1, 168),
+            }),
+        ),
+        Err(_) => json_out(StatusCode::INTERNAL_SERVER_ERROR, json!({"ok": false, "error": "Preview-Link-Fehler."})),
     }
 }
 
