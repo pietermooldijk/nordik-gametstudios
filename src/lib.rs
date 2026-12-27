@@ -270,7 +270,8 @@ pub fn parse_markdown_post(slug: &str, lang: &str, raw: &str) -> JournalPost {
 }
 
 /// Bindet die Nordik-CMS-Endpunkte sauber auf einen bestehenden WARP-Engine-Router an.
-pub fn build_nordik_router(state: NordikState, static_root: Option<&Path>) -> Router {
+pub fn build_nordik_router(mut state: NordikState, static_root: Option<&Path>) -> Router {
+    state.warp.static_root = static_root.map(Path::to_path_buf);
     let warp_router = warp_http::build_router(state.warp.clone(), static_root);
 
     let nordik_routes = Router::new()

@@ -186,7 +186,34 @@ pub async fn legacy_cms_get(
     let members_en = state.read_json_collection("en/members.json").unwrap_or_else(|_| json!({"items": []}));
     let media_meta = state.read_json_collection("media-meta.json").unwrap_or_else(|_| json!({}));
     let seo_geo = state.read_json_collection("seo-geo.json").unwrap_or_else(|_| json!({}));
-    let journal = state.list_journal("de", None).unwrap_or_default();
+    let journal: Vec<Value> = state
+        .list_journal("de", None)
+        .unwrap_or_default()
+        .into_iter()
+        .map(|p| {
+            let html_exists = state
+                .warp
+                .static_root
+                .as_deref()
+                .map(|r| r.join("de/journal").join(format!("{}.html", p.slug)).is_file())
+                .unwrap_or(false);
+            json!({
+                "slug": p.slug,
+                "lang": p.lang,
+                "title": p.title,
+                "date": p.date,
+                "excerpt": p.excerpt,
+                "category": p.category,
+                "author": p.author,
+                "cover": p.cover,
+                "body": p.body,
+                "builtHtmlExists": html_exists,
+            })
+        })
+        .collect();
+
+    let images = list_site_images(state.warp.static_root.as_deref());
+    let snapshots = list_site_snapshots(&state.snapshots_dir);
     let audit = state.warp.jobs.list_audit(60).unwrap_or_default();
     let error_logs = state.warp.jobs.list_errors(100).unwrap_or_default();
 
@@ -297,7 +324,7 @@ pub async fn legacy_cms_get(
             "membersDe": members_de,
             "membersEn": members_en,
             "journal": journal,
-            "images": [],
+            "images": images,
             "mediaTrash": [],
             "mediaMeta": media_meta,
             "unusedImages": [],
@@ -306,7 +333,7 @@ pub async fn legacy_cms_get(
             "updateNotice": { "hasUpdate": false },
             "users": users_list,
             "systemSettings": {},
-            "snapshots": [],
+            "snapshots": snapshots,
             "auditLog": audit,
             "errorLogs": error_logs,
             "activeSessions": active_sessions,
@@ -476,4 +503,88 @@ pub async fn legacy_cms_post(
         }
         _ => json_out(StatusCode::NOT_FOUND, json!({"ok": false, "error": "Unbekannte CMS-Aktion."})),
     }
+}
+
+fn list_site_images(static_root: Option<&std::path::Path>) -> Vec<Value> {
+    let Some(root) = static_root else {
+        return Vec::new();
+    };
+    let folders = [
+        ("icons", "/assets/icons"),
+        ("backgrounds", "/assets/images/backgrounds"),
+        ("projects", "/assets/images/projects"),
+        ("members", "/assets/images/members"),
+        ("journal", "/assets/images/journal"),
+        ("og", "/assets/images/og"),
+    ];
+    let mut out = Vec::new();
+    for (key, rel_dir) in folders {
+        let dir = root.join(rel_dir.trim_start_matches('/'));
+        let Ok(entries) = std::fs::read_dir(&dir) else {
+            continue;
+        };
+        let mut names: Vec<String> = entries
+            .flatten()
+            .filter_map(|e| e.file_name().into_string().ok())
+            .filter(|n| !n.starts_with('.'))
+            .collect();
+        names.sort();
+        for name in names {
+            let lower = name.to_lowercase();
+            if lower.ends_with("-400w.webp")
+                || lower.ends_with("-800w.webp")
+                || lower.ends_with("-1600w.webp")
+                || lower.ends_with("-poster.jpg")
+            {
+                continue;
+            }
+            let ext = std::path::Path::new(&lower)
+                .extension()
+                .and_then(|e| e.to_str())
+                .unwrap_or("");
+            let is_video = matches!(ext, "mp4" | "webm" | "mov");
+            let is_image = matches!(ext, "jpg" | "jpeg" | "png" | "webp" | "gif" | "svg" | "ico");
+            if is_video || is_image {
+                out.push(json!({
+                    "folder": key,
+                    "name": name,
+                    "url": format!("{rel_dir}/{name}"),
+                    "type": if is_video { "video" } else { "image" },
+                }));
+            }
+        }
+    }
+    out
+}
+
+fn list_site_snapshots(snaps_dir: &std::path::Path) -> Vec<Value> {
+    let Ok(entries) = std::fs::read_dir(snaps_dir) else {
+        return Vec::new();
+    };
+    let mut out = Vec::new();
+    for entry in entries.flatten() {
+        let p = entry.path();
+        let Some(name) = p.file_name().and_then(|n| n.to_str()) else {
+            continue;
+        };
+        if !name.starts_with(".ht_snap_") || !name.ends_with(".json") {
+            continue;
+        }
+        let id = name
+            .trim_start_matches(".ht_")
+            .trim_end_matches(".json")
+            .to_string();
+        let label = std::fs::read_to_string(&p)
+            .ok()
+            .and_then(|raw| serde_json::from_str::<Value>(&raw).ok())
+            .and_then(|v| v.get("label").and_then(|l| l.as_str()).map(String::from))
+            .unwrap_or_else(|| id.clone());
+        out.push(json!({
+            "id": id,
+            "file": name,
+            "label": label,
+        }));
+    }
+    out.sort_by(|a, b| b["id"].as_str().cmp(&a["id"].as_str()));
+    out
 }
