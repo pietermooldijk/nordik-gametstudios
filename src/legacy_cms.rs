@@ -178,8 +178,76 @@ pub async fn legacy_cms_get(
 
     let site = state.read_json_collection("site.json").unwrap_or_else(|_| json!({}));
     let layout = state.read_json_collection("layout.json").unwrap_or_else(|_| json!({}));
+    let pages_de = state.read_json_collection("de/pages.json").unwrap_or_else(|_| json!({}));
+    let pages_en = state.read_json_collection("en/pages.json").unwrap_or_else(|_| json!({}));
+    let projects_de = state.read_json_collection("de/projects.json").unwrap_or_else(|_| json!({"items": []}));
+    let projects_en = state.read_json_collection("en/projects.json").unwrap_or_else(|_| json!({"items": []}));
+    let members_de = state.read_json_collection("de/members.json").unwrap_or_else(|_| json!({"items": []}));
+    let members_en = state.read_json_collection("en/members.json").unwrap_or_else(|_| json!({"items": []}));
+    let media_meta = state.read_json_collection("media-meta.json").unwrap_or_else(|_| json!({}));
+    let seo_geo = state.read_json_collection("seo-geo.json").unwrap_or_else(|_| json!({}));
     let journal = state.list_journal("de", None).unwrap_or_default();
     let audit = state.warp.jobs.list_audit(60).unwrap_or_default();
+    let error_logs = state.warp.jobs.list_errors(100).unwrap_or_default();
+
+    let master_consent = state
+        .warp
+        .db
+        .get_setting("gs_master_consent")
+        .ok()
+        .flatten()
+        .as_deref()
+        == Some("1");
+    let master_consent_at = state
+        .warp
+        .db
+        .get_setting("gs_master_consent_at")
+        .ok()
+        .flatten()
+        .unwrap_or_default();
+    let ui_theme = state
+        .warp
+        .db
+        .get_setting("nordik_ui_theme")
+        .ok()
+        .flatten()
+        .unwrap_or_else(|| "nordic".into());
+
+    let active_user = user.as_ref().unwrap();
+    let is_admin = active_user.role == "admin";
+    let active_sessions = state
+        .warp
+        .auth
+        .list_active_sessions(active_user.id)
+        .unwrap_or_default();
+
+    let users_list: Vec<Value> = if is_admin {
+        state
+            .warp
+            .db
+            .conn()
+            .ok()
+            .and_then(|conn| {
+                let mut stmt = conn
+                    .prepare("SELECT id, name, email, role, created_at FROM users ORDER BY id ASC")
+                    .ok()?;
+                let rows = stmt
+                    .query_map([], |r| {
+                        Ok(json!({
+                            "id": r.get::<_, i64>(0)?,
+                            "name": r.get::<_, String>(1)?,
+                            "email": r.get::<_, String>(2)?,
+                            "role": r.get::<_, String>(3)?,
+                            "created_at": r.get::<_, String>(4)?,
+                        }))
+                    })
+                    .ok()?;
+                Some(rows.flatten().collect())
+            })
+            .unwrap_or_default()
+    } else {
+        vec![]
+    };
 
     let submissions: Vec<Value> = state
         .warp
@@ -214,13 +282,38 @@ pub async fn legacy_cms_get(
         json!({
             "ok": true,
             "authenticated": true,
+            "bootstrap": false,
             "user": user,
+            "uiTheme": ui_theme,
+            "masterConsent": master_consent,
+            "masterConsentAt": master_consent_at,
             "csrf": state.warp.csrf_secret.as_str(),
             "site": site,
             "layout": layout,
+            "pagesDe": pages_de,
+            "pagesEn": pages_en,
+            "projectsDe": projects_de,
+            "projectsEn": projects_en,
+            "membersDe": members_de,
+            "membersEn": members_en,
             "journal": journal,
+            "images": [],
+            "mediaTrash": [],
+            "mediaMeta": media_meta,
+            "unusedImages": [],
             "submissions": submissions,
+            "changelog": { "releases": [] },
+            "updateNotice": { "hasUpdate": false },
+            "users": users_list,
+            "systemSettings": {},
+            "snapshots": [],
             "auditLog": audit,
+            "errorLogs": error_logs,
+            "activeSessions": active_sessions,
+            "totpEnabled": false,
+            "health": { "runtime": "WARP Engine v3 (Rust)", "ok": true },
+            "seoGeo": seo_geo,
+            "hasControlHub": false,
         }),
     )
 }
@@ -288,6 +381,39 @@ pub async fn legacy_cms_post(
     };
 
     match action {
+        "accept_master_consent" => {
+            let now = chrono::Utc::now().to_rfc3339();
+            let ip = headers
+                .get("x-forwarded-for")
+                .and_then(|v| v.to_str().ok())
+                .unwrap_or("127.0.0.1");
+            let _ = state.warp.db.set_setting("gs_master_consent", "1");
+            let _ = state.warp.db.set_setting("gs_master_consent_at", &now);
+            let _ = state.warp.db.set_setting("gs_master_consent_ip", ip);
+            json_out(StatusCode::OK, json!({"ok": true, "masterConsent": true, "masterConsentAt": now}))
+        }
+        "save_all" => {
+            let _ = state.create_snapshot("Auto-Snapshot vor save_all");
+            let mappings = [
+                ("site", "site.json"),
+                ("layout", "layout.json"),
+                ("pagesDe", "de/pages.json"),
+                ("pagesEn", "en/pages.json"),
+                ("projectsDe", "de/projects.json"),
+                ("projectsEn", "en/projects.json"),
+                ("membersDe", "de/members.json"),
+                ("membersEn", "en/members.json"),
+            ];
+            for (field, file) in mappings {
+                if let Some(val) = payload.get(field) {
+                    if let Err(_) = state.write_json_collection(file, val) {
+                        return json_out(StatusCode::INTERNAL_SERVER_ERROR, json!({"ok": false, "error": format!("Fehler beim Speichern von {file}")}));
+                    }
+                }
+            }
+            let _ = state.warp.jobs.log_audit(&user.name, &user.email, &user.role, "cms.save_all", "Website-Inhalte gespeichert");
+            json_out(StatusCode::OK, json!({"ok": true}))
+        }
         "setup_totp" => {
             let secret = totp_generate_secret();
             let _ = state.warp.auth.set_totp(user.id, &secret, false);
