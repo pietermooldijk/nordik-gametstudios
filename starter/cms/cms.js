@@ -84,6 +84,7 @@ const BUILDER_BLOCKS = [
   { tag: 'gs-custom-block', blockType: 'buttons', icon: ci('bolt', 14), label: 'Buttons' },
   { tag: 'gs-custom-block', blockType: 'quote', icon: ci('book', 14), label: 'Zitat' },
   { tag: 'gs-custom-block', blockType: 'faq', icon: ci('search', 14), label: 'FAQ / Accordion' },
+  { tag: 'gs-custom-block', blockType: 'highlights', icon: ci('sparkles', 14), label: 'Highlights-Grid' },
   { tag: 'gs-custom-block', blockType: 'spacer', icon: ci('list', 14), label: 'Trenner / Abstand' },
   { tag: 'gs-cta', blockType: '', icon: ci('bell', 14), label: 'CTA-Banner' },
   { tag: 'gs-feature-cards', blockType: '', icon: ci('sparkles', 14), label: 'Features / Werte' },
@@ -504,7 +505,7 @@ function renderApp() {
   const root = document.getElementById('gs-cms-app');
   if (!root) return;
 
-  const verVal = String(state.changelog?.releases?.[0]?.version || state.site?.version || '1.3').trim().replace(/^v/i, '');
+  const verVal = String(state.site?.version || state.changelog?.releases?.[0]?.version || '2.1.0').trim().replace(/^v/i, '');
 
   if (!state.user) {
     if (state.bootstrap) {
@@ -8465,6 +8466,7 @@ function renderUnifiedSettingsHub(sidebar) {
     renderInboxSidebar(body, 'accounts');
   } else if (activeSub === 'integrations' && admin) {
     renderInboxSidebar(body, 'webhook');
+    injectEmailTemplatesCard(body);
   } else {
     renderFrameworkSidebar(body);
     const accs = Array.from(body.querySelectorAll('details.cms-acc'));
@@ -9157,6 +9159,53 @@ function injectRustMediaUploadBar(sidebar) {
       });
     }
   }
+}
+
+function injectEmailTemplatesCard(container) {
+  if (!container || container.querySelector('#nk-email-tpl-card')) return;
+  if (!state.site) state.site = {};
+  if (!state.site.emailTemplates) {
+    state.site.emailTemplates = {
+      contactSubject: 'Danke für deine Nachricht an Gamet Studios',
+      contactBody: 'Hallo {name},\n\nvielen Dank für deine Anfrage. Wir melden uns schnellstmöglich bei dir!\n\nBeste Grüße\nGamet Studios',
+      careersSubject: 'Deine Bewerbung bei Gamet Studios',
+      careersBody: 'Hallo {name},\n\nvielen Dank für deine Bewerbung! Unser Team schaut sich dein Profil in Ruhe an.\n\nBeste Grüße\nGamet Studios',
+    };
+  }
+  const tpl = state.site.emailTemplates;
+  const card = document.createElement('div');
+  card.id = 'nk-email-tpl-card';
+  card.className = 'cms-card';
+  card.style.marginTop = '1rem';
+  card.innerHTML = `
+    <h3 class="cms-card__title" style="font-size:14px; font-weight:700;">E-Mail-Antwortvorlagen (Kontakt &amp; Bewerbung)</h3>
+    <p style="font-size:12.5px;">Bearbeite die Standard-Texte für automatische Eingangsbestätigungen. Platzhalter: <code>{name}</code>.</p>
+    <div class="cms-grid-2" style="gap:0.9rem;">
+      <div class="cms-field" style="margin:0;">
+        <label>Betreff (Kontakt)</label>
+        <input type="text" data-etpl="contactSubject" value="${esc(tpl.contactSubject || '')}" />
+      </div>
+      <div class="cms-field" style="margin:0;">
+        <label>Betreff (Bewerbung)</label>
+        <input type="text" data-etpl="careersSubject" value="${esc(tpl.careersSubject || '')}" />
+      </div>
+      <div class="cms-field" style="margin:0;">
+        <label>Nachricht (Kontakt)</label>
+        <textarea rows="4" data-etpl="contactBody">${esc(tpl.contactBody || '')}</textarea>
+      </div>
+      <div class="cms-field" style="margin:0;">
+        <label>Nachricht (Bewerbung)</label>
+        <textarea rows="4" data-etpl="careersBody">${esc(tpl.careersBody || '')}</textarea>
+      </div>
+    </div>
+  `;
+  container.appendChild(card);
+  card.querySelectorAll('[data-etpl]').forEach((inp) => {
+    inp.addEventListener('input', () => {
+      tpl[inp.getAttribute('data-etpl')] = inp.value;
+      markDirty();
+    });
+  });
 }
 
 // Live Echtzeit-SSE-Verbindung (/api/v1/events/stream)
