@@ -1,6 +1,7 @@
-/target
+target/
+dist/
 *.sqlite
-*.sqlite-wal
-*.sqlite-shm
-.ht_master.key
+*.sqlite-*
+*.key
+*.pem
 .DS_Store

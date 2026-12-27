@@ -3,10 +3,11 @@
 //! Bedient bestehende Nordik-CMS-Frontends (`cms/cms.js`) direkt über die Rust WARP Engine:
 //! - GET: `public_status`, `journal_search`, `submission_pdf`, `dsgvo_export`, authentifiziertes Bootstrap
 //! - POST: `login`, `logout`, `setup_totp`, `verify_enable_totp`, `disable_totp`,
-//!         `mark_submission_read`, `toggle_submission_answered`, `delete_submission`,
-//!         `restore_snapshot`, `create_user`, `delete_user`
+//!   `mark_submission_read`, `toggle_submission_answered`, `delete_submission`,
+//!   `restore_snapshot`, `create_user`, `delete_user`, `delete_media`, `move_media`
 
 use crate::{json_out, NordikState};
+use warp_auth::AuthService;
 use axum::{
     extract::{Query, State},
     http::{header, HeaderMap, HeaderValue, StatusCode},
@@ -378,7 +379,8 @@ pub async fn legacy_cms_post(
             StatusCode::OK,
             json!({"ok": true, "user": user, "csrf": state.warp.csrf_secret.as_str()}),
         );
-        let cookie = format!("{SESSION_COOKIE_NAME}={sid}; Path=/; HttpOnly; SameSite=Lax");
+        let secure = if warp_http::is_https_request(&headers) { "; Secure" } else { "" };
+        let cookie = format!("{SESSION_COOKIE_NAME}={sid}; Path=/; HttpOnly; SameSite=Lax{secure}");
         if let Ok(val) = HeaderValue::from_str(&cookie) {
             resp.headers_mut().insert(header::SET_COOKIE, val);
         }
@@ -396,7 +398,8 @@ pub async fn legacy_cms_post(
             }
         }
         let mut resp = json_out(StatusCode::OK, json!({"ok": true}));
-        let clear = format!("{SESSION_COOKIE_NAME}=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0");
+        let secure = if warp_http::is_https_request(&headers) { "; Secure" } else { "" };
+        let clear = format!("{SESSION_COOKIE_NAME}=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0{secure}");
         if let Ok(val) = HeaderValue::from_str(&clear) {
             resp.headers_mut().insert(header::SET_COOKIE, val);
         }
@@ -433,7 +436,7 @@ pub async fn legacy_cms_post(
             ];
             for (field, file) in mappings {
                 if let Some(val) = payload.get(field) {
-                    if let Err(_) = state.write_json_collection(file, val) {
+                    if state.write_json_collection(file, val).is_err() {
                         return json_out(StatusCode::INTERNAL_SERVER_ERROR, json!({"ok": false, "error": format!("Fehler beim Speichern von {file}")}));
                     }
                 }
@@ -687,8 +690,139 @@ pub async fn legacy_cms_post(
                 Err(_) => json_out(StatusCode::NOT_FOUND, json!({"ok": false, "error": "Snapshot nicht gefunden."})),
             }
         }
+        "delete_media" => {
+            if !AuthService::can_scope(&user, "content") {
+                return json_out(StatusCode::FORBIDDEN, json!({"ok": false, "error": "Fehlende Berechtigung."}));
+            }
+            let url = payload.get("url").and_then(|v| v.as_str()).unwrap_or("");
+            let Some(root) = state.warp.static_root.as_deref() else {
+                return json_out(StatusCode::INTERNAL_SERVER_ERROR, json!({"ok": false, "error": "Kein Static-Root."}));
+            };
+            let Some(src) = resolve_safe_media_path(root, url) else {
+                return json_out(StatusCode::BAD_REQUEST, json!({"ok": false, "error": "Ungültiger Medienpfad."}));
+            };
+            if src.is_file() {
+                let trash_dir = state.snapshots_dir.join("media_trash");
+                let _ = std::fs::create_dir_all(&trash_dir);
+                let tid = format!("tr_{}", warp_crypto::random_hex(6));
+                let fname = src.file_name().and_then(|s| s.to_str()).unwrap_or("file").to_string();
+                let dest = trash_dir.join(format!("{tid}_{fname}"));
+                let _ = std::fs::rename(&src, &dest);
+                let _ = state.warp.db.store_put(
+                    "media_trash",
+                    &tid,
+                    &json!({
+                        "id": tid,
+                        "name": fname,
+                        "url": url,
+                        "trashFile": format!("{tid}_{fname}"),
+                        "trashedAt": chrono::Utc::now().to_rfc3339(),
+                    }),
+                    None,
+                );
+            }
+            let images = list_site_images(state.warp.static_root.as_deref());
+            let trash: Vec<Value> = state.warp.db.store_list("media_trash", 200).unwrap_or_default().into_iter().map(|r| r.data).collect();
+            json_out(StatusCode::OK, json!({"ok": true, "images": images, "mediaTrash": trash}))
+        }
+
+        "restore_media" => {
+            if !AuthService::can_scope(&user, "content") {
+                return json_out(StatusCode::FORBIDDEN, json!({"ok": false, "error": "Fehlende Berechtigung."}));
+            }
+            let id = payload.get("id").and_then(|v| v.as_str()).unwrap_or("");
+            if let Ok(Some(rec)) = state.warp.db.store_get("media_trash", id) {
+                let orig_url = rec.data.get("url").and_then(|v| v.as_str()).unwrap_or("");
+                let tfile = rec.data.get("trashFile").and_then(|v| v.as_str()).unwrap_or("");
+                if let (Some(root), Some(dest)) = (state.warp.static_root.as_deref(), state.warp.static_root.as_deref().and_then(|r| resolve_safe_media_path(r, orig_url))) {
+                    let src = state.snapshots_dir.join("media_trash").join(tfile);
+                    if src.is_file() && dest.starts_with(root) {
+                        if let Some(p) = dest.parent() {
+                            let _ = std::fs::create_dir_all(p);
+                        }
+                        let _ = std::fs::rename(&src, &dest);
+                    }
+                }
+                let _ = state.warp.db.store_delete("media_trash", id);
+            }
+            let images = list_site_images(state.warp.static_root.as_deref());
+            let trash: Vec<Value> = state.warp.db.store_list("media_trash", 200).unwrap_or_default().into_iter().map(|r| r.data).collect();
+            json_out(StatusCode::OK, json!({"ok": true, "images": images, "mediaTrash": trash}))
+        }
+
+        "purge_media" => {
+            if !AuthService::can_scope(&user, "content") {
+                return json_out(StatusCode::FORBIDDEN, json!({"ok": false, "error": "Fehlende Berechtigung."}));
+            }
+            let id = payload.get("id").and_then(|v| v.as_str()).unwrap_or("");
+            let all = payload.get("all").and_then(|v| v.as_bool()).unwrap_or(false) || id.is_empty();
+            let trash_dir = state.snapshots_dir.join("media_trash");
+            let items = state.warp.db.store_list("media_trash", 500).unwrap_or_default();
+            for rec in items {
+                if all || rec.key == id {
+                    if let Some(tfile) = rec.data.get("trashFile").and_then(|v| v.as_str()) {
+                        let _ = std::fs::remove_file(trash_dir.join(tfile));
+                    }
+                    let _ = state.warp.db.store_delete("media_trash", &rec.key);
+                }
+            }
+            let trash: Vec<Value> = state.warp.db.store_list("media_trash", 200).unwrap_or_default().into_iter().map(|r| r.data).collect();
+            json_out(StatusCode::OK, json!({"ok": true, "mediaTrash": trash}))
+        }
+
+        "move_media" => {
+            if !AuthService::can_scope(&user, "content") {
+                return json_out(StatusCode::FORBIDDEN, json!({"ok": false, "error": "Fehlende Berechtigung."}));
+            }
+            let url = payload.get("url").and_then(|v| v.as_str()).unwrap_or("");
+            let target_folder = payload.get("targetFolder").and_then(|v| v.as_str()).unwrap_or("");
+            let dest_rel = match target_folder {
+                "icons" => "assets/icons",
+                "backgrounds" => "assets/images/backgrounds",
+                "projects" => "assets/images/projects",
+                "members" => "assets/images/members",
+                "journal" => "assets/images/journal",
+                "og" => "assets/images/og",
+                _ => return json_out(StatusCode::BAD_REQUEST, json!({"ok": false, "error": "Ungültiger Zielordner."})),
+            };
+            let Some(root) = state.warp.static_root.as_deref() else {
+                return json_out(StatusCode::INTERNAL_SERVER_ERROR, json!({"ok": false, "error": "Kein Static-Root."}));
+            };
+            let Some(src) = resolve_safe_media_path(root, url) else {
+                return json_out(StatusCode::BAD_REQUEST, json!({"ok": false, "error": "Ungültiger Quellpfad."}));
+            };
+            if src.is_file() {
+                if let Some(fname) = src.file_name().and_then(|s| s.to_str()) {
+                    let dest_dir = root.join(dest_rel);
+                    let _ = std::fs::create_dir_all(&dest_dir);
+                    let _ = std::fs::rename(&src, dest_dir.join(fname));
+                }
+            }
+            let images = list_site_images(state.warp.static_root.as_deref());
+            json_out(StatusCode::OK, json!({"ok": true, "images": images}))
+        }
+
         _ => json_out(StatusCode::NOT_FOUND, json!({"ok": false, "error": "Unbekannte CMS-Aktion."})),
     }
+}
+
+fn resolve_safe_media_path(root: &std::path::Path, url: &str) -> Option<std::path::PathBuf> {
+    let clean = url.trim().trim_start_matches('/');
+    if clean.is_empty() || clean.contains("..") || clean.contains('\\') {
+        return None;
+    }
+    let allowed = [
+        "assets/icons/",
+        "assets/images/backgrounds/",
+        "assets/images/projects/",
+        "assets/images/members/",
+        "assets/images/journal/",
+        "assets/images/og/",
+    ];
+    if !allowed.iter().any(|p| clean.starts_with(p)) {
+        return None;
+    }
+    Some(root.join(clean))
 }
 
 fn list_site_images(static_root: Option<&std::path::Path>) -> Vec<Value> {

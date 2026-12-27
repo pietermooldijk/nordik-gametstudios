@@ -1,0 +1,31 @@
+[Unit]
+Description=Gamet Studios Nordik CMS v2 (WARP Engine v3 Rust Backend)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=www-data
+Group=www-data
+WorkingDirectory=/var/www/vhosts/gametstudios.media/httpdocs
+Environment=RUST_LOG=info
+Environment=WARP_TRUST_PROXY=1
+ExecStart=/usr/local/bin/nordik serve \
+  --bind 127.0.0.1:8080 \
+  --db /var/www/vhosts/gametstudios.media/private/storage/.ht_warp_vault.sqlite \
+  --key /var/www/vhosts/gametstudios.media/private/storage/.ht_master.key \
+  --data /var/www/vhosts/gametstudios.media/httpdocs/data \
+  --snapshots /var/www/vhosts/gametstudios.media/private/storage/snapshots \
+  --apps /var/www/vhosts/gametstudios.media/httpdocs/apps \
+  --uploads /var/www/vhosts/gametstudios.media/private/storage/uploads \
+  --static /var/www/vhosts/gametstudios.media/httpdocs
+
+Restart=on-failure
+RestartSec=3s
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ReadWritePaths=/var/www/vhosts/gametstudios.media/private/storage /var/www/vhosts/gametstudios.media/httpdocs/data /var/www/vhosts/gametstudios.media/httpdocs/de /var/www/vhosts/gametstudios.media/httpdocs/en
+
+[Install]
+WantedBy=multi-user.target

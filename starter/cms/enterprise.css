@@ -1,0 +1,1895 @@
+/* ==========================================================================
+   Gamet Studios Nordik v2 — Enterprise Design System (Gamet Flow Aesthetic)
+   Obsidian Canvas · Hairline Borders · Persistent Left Rail · Zero AI-Clutter
+   ========================================================================== */
+
+:root,
+html[data-ui-theme="nordic"],
+html[data-ui-theme="nordic"][data-theme="dark"],
+html[data-theme="dark"] {
+  --bg: #08080c;
+  --bg-elev: #0c0c11;
+  --surface: #111117;
+  --surface-hover: #171720;
+  --surface-active: #1e1a28;
+  --bg-card: #111117;
+  --fg: #f4f4f6;
+  --fg-muted: #9898a6;
+  --fg-subtle: #636372;
+  --border: rgba(255, 255, 255, 0.075);
+  --border-strong: rgba(255, 255, 255, 0.14);
+  --accent: #c062f0;
+  --accent-hover: #cf78fa;
+  --accent-rgb: 192, 98, 240;
+  --accent-muted: rgba(192, 98, 240, 0.13);
+  --accent-border: rgba(192, 98, 240, 0.28);
+  --nordik-logo-color: #ffffff;
+  --rail-width: 244px;
+}
+
+html[data-theme="light"],
+html[data-ui-theme="nordic"][data-theme="light"] {
+  --bg: #f7f7f9;
+  --bg-elev: #ffffff;
+  --surface: #ffffff;
+  --surface-hover: #f1f1f5;
+  --surface-active: #f3e8ff;
+  --bg-card: #ffffff;
+  --fg: #111116;
+  --fg-muted: #555563;
+  --fg-subtle: #7c7c8c;
+  --border: rgba(17, 17, 22, 0.09);
+  --border-strong: rgba(17, 17, 22, 0.18);
+  --accent: #9333ea;
+  --accent-hover: #7e22ce;
+  --accent-rgb: 147, 51, 234;
+  --accent-muted: rgba(147, 51, 234, 0.09);
+  --accent-border: rgba(147, 51, 234, 0.24);
+  --nordik-logo-color: #111116;
+}
+
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ==========================================================================
+   Enterprise App Shell: Persistent Left Rail + Right Content Column
+   ========================================================================== */
+.cms-shell.is-enterprise {
+  display: grid;
+  grid-template-columns: var(--rail-width) 1fr;
+  height: 100dvh;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 60% 45% at 58% -8%, rgba(var(--accent-rgb), 0.085), transparent 65%),
+    var(--bg);
+}
+
+.cms-shell.is-enterprise.is-rail-collapsed {
+  --rail-width: 68px;
+}
+
+/* Left Navigation Rail */
+.nk-rail {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  background: var(--bg-elev);
+  border-right: 1px solid var(--border);
+  overflow: hidden;
+  user-select: none;
+  z-index: 20;
+}
+
+.nk-rail__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 52px;
+  padding: 0 0.9rem;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.nk-rail__brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  text-decoration: none;
+  color: var(--fg);
+  height: 1.05rem;
+  min-width: 0;
+}
+
+.nk-rail__brand .nordik-logo-mark {
+  height: 1rem;
+}
+
+.cms-shell.is-rail-collapsed .nk-rail__brand,
+.cms-shell.is-rail-collapsed .nk-rail__label,
+.cms-shell.is-rail-collapsed .nk-rail__group-title,
+.cms-shell.is-rail-collapsed .nk-rail__count,
+.cms-shell.is-rail-collapsed .nk-rail__kbd,
+.cms-shell.is-rail-collapsed .nk-rail__user-meta,
+.cms-shell.is-rail-collapsed .nk-rail__meta-row {
+  display: none;
+}
+
+.nk-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--fg-muted);
+  cursor: pointer;
+  transition: background 140ms ease, color 140ms ease, border-color 140ms ease;
+}
+
+.nk-icon-btn:hover {
+  background: var(--surface-hover);
+  color: var(--fg);
+  border-color: var(--border);
+}
+
+.nk-rail__search {
+  margin: 0.7rem 0.65rem 0.45rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.48rem 0.7rem;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--fg-muted);
+  font-size: 13px;
+  cursor: pointer;
+  transition: border-color 140ms ease, color 140ms ease, background 140ms ease;
+}
+
+.nk-rail__search:hover {
+  border-color: var(--border-strong);
+  color: var(--fg);
+  background: var(--surface-hover);
+}
+
+.nk-rail__kbd {
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 10.5px;
+  color: var(--fg-subtle);
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  padding: 0.05rem 0.35rem;
+}
+
+.nk-rail__nav {
+  flex: 1;
+  overflow-y: auto;
+  padding: 0.35rem 0.65rem 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.nk-rail__group {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.nk-rail__group-title {
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--fg-subtle);
+  padding: 0.35rem 0.6rem 0.25rem;
+}
+
+.nk-nav-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  width: 100%;
+  padding: 0.5rem 0.65rem;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--fg-muted);
+  font-size: 13px;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  transition: background 140ms ease, color 140ms ease, border-color 140ms ease;
+}
+
+.nk-nav-item__left {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-width: 0;
+}
+
+.nk-nav-item:hover {
+  background: var(--surface-hover);
+  color: var(--fg);
+}
+
+.nk-nav-item.is-active {
+  background: var(--accent-muted);
+  border-color: var(--accent-border);
+  color: var(--fg);
+  font-weight: 600;
+}
+
+.nk-nav-item.is-active svg {
+  color: var(--accent);
+}
+
+.nk-rail__count {
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  color: var(--fg-subtle);
+  padding: 0.05rem 0.4rem;
+  border-radius: 99px;
+}
+
+.nk-rail__count.is-alert {
+  background: var(--accent);
+  color: #fff;
+  font-weight: 600;
+}
+
+.nk-rail__foot {
+  border-top: 1px solid var(--border);
+  padding: 0.65rem 0.7rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  flex-shrink: 0;
+  background: var(--bg-elev);
+}
+
+.nk-rail__meta-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.35rem;
+}
+
+.nk-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.2rem 0.55rem;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--fg-muted);
+  font-size: 11px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 140ms ease, color 140ms ease;
+}
+
+.nk-pill-btn:hover {
+  border-color: var(--border-strong);
+  color: var(--fg);
+}
+
+.nk-rail__user {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.nk-rail__user-left {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-width: 0;
+}
+
+.nk-avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, rgba(var(--accent-rgb), 0.35), rgba(var(--accent-rgb), 0.14));
+  border: 1px solid var(--accent-border);
+  color: var(--fg);
+  font-size: 11.5px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.nk-rail__user-meta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.nk-rail__user-name {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--fg);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.nk-rail__user-role {
+  font-size: 11px;
+  color: var(--fg-subtle);
+}
+
+.nk-rail__user-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+/* Right Main Column */
+.nk-main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+/* Minimal Context Topbar */
+.cms-shell.is-enterprise .cms-topbar {
+  height: 52px;
+  min-height: 52px;
+  padding: 0 1.25rem;
+  background: rgba(12, 12, 17, 0.72);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+html[data-theme="light"] .cms-shell.is-enterprise .cms-topbar {
+  background: rgba(255, 255, 255, 0.85);
+}
+
+.nk-breadcrumb {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 13px;
+  color: var(--fg-muted);
+}
+
+.nk-breadcrumb__sep {
+  color: var(--fg-subtle);
+  opacity: 0.6;
+}
+
+.nk-breadcrumb__current {
+  color: var(--fg);
+  font-weight: 600;
+}
+
+.nk-lang-switch {
+  display: inline-flex;
+  padding: 2px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.nk-lang-switch .cms-tab {
+  padding: 0.22rem 0.55rem;
+  font-size: 11.5px;
+  border-radius: 6px;
+  border: 0;
+  background: transparent;
+  color: var(--fg-muted);
+}
+
+.nk-lang-switch .cms-tab.is-active {
+  background: var(--surface-active);
+  color: var(--fg);
+  font-weight: 600;
+}
+
+/* Workspace inside Main Column */
+.cms-shell.is-enterprise .cms-workspace {
+  flex: 1;
+  min-height: 0;
+  height: auto;
+}
+
+.cms-shell.is-enterprise .cms-sidebar {
+  background: rgba(12, 12, 17, 0.65);
+  border-right: 1px solid var(--border);
+}
+
+html[data-theme="light"] .cms-shell.is-enterprise .cms-sidebar {
+  background: var(--bg-elev);
+}
+
+.cms-shell.is-enterprise .cms-preview-bar {
+  background: var(--bg-elev);
+  border-bottom: 1px solid var(--border);
+  font-size: 12px;
+}
+
+/* Enterprise Buttons (Gamet Flow Pill Style) */
+.cms-shell.is-enterprise .btn--primary,
+html[data-ui-theme="nordic"][data-theme="dark"] .btn--primary {
+  background: var(--accent);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+  border-radius: 999px;
+  font-weight: 600;
+  padding: 0.36rem 0.95rem;
+  box-shadow: 0 0 18px rgba(var(--accent-rgb), 0.22);
+  transition: background 150ms ease, transform 120ms ease, box-shadow 150ms ease;
+}
+
+.cms-shell.is-enterprise .btn--primary:hover,
+html[data-ui-theme="nordic"][data-theme="dark"] .btn--primary:hover {
+  background: var(--accent-hover);
+  box-shadow: 0 0 24px rgba(var(--accent-rgb), 0.34);
+}
+
+.cms-shell.is-enterprise .btn--secondary {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--fg);
+  border-radius: 8px;
+  font-weight: 500;
+}
+
+.cms-shell.is-enterprise .btn--secondary:hover {
+  background: var(--surface-hover);
+  border-color: var(--border-strong);
+}
+
+/* Cards, Inputs, Lists — Crisp Enterprise Restraint */
+.cms-shell.is-enterprise .cms-card,
+.cms-shell.is-enterprise .cms-list-item,
+.cms-shell.is-enterprise .cms-sec-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  box-shadow: none;
+}
+
+.cms-shell.is-enterprise .cms-list-item:hover,
+.cms-shell.is-enterprise .cms-sec-card:hover {
+  border-color: var(--border-strong);
+  background: var(--surface-hover);
+}
+
+.cms-shell.is-enterprise input,
+.cms-shell.is-enterprise textarea,
+.cms-shell.is-enterprise select {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--fg);
+}
+
+.cms-shell.is-enterprise input:focus,
+.cms-shell.is-enterprise textarea:focus,
+.cms-shell.is-enterprise select:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-muted);
+  outline: none;
+}
+
+/* Login Screen — Matching Gamet Flow Obsidian Aesthetic */
+html[data-ui-theme="nordic"][data-theme="dark"] .cms-login {
+  background:
+    radial-gradient(ellipse 55% 45% at 50% 0%, rgba(var(--accent-rgb), 0.12), transparent 65%),
+    var(--bg);
+}
+
+.cms-login__card {
+  background: var(--bg-card) !important;
+  border: 1px solid var(--border-strong) !important;
+  border-radius: 14px !important;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55) !important;
+}
+
+
+/* ==========================================================================
+   3-Modi Enterprise UX: Fullwidth Cockpit, WordPress Pages, Elementor Studio
+   ========================================================================== */
+
+/* Fullwidth Mode (Startseite, Seiten-Übersicht, Medien) — versteckt Preview-iFrame */
+.cms-workspace.is-fullwidth {
+  display: block !important;
+  grid-template-columns: 1fr !important;
+}
+.cms-workspace.is-fullwidth .cms-preview {
+  display: none !important;
+}
+.cms-workspace.is-fullwidth .cms-sidebar {
+  width: 100% !important;
+  max-width: 100% !important;
+  height: 100%;
+  border-right: 0 !important;
+  background: transparent !important;
+  padding: 2rem 2.5rem 3rem !important;
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+  box-sizing: border-box;
+}
+
+/* Gamet-Flow Startseite (Cockpit) & Einheitliche 1060px Inhaltsbreite */
+.nk-container {
+  width: 100%;
+  max-width: 1060px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  box-sizing: border-box;
+}
+
+#nk-settings-hub-body {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+#nk-settings-hub-body > * {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.nk-cockpit-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.nk-date-eyebrow {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--fg-subtle);
+  margin-bottom: 0.35rem;
+}
+
+.nk-greeting {
+  font-size: 2rem;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  color: var(--fg);
+  margin: 0;
+  line-height: 1.15;
+}
+
+.nk-subtitle {
+  margin: 0.45rem 0 0;
+  font-size: 13.5px;
+  color: var(--fg-muted);
+}
+
+.nk-hero-card {
+  padding: 1.35rem 1.5rem;
+  border-radius: 14px;
+  border: 1px solid var(--accent-border);
+  background:
+    radial-gradient(ellipse 80% 100% at 15% 0%, rgba(var(--accent-rgb), 0.14), transparent 70%),
+    var(--bg-card);
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.nk-hero-card__eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.nk-hero-card__dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--accent);
+}
+
+.nk-hero-card__title {
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: var(--fg);
+  margin: 0;
+}
+
+.nk-hero-card__actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin-top: 0.25rem;
+}
+
+.nk-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+@media (max-width: 900px) {
+  .nk-kpi-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.nk-kpi-card {
+  padding: 1.15rem 1.25rem;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.nk-kpi-card__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--fg-muted);
+}
+
+.nk-kpi-card__val {
+  font-size: 1.65rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  color: var(--fg);
+}
+
+.nk-kpi-card__bar {
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.07);
+  overflow: hidden;
+}
+
+.nk-kpi-card__fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--accent);
+}
+
+.nk-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-top: 0.25rem;
+}
+
+.nk-section-title {
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--fg-subtle);
+}
+
+/* WordPress-Stil Seiten-Tabelle */
+.nk-table-card {
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  overflow: hidden;
+}
+
+.nk-page-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.9rem 1.15rem;
+  border-bottom: 1px solid var(--border);
+  transition: background 130ms ease;
+}
+
+.nk-page-row:last-child {
+  border-bottom: 0;
+}
+
+.nk-page-row:hover {
+  background: var(--surface-hover);
+}
+
+.nk-page-row__info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  min-width: 0;
+}
+
+.nk-page-row__title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--fg);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.nk-page-row__meta {
+  font-size: 12px;
+  color: var(--fg-muted);
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+}
+
+.nk-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.12rem 0.5rem;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--fg-muted);
+}
+
+.nk-badge--ok {
+  border-color: rgba(52, 211, 153, 0.3);
+  background: rgba(52, 211, 153, 0.1);
+  color: #34d399;
+}
+
+.nk-badge--accent {
+  border-color: var(--accent-border);
+  background: var(--accent-muted);
+  color: var(--accent);
+}
+
+.nk-page-row__actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-shrink: 0;
+}
+
+/* Elementor-Pro Studio Fokus-Modus */
+.cms-shell.is-enterprise.is-studio-mode {
+  grid-template-columns: 1fr !important;
+}
+
+.cms-shell.is-enterprise.is-studio-mode .nk-rail {
+  display: none !important;
+}
+
+.cms-shell.is-enterprise.is-studio-mode .cms-workspace {
+  display: grid !important;
+  grid-template-columns: 340px 1fr !important;
+  position: relative;
+}
+
+.cms-shell.is-enterprise.is-studio-mode.is-panel-collapsed .cms-workspace {
+  grid-template-columns: 0px 1fr !important;
+}
+
+.cms-shell.is-enterprise.is-studio-mode.is-panel-collapsed .cms-sidebar {
+  width: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  overflow: hidden !important;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.nk-studio-bar-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.nk-studio-select {
+  height: 30px;
+  padding: 0 0.65rem;
+  font-size: 12.5px;
+  font-weight: 600;
+  border-radius: 8px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--fg);
+}
+
+
+/* ==========================================================================
+   Elementor-Pro 3-Tab Panel, SERP Preview & Filter Pills
+   ========================================================================== */
+.nk-panel-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  padding: 4px;
+  border-radius: 10px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  margin-bottom: 0.9rem;
+}
+
+.nk-panel-tab {
+  padding: 0.42rem 0.35rem;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--fg-muted);
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 140ms ease, color 140ms ease;
+}
+
+.nk-panel-tab:hover {
+  color: var(--fg);
+}
+
+.nk-panel-tab.is-active {
+  background: var(--accent-muted);
+  color: var(--fg);
+  box-shadow: inset 0 0 0 1px var(--accent-border);
+}
+
+.nk-widget-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.nk-widget-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  padding: 0.85rem 0.5rem;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--fg);
+  font-size: 11.5px;
+  font-weight: 600;
+  text-align: center;
+  cursor: grab;
+  transition: border-color 140ms ease, background 140ms ease, transform 120ms ease;
+}
+
+.nk-widget-tile:hover {
+  border-color: var(--accent-border);
+  background: var(--surface-hover);
+  transform: translateY(-1px);
+}
+
+.nk-widget-tile__icon {
+  font-size: 1.25rem;
+  line-height: 1;
+}
+
+.nk-serp-card {
+  padding: 0.85rem 1rem;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin-top: 0.5rem;
+}
+
+.nk-serp-url {
+  font-size: 11px;
+  color: #34d399;
+}
+
+.nk-serp-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: #93c5fd;
+  line-height: 1.3;
+}
+
+.nk-serp-desc {
+  font-size: 12px;
+  color: var(--fg-muted);
+  line-height: 1.45;
+}
+
+.nk-filter-pills {
+  display: flex;
+  gap: 0.4rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.nk-filter-pill {
+  padding: 0.36rem 0.78rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--fg-muted);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.nk-filter-pill:hover {
+  background: var(--surface-hover);
+  border-color: var(--border-strong);
+  color: var(--fg);
+}
+
+.nk-filter-pill.is-active {
+  background: var(--accent-muted);
+  border-color: var(--accent-border);
+  color: var(--fg);
+  font-weight: 600;
+}
+
+.nk-two-col {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr;
+  gap: 1.25rem;
+  width: 100%;
+}
+
+.nk-two-col > * {
+  min-width: 0;
+}
+
+@media (max-width: 960px) {
+  .nk-two-col {
+    grid-template-columns: 1fr;
+  }
+}
+
+
+/* ==========================================================================
+   Mitglieder-Kachelgrid (Enterprise Portrait Cards) & Clean Edit-Formulare
+   ========================================================================== */
+.nk-member-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(275px, 1fr));
+  gap: 1.15rem;
+}
+
+.nk-member-card {
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  cursor: pointer;
+  transition: border-color 160ms ease, transform 150ms ease, box-shadow 160ms ease;
+}
+
+.nk-member-card:hover {
+  border-color: var(--accent-border);
+  transform: translateY(-2px);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.35);
+}
+
+.nk-member-card__media {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  background:
+    radial-gradient(circle at 30% 25%, rgba(var(--accent-rgb), 0.18), transparent 65%),
+    var(--bg);
+  overflow: hidden;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.nk-member-card__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 22%;
+  display: block;
+}
+
+.nk-member-card__monogram {
+  width: 64px;
+  height: 64px;
+  border-radius: 999px;
+  border: 1px solid var(--accent-border);
+  background: var(--accent-muted);
+  color: var(--fg);
+  font-size: 22px;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+}
+
+.nk-member-card__since {
+  position: absolute;
+  top: 0.65rem;
+  right: 0.65rem;
+  padding: 0.16rem 0.55rem;
+  border-radius: 999px;
+  background: rgba(8, 8, 12, 0.76);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  font-size: 11px;
+  font-weight: 600;
+  color: #e4e4e7;
+}
+
+.nk-member-card__body {
+  padding: 1rem 1.1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  flex: 1;
+}
+
+.nk-member-card__name {
+  font-size: 15.5px;
+  font-weight: 700;
+  color: var(--fg);
+  letter-spacing: -0.01em;
+}
+
+.nk-member-card__role {
+  font-size: 12.5px;
+  color: var(--fg-muted);
+  line-height: 1.35;
+}
+
+.nk-member-card__skills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  margin-top: 0.3rem;
+}
+
+.nk-member-card__foot {
+  padding: 0.7rem 1.1rem;
+  border-top: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.015);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+/* Clean Enterprise Form & Editor Polish (Fullwidth + Studio) — einheitliche 1060px Breite */
+.cms-workspace.is-fullwidth .cms-sidebar > .cms-back-btn,
+.cms-workspace.is-fullwidth .cms-sidebar > .cms-pane-head,
+.cms-workspace.is-fullwidth .cms-sidebar > .cms-field,
+.cms-workspace.is-fullwidth .cms-sidebar > .cms-grid-2,
+.cms-workspace.is-fullwidth .cms-sidebar > .cms-acc,
+.cms-workspace.is-fullwidth .cms-sidebar > .cms-list,
+.cms-workspace.is-fullwidth .cms-sidebar > .nk-editor-header {
+  max-width: 1060px;
+  margin-left: auto;
+  margin-right: auto;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.nk-editor-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.1rem 1.25rem;
+  margin: 0.75rem auto 1.25rem;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+}
+
+.nk-editor-header__left {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  min-width: 0;
+}
+
+.nk-editor-avatar {
+  width: 62px;
+  height: 62px;
+  border-radius: 12px;
+  object-fit: cover;
+  object-position: center 20%;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  flex-shrink: 0;
+}
+
+.nk-editor-avatar--fallback {
+  display: grid;
+  place-items: center;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--fg);
+  background: var(--accent-muted);
+  border-color: var(--accent-border);
+}
+
+/* Ruhige, einheitliche Bearbeitungs-Felder & Akkordeons */
+.cms-shell.is-enterprise .cms-back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.38rem 0.8rem;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--fg-muted);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  margin-bottom: 0.75rem;
+  width: auto !important;
+  transition: border-color 140ms ease, color 140ms ease, background 140ms ease;
+}
+
+.cms-shell.is-enterprise .cms-back-btn:hover {
+  border-color: var(--border-strong);
+  color: var(--fg);
+  background: var(--surface-hover);
+}
+
+.cms-shell.is-enterprise .cms-field {
+  margin-bottom: 0.95rem;
+}
+
+.cms-shell.is-enterprise .cms-field > label {
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  color: var(--fg-muted);
+  margin-bottom: 0.4rem;
+}
+
+.cms-shell.is-enterprise .cms-field input[type="text"],
+.cms-shell.is-enterprise .cms-field input[type="url"],
+.cms-shell.is-enterprise .cms-field input[type="email"],
+.cms-shell.is-enterprise .cms-field input[type="number"],
+.cms-shell.is-enterprise .cms-field select,
+.cms-shell.is-enterprise .cms-field textarea {
+  padding: 0.58rem 0.78rem;
+  font-size: 13.5px;
+  border-radius: 9px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  transition: border-color 140ms ease, box-shadow 140ms ease;
+}
+
+.cms-shell.is-enterprise .cms-acc {
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  margin-bottom: 0.85rem;
+  overflow: hidden;
+}
+
+.cms-shell.is-enterprise .cms-acc > summary {
+  padding: 0.8rem 1rem;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--fg);
+  background: rgba(255, 255, 255, 0.015);
+}
+
+.cms-shell.is-enterprise .cms-acc__body {
+  padding: 1rem;
+  border-top: 1px solid var(--border);
+}
+
+.cms-shell.is-enterprise .cms-row-card {
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  padding: 0.7rem 0.9rem;
+}
+
+.cms-shell.is-enterprise .cms-row-card:hover {
+  border-color: var(--border-strong);
+  background: var(--surface-hover);
+}
+
+
+/* ==========================================================================
+   Alignment-Fix (ALLE Fullwidth-Kinder konsistent ausgerichtet),
+   Nordik Enterprise Modal, Custom Dropdowns (<select>) & Schieberegler (<input type="range">)
+   ========================================================================== */
+
+/* Fix: Jedes direkte Kind in Vollbild-Ansichten (auch <p>, <div>, <h2> etc.) exakt auf 1060px ausgerichtet */
+.cms-workspace.is-fullwidth .cms-sidebar > *:not(.nk-container):not(.cms-media-shell) {
+  max-width: 1060px;
+  margin-left: auto;
+  margin-right: auto;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+/* Custom Nordik Enterprise Modal */
+.nk-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  background: rgba(5, 5, 10, 0.72);
+  backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.25rem;
+  animation: nkFadeIn 140ms ease;
+}
+
+@keyframes nkFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.nk-modal-card {
+  width: min(540px, 100%);
+  padding: 1.65rem 1.75rem;
+  border-radius: 16px;
+  border: 1px solid var(--border-strong);
+  background:
+    radial-gradient(ellipse 80% 60% at 20% 0%, rgba(var(--accent-rgb), 0.12), transparent 65%),
+    var(--bg-card);
+  box-shadow: 0 28px 70px rgba(0, 0, 0, 0.65);
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.nk-modal-badge {
+  align-self: flex-start;
+  padding: 0.2rem 0.65rem;
+  border-radius: 999px;
+  background: rgba(245, 158, 11, 0.14);
+  border: 1px solid rgba(245, 158, 11, 0.35);
+  color: #fbbf24;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.nk-modal-title {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--fg);
+  letter-spacing: -0.015em;
+}
+
+.nk-modal-desc {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--fg-muted);
+}
+
+.nk-modal-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+  padding-top: 1.1rem;
+  border-top: 1px solid var(--border);
+  flex-wrap: nowrap;
+}
+
+.nk-modal-actions__right {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  flex-shrink: 0;
+}
+
+.nk-modal-actions .btn {
+  height: 38px;
+  padding: 0 1.15rem;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+
+@media (max-width: 520px) {
+  .nk-modal-actions {
+    flex-wrap: wrap;
+  }
+}
+
+.nk-btn-danger {
+  color: #f87171 !important;
+  border-color: rgba(248, 113, 113, 0.35) !important;
+}
+
+.nk-btn-danger:hover {
+  background: rgba(248, 113, 113, 0.12) !important;
+  border-color: rgba(248, 113, 113, 0.55) !important;
+}
+
+/* Enterprise Custom Dropdowns (<select>) */
+.cms-shell.is-enterprise select,
+select.nk-studio-select {
+  appearance: none;
+  -webkit-appearance: none;
+  background-color: var(--bg-card);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%239898a6' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.7rem center;
+  background-size: 14px 14px;
+  padding-right: 2.15rem !important;
+  cursor: pointer;
+  color: var(--fg);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  transition: border-color 140ms ease, background-color 140ms ease, box-shadow 140ms ease;
+}
+
+.cms-shell.is-enterprise select:hover,
+select.nk-studio-select:hover {
+  border-color: var(--border-strong);
+  background-color: var(--surface-hover);
+}
+
+.cms-shell.is-enterprise select:focus,
+select.nk-studio-select:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-muted);
+  outline: none;
+}
+
+.cms-shell.is-enterprise select option {
+  background-color: #111117;
+  color: #f4f4f6;
+}
+
+html[data-theme="light"] .cms-shell.is-enterprise select option {
+  background-color: #ffffff;
+  color: #111116;
+}
+
+/* Enterprise Custom Schieberegler (<input type="range">) */
+.cms-shell.is-enterprise input[type="range"] {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 100%;
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 0 !important;
+  padding: 0 !important;
+  outline: none;
+  cursor: pointer;
+}
+
+html[data-theme="light"] .cms-shell.is-enterprise input[type="range"] {
+  background: rgba(17, 17, 22, 0.12);
+}
+
+.cms-shell.is-enterprise input[type="range"]::-webkit-slider-thumb {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  background: var(--accent);
+  border: 2px solid #ffffff;
+  box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.22), 0 2px 6px rgba(0, 0, 0, 0.4);
+  cursor: pointer;
+  transition: transform 120ms ease, box-shadow 120ms ease;
+}
+
+.cms-shell.is-enterprise input[type="range"]::-webkit-slider-thumb:hover {
+  transform: scale(1.12);
+  box-shadow: 0 0 0 5px rgba(var(--accent-rgb), 0.3), 0 2px 8px rgba(0, 0, 0, 0.5);
+}
+
+.cms-shell.is-enterprise input[type="range"]::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  background: var(--accent);
+  border: 2px solid #ffffff;
+  box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.22);
+  cursor: pointer;
+}
+
+/* Enterprise Custom Checkboxes */
+.cms-shell.is-enterprise input[type="checkbox"] {
+  accent-color: var(--accent);
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+/* Enterprise Custom Color Swatch (<input type="color">) */
+.cms-shell.is-enterprise input[type="color"] {
+  appearance: none;
+  -webkit-appearance: none;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--bg-card);
+  padding: 3px;
+  cursor: pointer;
+  overflow: hidden;
+  transition: border-color 140ms ease;
+}
+
+.cms-shell.is-enterprise input[type="color"]:hover {
+  border-color: var(--border-strong);
+}
+
+.cms-shell.is-enterprise input[type="color"]::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+
+.cms-shell.is-enterprise input[type="color"]::-webkit-color-swatch {
+  border: 0;
+  border-radius: 5px;
+}
+
+.cms-shell.is-enterprise input[type="color"]::-moz-color-swatch {
+  border: 0;
+  border-radius: 5px;
+}
+
+/* Sleek Animated Settings Dropdowns (<details class="cms-acc">) */
+.cms-shell.is-enterprise details.cms-acc > summary {
+  list-style: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  transition: background 140ms ease;
+}
+
+.cms-shell.is-enterprise details.cms-acc > summary::-webkit-details-marker {
+  display: none;
+}
+
+.cms-shell.is-enterprise details.cms-acc > summary::after {
+  content: "";
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%239898a6' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E") center / contain no-repeat;
+  transition: transform 160ms ease;
+}
+
+.cms-shell.is-enterprise details.cms-acc[open] > summary::after {
+  transform: rotate(180deg);
+}
+
+.cms-shell.is-enterprise details.cms-acc > summary:hover {
+  background: var(--surface-hover);
+}
+
+.cms-shell.is-enterprise details.cms-acc[open] {
+  border-color: var(--border-strong);
+}
+
+/* Einheitliche Bar- & Karten-Ausrichtung + Generelles Spacing-System */
+.nk-subtab-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.85rem;
+  flex-wrap: wrap;
+  width: 100%;
+  margin-bottom: 0.25rem;
+}
+
+.nk-subtab-bar p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--fg-muted);
+  line-height: 1.5;
+}
+
+/* Redundanten "Design & Framework"-Titel im Settings-Hub ausblenden */
+#nk-settings-hub-body > .cms-pane-head,
+#nk-settings-hub-body > .cms-pane-title {
+  display: none;
+}
+
+/* Saubere Sub-Tab-Leiste (Marke / Menü / Betrieb / Export) */
+.cms-shell.is-enterprise .cms-subtabs {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 4px;
+  padding: 4px;
+  margin: 0 0 1.25rem !important;
+  border-radius: 11px;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+}
+
+.cms-shell.is-enterprise .cms-subtab {
+  height: 36px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--fg-muted);
+  font-size: 12.5px;
+  font-weight: 500;
+  transition: background 140ms ease, color 140ms ease, border-color 140ms ease;
+}
+
+.cms-shell.is-enterprise .cms-subtab:hover {
+  color: var(--fg);
+  background: var(--surface-hover);
+}
+
+.cms-shell.is-enterprise .cms-subtab.is-active {
+  background: var(--surface-active);
+  border-color: var(--accent-border);
+  color: var(--fg);
+  font-weight: 600;
+}
+
+/* Luftige Karten-Innenabstände & saubere Button-Größen statt überbreiter Balken */
+.cms-shell.is-enterprise .cms-card {
+  padding: 1.35rem 1.5rem;
+  margin-bottom: 1.15rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.cms-shell.is-enterprise .cms-card > h3,
+.cms-shell.is-enterprise .cms-card > h4,
+.cms-shell.is-enterprise .cms-card > .cms-card__title {
+  margin: 0;
+  line-height: 1.35;
+}
+
+.cms-shell.is-enterprise .cms-card > p {
+  margin: 0;
+  line-height: 1.55;
+  color: var(--fg-muted);
+}
+
+.cms-shell.is-enterprise .cms-card .btn--primary,
+.cms-shell.is-enterprise .cms-card .btn--secondary {
+  align-self: flex-start;
+  width: auto !important;
+  min-height: 38px;
+  padding: 0.45rem 1.2rem;
+  margin-top: 0.2rem;
+}
+
+/* Enterprise Styled File Input (<input type="file">) */
+.cms-shell.is-enterprise input[type="file"] {
+  width: 100%;
+  padding: 0.45rem 0.65rem;
+  border-radius: 10px;
+  border: 1px dashed var(--border-strong);
+  background: var(--bg);
+  color: var(--fg-muted);
+  font-size: 12.5px;
+  cursor: pointer;
+  transition: border-color 140ms ease, background 140ms ease;
+}
+
+.cms-shell.is-enterprise input[type="file"]:hover {
+  border-color: var(--accent-border);
+  background: var(--surface);
+}
+
+.cms-shell.is-enterprise input[type="file"]::file-selector-button {
+  margin-right: 0.85rem;
+  padding: 0.42rem 0.9rem;
+  border-radius: 7px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-hover);
+  color: var(--fg);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 140ms ease, border-color 140ms ease;
+}
+
+.cms-shell.is-enterprise input[type="file"]::file-selector-button:hover {
+  background: var(--surface-active);
+  border-color: var(--accent-border);
+}
+
+/* Konsistentes Spacing für Listen-Header & Sektionen */
+.cms-shell.is-enterprise .cms-pane-head {
+  margin-bottom: 1.1rem;
+  gap: 0.85rem;
+}
+
+.cms-shell.is-enterprise .cms-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+/* ==========================================================================
+   Enterprise Drag-&-Drop WebP Upload Zone (Projekte, Mitglieder, Journal)
+   ========================================================================== */
+.nk-dropzone {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.85rem 1rem;
+  margin-bottom: 0.55rem;
+  border-radius: 12px;
+  border: 1.5px dashed var(--border-strong);
+  background: var(--bg);
+  cursor: pointer;
+  transition: border-color 150ms ease, background 150ms ease, box-shadow 150ms ease;
+}
+
+.nk-dropzone:hover,
+.nk-dropzone.is-dragover {
+  border-color: var(--accent);
+  background: var(--accent-muted);
+  box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.14);
+}
+
+.nk-dropzone__thumb {
+  width: 64px;
+  height: 48px;
+  border-radius: 8px;
+  object-fit: cover;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--fg-subtle);
+  font-size: 18px;
+}
+
+.nk-dropzone__meta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  min-width: 0;
+  flex: 1;
+}
+
+.nk-dropzone__title {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--fg);
+}
+
+.nk-dropzone__sub {
+  font-size: 11px;
+  color: var(--fg-muted);
+}
+
+/* ==========================================================================
+   Medien-Manager Enterprise Redesign
+   ========================================================================== */
+.cms-shell.is-enterprise .cms-media-shell {
+  max-width: 1220px;
+  width: 100%;
+  margin: 1.25rem auto 0;
+  gap: 1.35rem;
+}
+
+.cms-shell.is-enterprise .cms-media-tree,
+.cms-shell.is-enterprise .cms-upload-box {
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+}
+
+.cms-shell.is-enterprise .cms-media-tree-btn {
+  border-radius: 8px;
+  transition: background 140ms ease, color 140ms ease;
+}
+
+.cms-shell.is-enterprise .cms-media-tree-btn:hover {
+  background: var(--surface-hover);
+}
+
+.cms-shell.is-enterprise .cms-media-tree-btn.is-active {
+  background: var(--accent-muted);
+  border-color: var(--accent-border);
+  color: var(--fg);
+}
+
+.cms-shell.is-enterprise .cms-media-gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 0.95rem;
+}
+
+.cms-shell.is-enterprise .cms-media-gallery .cms-acc {
+  margin-bottom: 0;
+  padding: 0.65rem !important;
+  border-radius: 12px;
+  transition: border-color 150ms ease, transform 140ms ease, box-shadow 150ms ease;
+}
+
+.cms-shell.is-enterprise .cms-media-gallery .cms-acc:hover {
+  border-color: var(--accent-border);
+  transform: translateY(-2px);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.32);
+}
+
+/* Postfach Status-Badges */
+.nk-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.14rem 0.55rem;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  border: 1px solid var(--border);
+}
+
+.nk-status-pill--new {
+  border-color: var(--accent-border);
+  background: var(--accent-muted);
+  color: var(--accent);
+}
+
+.nk-status-pill--progress {
+  border-color: rgba(245, 158, 11, 0.35);
+  background: rgba(245, 158, 11, 0.12);
+  color: #fbbf24;
+}
+
+.nk-status-pill--done {
+  border-color: rgba(52, 211, 153, 0.35);
+  background: rgba(52, 211, 153, 0.12);
+  color: #34d399;
+}
+
+/* ==========================================================================
+   Dynamisches Medien-Drop-Gitter (erscheint erst bei OS File-Drag)
+   ========================================================================== */
+.nk-media-drop-overlay {
+  position: fixed;
+  inset: 52px 0 0 var(--rail-width, 244px);
+  z-index: 9500;
+  background: rgba(8, 8, 12, 0.86);
+  backdrop-filter: blur(10px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+  gap: 1.35rem;
+  animation: nkFadeIn 130ms ease;
+}
+
+.cms-shell.is-rail-collapsed .nk-media-drop-overlay {
+  left: 68px;
+}
+
+.nk-media-drop-overlay__head {
+  text-align: center;
+}
+
+.nk-media-drop-overlay__title {
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--fg);
+  margin: 0;
+}
+
+.nk-media-drop-overlay__sub {
+  font-size: 13px;
+  color: var(--fg-muted);
+  margin: 0.35rem 0 0;
+}
+
+.nk-media-drop-grid {
+  width: min(880px, 100%);
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+@media (max-width: 820px) {
+  .nk-media-drop-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.nk-media-drop-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  min-height: 135px;
+  padding: 1.25rem;
+  border-radius: 14px;
+  border: 2px dashed var(--border-strong);
+  background: var(--bg-card);
+  color: var(--fg);
+  text-align: center;
+  transition: border-color 140ms ease, background 140ms ease, transform 140ms ease, box-shadow 140ms ease;
+}
+
+.nk-media-drop-tile.is-over {
+  border-color: var(--accent);
+  background: var(--accent-muted);
+  transform: scale(1.03);
+  box-shadow: 0 0 0 4px rgba(var(--accent-rgb), 0.18);
+}
+
+.nk-media-drop-tile__icon {
+  font-size: 1.5rem;
+  opacity: 0.9;
+}
+
+.nk-media-drop-tile__name {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.nk-media-drop-tile__hint {
+  font-size: 11.5px;
+  color: var(--fg-muted);
+}
+
+/* Sicherstellen, dass [hidden] auch auf .btn & Overlays (display:flex/inline-flex) immer greift */
+.cms-shell [hidden],
+.nk-media-drop-overlay[hidden],
+.nk-modal-overlay[hidden] {
+  display: none !important;
+}

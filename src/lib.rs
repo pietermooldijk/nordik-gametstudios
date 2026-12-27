@@ -290,7 +290,9 @@ pub fn build_nordik_router(mut state: NordikState, static_root: Option<&Path>) -
         .route("/api/cms.php", get(legacy_cms::legacy_cms_get).post(legacy_cms::legacy_cms_post))
         .with_state(state);
 
-    nordik_routes.merge(warp_router)
+    nordik_routes
+        .merge(warp_router)
+        .layer(axum::middleware::from_fn(warp_http::security_headers_middleware))
 }
 
 pub(crate) fn json_out(status: StatusCode, body: Value) -> Response {
