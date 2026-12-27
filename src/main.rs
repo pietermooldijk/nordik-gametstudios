@@ -49,6 +49,11 @@ async fn main() {
 
     let mk = MasterKey::load_or_create(&key_path).expect("Master-Key-Fehler");
     let db = WarpDb::open(&db_path, mk).expect("SQLite-Vault-Fehler");
+    if let Ok(upgraded) = db.encrypt_plaintext_secrets() {
+        if upgraded > 0 {
+            println!("WARP Vault: {upgraded} sensible Einstellung(en) automatisch auf enc:v2: verschlüsselt.");
+        }
+    }
     let warp_state = HttpState::new(db, &apps_dir, &uploads_dir);
     let nordik_state = NordikState::new(warp_state, &data_dir, &snapshots_dir);
     let router = build_nordik_router(nordik_state, static_root.as_deref());
