@@ -1,0 +1,9 @@
+{
+  "version": "2.0.0",
+  "brand": {
+    "name": "Nordik Starter",
+    "tagline": "Modulares Website- & CMS-Framework auf Basis der WARP Engine v3"
+  },
+  "languages": ["de", "en"],
+  "defaultLanguage": "de"
+}
