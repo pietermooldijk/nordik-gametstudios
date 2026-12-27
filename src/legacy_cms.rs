@@ -607,7 +607,10 @@ pub async fn legacy_cms_post(
                 "smtp_host", "smtp_port", "smtp_user", "smtp_pass", "smtp_from", "smtp_encryption",
                 "turnstile_site_key", "turnstile_secret_key", "gemini_api_key",
             ];
-            let settings_map = payload.get("settings").and_then(|v| v.as_object());
+            let settings_map = payload
+                .get("systemSettings")
+                .or_else(|| payload.get("settings"))
+                .and_then(|v| v.as_object());
             for k in allowed_keys {
                 let val_opt = settings_map
                     .and_then(|m| m.get(k))
