@@ -28,6 +28,10 @@ switch ($action) {
         exit;
 
     case 'delete_user':
+        if (!is_admin()) {
+            http_response_code(403);
+            exit('Zugriff verweigert: Nur Administratoren dürfen Benutzerkonten löschen.');
+        }
         if ($id === (int) $user['id']) {
             header('Location: users.php?error=self');
             exit;
@@ -37,6 +41,9 @@ switch ($action) {
             header('Location: users.php?error=last');
             exit;
         }
+        $pdo->prepare('UPDATE user_sessions SET revoked_at = :now WHERE user_id = :uid AND revoked_at IS NULL')
+            ->execute([':now' => date('c'), ':uid' => $id]);
+        $pdo->prepare('DELETE FROM api_tokens WHERE user_id = :uid')->execute([':uid' => $id]);
         $stmt = $pdo->prepare('DELETE FROM users WHERE id = :id');
         $stmt->execute([':id' => $id]);
         header('Location: users.php?deleted=1');

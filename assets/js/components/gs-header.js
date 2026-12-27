@@ -9,6 +9,20 @@ const ICON_MOON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" st
 const ICON_MENU = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="7" x2="21" y2="7"/><line x1="3" y1="17" x2="21" y2="17"/></svg>`;
 const ICON_CLOSE = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="6" y1="18" x2="18" y2="6"/></svg>`;
 
+function escHtml(s = "") {
+  return String(s ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function safeHref(raw) {
+  const u = String(raw ?? "").trim();
+  if (!u || /^\s*(?:javascript|vbscript|data):/i.test(u)) return "#";
+  return escHtml(u);
+}
+
 class GsHeader extends HTMLElement {
   async connectedCallback() {
     const site = await loadSite();
@@ -27,12 +41,12 @@ class GsHeader extends HTMLElement {
     const navLinks = nav
       .map((item) => {
         const active = location.pathname === item.href ? `aria-current="page"` : "";
-        return `<li><a class="gs-header__nav-link" href="${item.href}" ${active}>${item.label}</a></li>`;
+        return `<li><a class="gs-header__nav-link" href="${safeHref(item.href)}" ${active}>${escHtml(item.label)}</a></li>`;
       })
       .join("");
 
     const drawerLinks = nav
-      .map((item) => `<a href="${item.href}">${item.label}</a>`)
+      .map((item) => `<a href="${safeHref(item.href)}">${escHtml(item.label)}</a>`)
       .join("");
 
     const currentTheme = getTheme();

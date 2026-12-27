@@ -13,6 +13,22 @@ let bgObserver = null;
 let bgVideoObserver = null;
 const bgNodeCache = new Map();
 
+function escHtml(str = "") {
+  return String(str ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function isSafeRedirectUrl(raw = "") {
+  const u = String(raw || "").trim();
+  if (!u || /[\r\n\0]/.test(u)) return false;
+  if (u.startsWith("/") && !u.startsWith("//")) return true;
+  return /^https?:\/\//i.test(u);
+}
+
 function releaseVideoEl(el) {
   const vid = el?.tagName === "VIDEO" ? el : el?.querySelector?.("video");
   if (!vid) return;
@@ -409,19 +425,20 @@ async function composeMainSections(layout, pageKey) {
   main.dataset.secSig = sig;
   const html = sections
     .map((sec) => {
-      const tag = sec.component || "gs-section";
+      const rawTag = String(sec.component || "gs-section").toLowerCase();
+      const tag = /^gs-[a-z0-9-]+$/.test(rawTag) ? rawTag : "gs-section";
       const attrs = [];
-      if (sec.id) attrs.push(`data-cms-sec-id="${sec.id}"`);
-      if (sec.key) attrs.push(`data-key="${sec.key}"`);
-      if (sec.variant) attrs.push(`data-variant="${sec.variant}"`);
+      if (sec.id) attrs.push(`data-cms-sec-id="${escHtml(sec.id)}"`);
+      if (sec.key) attrs.push(`data-key="${escHtml(sec.key)}"`);
+      if (sec.variant) attrs.push(`data-variant="${escHtml(sec.variant)}"`);
       if (sec.limit !== undefined && sec.limit !== "" && Number(sec.limit) > 0) {
-        attrs.push(`data-limit="${sec.limit}"`);
+        attrs.push(`data-limit="${Number(sec.limit)}"`);
       }
       if (sec.maxWidthPct && Number(sec.maxWidthPct) < 100) {
         attrs.push(`style="max-width:${Number(sec.maxWidthPct)}%; margin-inline:auto;"`);
       }
       if (sec.transition && sec.transition !== "none") {
-        attrs.push(`data-transition="${sec.transition}"`);
+        attrs.push(`data-transition="${escHtml(sec.transition)}"`);
       } else {
         attrs.push(`data-transition="none"`);
       }
@@ -501,7 +518,7 @@ function mountPreviewBuilderTools() {
         e.stopPropagation();
         window.parent?.postMessage(
           { type: "GS_PREVIEW_SECTION_ACTION", secId, act: btn.getAttribute("data-pb-act") },
-          "*"
+          window.location.origin
         );
       });
       secEl.prepend(bar);
@@ -546,7 +563,7 @@ function mountPreviewBuilderTools() {
             const block = JSON.parse(rawBlock);
             window.parent?.postMessage(
               { type: "GS_PREVIEW_INSERT_BLOCK", targetSecId: secId, pos, block },
-              "*"
+              window.location.origin
             );
           } catch { /* ignore */ }
           draggedPreviewSecId = null;
@@ -556,7 +573,7 @@ function mountPreviewBuilderTools() {
         if (draggedPreviewSecId && draggedPreviewSecId !== secId) {
           window.parent?.postMessage(
             { type: "GS_PREVIEW_REORDER_SECTION", sourceSecId: draggedPreviewSecId, targetSecId: secId, pos },
-            "*"
+            window.location.origin
           );
         }
         draggedPreviewSecId = null;
@@ -584,7 +601,7 @@ function mountPreviewBuilderTools() {
           const block = JSON.parse(rawBlock);
           window.parent?.postMessage(
             { type: "GS_PREVIEW_INSERT_INTO_LAYOUT", targetSecId: secId, block },
-            "*"
+            window.location.origin
           );
         } catch { /* ignore */ }
       });
@@ -642,7 +659,7 @@ function mountPreviewBuilderTools() {
           el.classList.add("gs-wysiwyg-editing");
           el.focus();
           showWysiwygToolbar(el, secId);
-          window.parent?.postMessage({ type: "GS_PREVIEW_SECTION_CLICK", secId }, "*");
+          window.parent?.postMessage({ type: "GS_PREVIEW_SECTION_CLICK", secId }, window.location.origin);
         });
         let emitTimer = null;
         const sendEdit = () => {
@@ -669,7 +686,7 @@ function mountPreviewBuilderTools() {
             btnIdx,
             field,
             value: finalVal,
-          }, "*");
+          }, window.location.origin);
         };
         el.addEventListener("input", () => {
           clearTimeout(emitTimer);
@@ -717,7 +734,7 @@ function mountPreviewBuilderTools() {
             itemIdx,
             maxWidthPct: currentPct,
             colSpan,
-          }, "*");
+          }, window.location.origin);
         };
         window.addEventListener("pointermove", onMove);
         window.addEventListener("pointerup", onUp);
@@ -752,7 +769,7 @@ function showWysiwygToolbar(targetEl, secId) {
       const cmd = btn.getAttribute("data-wcmd");
       if (cmd === "createLink") {
         const href = prompt("Link-URL eingeben (z. B. https://... oder /de/kontakt):");
-        if (href) document.execCommand("createLink", false, href);
+        if (href && isSafeRedirectUrl(href)) document.execCommand("createLink", false, href.trim());
       } else {
         document.execCommand(cmd, false, null);
       }
@@ -779,13 +796,14 @@ function bindPreviewMessaging(initialPageKey) {
           type: "GS_PREVIEW_SECTION_CLICK",
           secId: secEl.getAttribute("data-cms-sec-id"),
         },
-        "*"
+        window.location.origin
       );
     }
   });
 
-  // Live-Updates aus dem CMS-Editor empfangen und ohne Seiten-Reload rendern
+  // Live-Updates aus dem CMS-Editor empfangen (strikt Same-Origin!)
   window.addEventListener("message", async (event) => {
+    if (event.origin !== window.location.origin || (window.parent && event.source !== window.parent)) return;
     const msg = event.data;
     if (!msg || typeof msg !== "object") return;
 
@@ -893,10 +911,10 @@ async function applyPageEnhancements(pageKey, isLivePreview = false) {
     }
   }
 
-  // 1) Redirect-Manager (nicht in der CMSS-Vorschau auslösen)
+  // 1) Redirect-Manager (nicht in der CMSS-Vorschau auslösen, nur sichere Ziele ohne javascript:)
   if (!isPreview && Array.isArray(site?.redirects)) {
     const here = location.pathname.replace(/\/+$/, "") || "/";
-    const hit = site.redirects.find((r) => (r?.from || "").trim().replace(/\/+$/, "") === here && (r?.to || "").trim());
+    const hit = site.redirects.find((r) => (r?.from || "").trim().replace(/\/+$/, "") === here && isSafeRedirectUrl(r?.to || ""));
     if (hit) {
       location.replace(hit.to.trim());
       return true;
@@ -908,7 +926,7 @@ async function applyPageEnhancements(pageKey, isLivePreview = false) {
     try {
       const st = await fetch("/api/cms.php?action=public_status", { cache: "no-store" }).then((r) => r.json());
       if (st?.hubDisabled) {
-        const msg = st.hubReason || "Diese Webseite wurde vorübergehend deaktiviert.";
+        const msg = escHtml(st.hubReason || "Diese Webseite wurde vorübergehend deaktiviert.");
         document.documentElement.classList.add("page-ready");
         document.body.innerHTML = `
           <div style="min-height:100vh; display:flex; align-items:center; justify-content:center; padding:2rem; background:#0a0a0b; color:#f5f5f6; font-family:system-ui,sans-serif; text-align:center;">
@@ -924,8 +942,8 @@ async function applyPageEnhancements(pageKey, isLivePreview = false) {
       const maint = st?.maintenance?.enabled ? st.maintenance : (site?.maintenance?.enabled ? site.maintenance : null);
       if (maint?.enabled) {
         if (!st?.isTeam) {
-          const msg = maint.message || "Wir führen gerade Wartungsarbeiten durch und sind gleich wieder für dich da.";
-          const title = site?.brand?.name || "Gamet Studios";
+          const msg = escHtml(maint.message || "Wir führen gerade Wartungsarbeiten durch und sind gleich wieder für dich da.");
+          const title = escHtml(site?.brand?.name || "Gamet Studios");
           document.documentElement.classList.add("page-ready");
           document.body.innerHTML = `
             <div style="min-height:100vh; display:flex; align-items:center; justify-content:center; padding:2rem; background:#0a0a0b; color:#f5f5f6; font-family:system-ui,sans-serif; text-align:center;">

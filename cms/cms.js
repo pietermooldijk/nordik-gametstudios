@@ -346,6 +346,7 @@ async function loadAll() {
 function syncPreview(scrollSecId = null) {
   const iframe = document.getElementById('cms-preview-iframe');
   if (!iframe || !iframe.contentWindow) return;
+  const targetOrigin = window.location.origin;
   iframe.contentWindow.postMessage(
     {
       type: 'GS_CMS_LIVE_UPDATE',
@@ -359,7 +360,7 @@ function syncPreview(scrollSecId = null) {
       membersDe: state.membersDe,
       membersEn: state.membersEn,
     },
-    '*'
+    targetOrigin
   );
   if (state.tab === 'journal' && state.editingJournalIdx !== null && state.journal[state.editingJournalIdx]) {
     iframe.contentWindow.postMessage(
@@ -367,12 +368,12 @@ function syncPreview(scrollSecId = null) {
         type: 'GS_CMS_JOURNAL_PREVIEW',
         post: state.journal[state.editingJournalIdx],
       },
-      '*'
+      targetOrigin
     );
   }
   if (scrollSecId) {
     setTimeout(() => {
-      iframe.contentWindow?.postMessage({ type: 'GS_CMS_SCROLL_TO', secId: scrollSecId }, '*');
+      iframe.contentWindow?.postMessage({ type: 'GS_CMS_SCROLL_TO', secId: scrollSecId }, targetOrigin);
     }, 60);
   }
 }
@@ -525,8 +526,8 @@ function renderApp() {
                 <input type="email" name="email" placeholder="name@domain.de" required />
               </div>
               <div class="cms-field">
-                <label>Passwort <span class="hint">mind. 8 Zeichen</span></label>
-                <input type="password" name="password" minlength="8" required />
+                <label>Passwort <span class="hint">mind. 10 Zeichen, Buchstabe + Zahl/Sonderzeichen</span></label>
+                <input type="password" name="password" minlength="10" required />
               </div>
               <div id="cms-login-err" style="color:var(--danger); font-size:12px; display:none;"></div>
               <button type="submit" class="btn btn--primary" style="width:100%; margin-top:0.25rem;">Account anlegen & Nordik starten</button>
@@ -620,8 +621,8 @@ function renderApp() {
           <input type="text" id="cms-reset-token" value="${esc(resetTokenParam)}" placeholder="Code einfügen..." />
         </div>
         <div class="cms-field">
-          <label>Neues Passwort (mind. 8 Zeichen)</label>
-          <input type="password" id="cms-reset-newpw" placeholder="••••••••" />
+          <label>Neues Passwort (mind. 10 Zeichen)</label>
+          <input type="password" id="cms-reset-newpw" minlength="10" placeholder="••••••••••" />
         </div>
         <div id="cms-reset-msg" style="font-size:12px; color:var(--fg-muted); display:none;"></div>
         <button type="submit" class="btn btn--primary btn--sm" style="width:100%; justify-content:center;">Neues Passwort speichern</button>
@@ -4298,14 +4299,14 @@ function renderInboxSidebar(sidebar) {
         </div>
 
         <div class="cms-field">
-          <label>Secret Key (Geheimer Schlüssel)</label>
+          <label>Secret Key (Geheimer Schlüssel) ${sys.turnstile_secret_key_set ? '<span class="hint" style="color:var(--accent);">✓ hinterlegt</span>' : ''}</label>
           <input
             type="password"
             id="cms-sys-ts-secret"
             value="${esc(sys.turnstile_secret_key || '')}"
-            placeholder="0x4AAAAAAA..."
+            placeholder="${sys.turnstile_secret_key_set ? '•••••••• (hinterlegt — nur zum Ändern eingeben)' : '0x4AAAAAAA...'}"
           />
-          <span class="hint">Beide Felder leer lassen, um Turnstile zu deaktivieren.</span>
+          <span class="hint">Site Key leer lassen, um Turnstile zu deaktivieren.</span>
         </div>
       </div>
 
@@ -4589,8 +4590,8 @@ function renderInboxSidebar(sidebar) {
           </div>
 
           <div class="cms-field">
-            <label>Client Secret</label>
-            <input type="password" id="cms-oidc-client-secret" value="${esc(sys.oidc_client_secret || '')}" placeholder="Client Secret aus Authentik" />
+            <label>Client Secret ${sys.oidc_client_secret_set ? '<span class="hint" style="color:var(--accent);">✓ hinterlegt</span>' : ''}</label>
+            <input type="password" id="cms-oidc-client-secret" value="${esc(sys.oidc_client_secret || '')}" placeholder="${sys.oidc_client_secret_set ? '•••••••• (hinterlegt — nur zum Ändern eingeben)' : 'Client Secret aus Authentik'}" />
           </div>
 
           <div class="cms-field">
@@ -4676,8 +4677,8 @@ function renderInboxSidebar(sidebar) {
             </select>
           </div>
           <div class="cms-field">
-            <label>Passwort <span class="hint">mind. 8 Zeichen</span></label>
-            <input type="password" id="cms-new-u-pass" placeholder="Mindestens 8 Zeichen" />
+            <label>Passwort <span class="hint">mind. 10 Zeichen, Buchstabe + Zahl/Sonderzeichen</span></label>
+            <input type="password" id="cms-new-u-pass" minlength="10" placeholder="Mindestens 10 Zeichen" />
           </div>
           <button type="button" class="btn btn--primary btn--sm" id="cms-create-user-btn" style="width:100%; justify-content:center;">
             + Account erstellen
@@ -4689,8 +4690,12 @@ function renderInboxSidebar(sidebar) {
         <summary><span>Eigenes Passwort ändern (${esc(state.user?.name || '')})</span><span>▾</span></summary>
         <div class="cms-acc__body">
           <div class="cms-field">
-            <label>Neues Passwort <span class="hint">mind. 8 Zeichen</span></label>
-            <input type="password" id="cms-my-new-pass" placeholder="Neues Passwort eingeben" />
+            <label>Aktuelles Passwort</label>
+            <input type="password" id="cms-my-cur-pass" placeholder="Aktuelles Passwort bestätigen" autocomplete="current-password" />
+          </div>
+          <div class="cms-field">
+            <label>Neues Passwort <span class="hint">mind. 10 Zeichen, Buchstabe + Zahl/Sonderzeichen</span></label>
+            <input type="password" id="cms-my-new-pass" minlength="10" placeholder="Neues Passwort eingeben" autocomplete="new-password" />
           </div>
           <button type="button" class="btn btn--secondary btn--sm" id="cms-change-pass-btn" style="width:100%; justify-content:center;">
             ✓ Neues Passwort speichern
@@ -4718,7 +4723,7 @@ function renderInboxSidebar(sidebar) {
       const editorGroup = (document.getElementById('cms-oidc-editor-group')?.value || '').trim();
       const allowFallback = document.getElementById('cms-oidc-fallback')?.checked ? '1' : '0';
 
-      if (enabled === '1' && (!issuer || !clientId || !clientSecret)) {
+      if (enabled === '1' && (!issuer || !clientId || (!clientSecret && !sys.oidc_client_secret_set))) {
         toast('Bitte Issuer URL, Client ID und Client Secret ausfüllen, bevor du Authentik aktivierst.');
         return;
       }
@@ -4797,6 +4802,7 @@ function renderInboxSidebar(sidebar) {
     });
 
     document.getElementById('cms-change-pass-btn')?.addEventListener('click', async () => {
+      const currentPassword = document.getElementById('cms-my-cur-pass')?.value || '';
       const password = document.getElementById('cms-my-new-pass')?.value || '';
       const res = await fetch('/api/cms.php', {
         method: 'POST',
@@ -4805,13 +4811,16 @@ function renderInboxSidebar(sidebar) {
           action: 'change_password',
           csrf: state.csrf,
           id: state.user?.id,
+          currentPassword,
           password,
         }),
       });
       const data = await res.json();
       if (data.ok) {
         toast('✓ Dein Passwort wurde aktualisiert');
+        const curInp = document.getElementById('cms-my-cur-pass');
         const inp = document.getElementById('cms-my-new-pass');
+        if (curInp) curInp.value = '';
         if (inp) inp.value = '';
       } else {
         toast('Fehler: ' + (data.error || 'Passwort zu kurz'));
@@ -6448,10 +6457,17 @@ function placeBlockBesideSection(targetSecId, pos, blockDataDe, blockDataEn = nu
   return true;
 }
 
-// Klick in der Live-Vorschau öffnet sofort den passenden Abschnitt-Editor
+// Klick in der Live-Vorschau öffnet sofort den passenden Abschnitt-Editor (strikt Same-Origin & Preview-Iframe!)
+const ALLOWED_INLINE_FIELDS = new Set([
+  'eyebrow', 'title', 'subtitle', 'body', 'intro', 'quote', 'caption',
+  'ctaLabel', 'cbBtnLabel', 'headCtaLabel', 'itemTitle', 'itemBody', 'metaValue', 'metaLabel',
+]);
 window.addEventListener('message', (event) => {
+  if (event.origin !== window.location.origin) return;
+  const previewWin = document.getElementById('cms-preview-iframe')?.contentWindow;
+  if (previewWin && event.source !== previewWin) return;
   const msg = event.data;
-  if (!msg) return;
+  if (!msg || typeof msg !== 'object') return;
   if (msg.type === 'GS_PREVIEW_SECTION_CLICK' && msg.secId) {
     const sections = state.layout?.pages?.[state.selectedPageKey]?.sections || [];
     const idx = sections.findIndex((s) => s.id === msg.secId);
@@ -6462,7 +6478,7 @@ window.addEventListener('message', (event) => {
       renderSidebar();
     }
   }
-  if (msg.type === 'GS_PREVIEW_INLINE_EDIT' && msg.secId && msg.field) {
+  if (msg.type === 'GS_PREVIEW_INLINE_EDIT' && msg.secId && msg.field && ALLOWED_INLINE_FIELDS.has(String(msg.field))) {
     const pKey = state.selectedPageKey;
     const sections = state.layout?.pages?.[pKey]?.sections || [];
     const sec = sections.find((s) => s.id === msg.secId);

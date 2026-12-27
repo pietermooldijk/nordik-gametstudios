@@ -4,6 +4,14 @@ import { loadPost, renderMarkdown } from "../core/markdown.js";
 import { lang, formatDate } from "../core/i18n.js";
 import { animateReveal, animateParallax } from "../core/animations.js";
 
+function escHtml(s = "") {
+  return String(s ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
 class GsJournalPost extends HTMLElement {
   async connectedCallback() {
     // Slug: in dieser Reihenfolge
@@ -16,7 +24,7 @@ class GsJournalPost extends HTMLElement {
       slugFromPath();
 
     if (new URLSearchParams(location.search).get("cms_preview") === "1") {
-      window.parent?.postMessage({ type: "GS_PREVIEW_JOURNAL_READY" }, "*");
+      window.parent?.postMessage({ type: "GS_PREVIEW_JOURNAL_READY" }, window.location.origin);
     }
 
     if (!slug) {
@@ -43,9 +51,9 @@ class GsJournalPost extends HTMLElement {
     const hero = post.cover
       ? `<div class="gs-journal-post__hero-wrap" ${revealAttr}>
           <div class="gs-journal-post__hero" ${animate ? 'data-parallax="0.12"' : ""}>
-            <img src="${post.cover}" alt="${post.title || ""}" />
+            <img src="${escHtml(post.cover)}" alt="${escHtml(post.title || "")}" />
           </div>
-          ${post.cover_credit ? `<p class="gs-journal-post__credit">${post.cover_credit}</p>` : ""}
+          ${post.cover_credit ? `<p class="gs-journal-post__credit">${escHtml(post.cover_credit)}</p>` : ""}
         </div>`
       : "";
 
@@ -53,11 +61,11 @@ class GsJournalPost extends HTMLElement {
       <article class="gs-journal-post">
         <div class="gs-journal-post__inner">
           <div class="gs-journal-post__meta" ${revealAttr}>
-            <span>${formatDate(post.date || new Date().toISOString().slice(0, 10))}</span>
-            ${post.category ? `<span>·</span><span>${post.category}</span>` : ""}
-            ${post.author ? `<span>·</span><span>${post.author}</span>` : ""}
+            <span>${escHtml(formatDate(post.date || new Date().toISOString().slice(0, 10)))}</span>
+            ${post.category ? `<span>·</span><span>${escHtml(post.category)}</span>` : ""}
+            ${post.author ? `<span>·</span><span>${escHtml(post.author)}</span>` : ""}
           </div>
-          <h1 class="gs-journal-post__title" ${revealAttr}>${post.title || ""}</h1>
+          <h1 class="gs-journal-post__title" ${revealAttr}>${escHtml(post.title || "")}</h1>
           ${hero}
           <div class="gs-journal-post__body" ${revealAttr}>${bodyHtml}</div>
         </div>
@@ -81,7 +89,8 @@ class GsJournalPost extends HTMLElement {
     // ohnehin schon per Meta-Refresh weiter, das hier ist nur der
     // clientseitige Fallback für alles, was diese Seiten nicht abdecken.
     if (lang === "en" && slug) {
-      const deHref = `/de/journal/${slug}`;
+      const cleanSlug = encodeURIComponent(String(slug).replace(/[^a-zA-Z0-9_-]/g, ""));
+      const deHref = `/de/journal/${cleanSlug}`;
       this.innerHTML = `
         <section class="gs-journal-post">
           <div class="gs-journal-post__inner" style="text-align:center;">

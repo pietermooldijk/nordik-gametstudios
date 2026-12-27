@@ -17,7 +17,9 @@
 
 declare(strict_types=1);
 
-require_once __DIR__ . '/../includes/db.php';
+require_once __DIR__ . '/../includes/engine.php';
+
+header('X-Content-Type-Options: nosniff');
 
 $pdo = get_db();
 $pdo->exec('
@@ -28,8 +30,12 @@ $pdo->exec('
     )
 ');
 
-// 1) Image-Proxy für Instagram / X / TikTok CDN-Bilder (verhindert Cross-Origin-Resource-Policy Blockaden im Browser)
+// 1) Image-Proxy für Instagram / X / TikTok / YouTube / Bluesky CDN-Bilder (verhindert CORP-Blockaden & schützt Besucher-IPs nach DSGVO)
 if (($_GET['action'] ?? '') === 'image_proxy') {
+    if (!gs_rate_limit('social_img_proxy', 90, 60)) {
+        http_response_code(429);
+        exit('Too Many Requests');
+    }
     $rawUrl = trim((string) ($_GET['url'] ?? ''));
     if ($rawUrl === '' || !preg_match('#^https://([a-z0-9.-]+)/(.*)$#i', $rawUrl, $m)) {
         http_response_code(400);
@@ -46,34 +52,88 @@ if (($_GET['action'] ?? '') === 'image_proxy') {
         'tiktokcdn-eu.com',
         'bsky.app',
     ];
-    $allowed = false;
-    foreach ($allowedHosts as $ah) {
-        if ($host === $ah || str_ends_with($host, '.' . $ah)) {
-            $allowed = true;
-            break;
+    $isHostAllowed = static function (string $h) use ($allowedHosts): bool {
+        foreach ($allowedHosts as $ah) {
+            if ($h === $ah || str_ends_with($h, '.' . $ah)) {
+                return true;
+            }
         }
-    }
-    if (!$allowed) {
+        return false;
+    };
+    if (!$isHostAllowed($host)) {
         http_response_code(403);
         exit('Host not allowed');
     }
 
-    $ch = curl_init($rawUrl);
-    curl_setopt_array($ch, [
-        CURLOPT_RETURNTRANSFER => true,
-        CURLOPT_FOLLOWLOCATION => true,
-        CURLOPT_TIMEOUT        => 8,
-        CURLOPT_CONNECTTIMEOUT => 4,
-        CURLOPT_USERAGENT      => 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
-    ]);
-    $bin = curl_exec($ch);
-    $code = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
-    $ctype = (string) curl_getinfo($ch, CURLINFO_CONTENT_TYPE);
-    if ($bin === false || $code >= 400) {
+    $curUrl = $rawUrl;
+    $bin = false;
+    $code = 0;
+    for ($hop = 0; $hop < 3; $hop++) {
+        $pinned = gs_validate_external_url($curUrl, ['httpsOnly' => true, 'allowedPorts' => [443]]);
+        if ($pinned === null || !$isHostAllowed($pinned['host'])) {
+            http_response_code(403);
+            exit('Blocked target');
+        }
+        $redir = '';
+        $buf = '';
+        $maxBytes = 8 * 1024 * 1024;
+        $ch = curl_init($curUrl);
+        $opts = [
+            CURLOPT_RETURNTRANSFER => false,
+            CURLOPT_FOLLOWLOCATION => false,
+            CURLOPT_TIMEOUT        => 8,
+            CURLOPT_CONNECTTIMEOUT => 4,
+            CURLOPT_SSL_VERIFYPEER => true,
+            CURLOPT_SSL_VERIFYHOST => 2,
+            CURLOPT_USERAGENT      => 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
+            CURLOPT_RESOLVE        => [$pinned['host'] . ':443:' . (str_contains($pinned['ip'], ':') ? '[' . $pinned['ip'] . ']' : $pinned['ip'])],
+            CURLOPT_HEADERFUNCTION => static function ($c, string $hl) use (&$redir): int {
+                if (stripos($hl, 'Location:') === 0) {
+                    $redir = trim(substr($hl, 9));
+                }
+                return strlen($hl);
+            },
+            CURLOPT_WRITEFUNCTION  => static function ($c, string $chunk) use (&$buf, $maxBytes): int {
+                if ((strlen($buf) + strlen($chunk)) > $maxBytes) {
+                    return 0;
+                }
+                $buf .= $chunk;
+                return strlen($chunk);
+            },
+        ];
+        if (defined('CURLOPT_PROTOCOLS')) {
+            $opts[CURLOPT_PROTOCOLS] = CURLPROTO_HTTPS;
+        }
+        curl_setopt_array($ch, $opts);
+        $ok = curl_exec($ch);
+        $code = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        unset($ch);
+
+        if (in_array($code, [301, 302, 303, 307, 308], true) && $redir !== '') {
+            $curUrl = str_starts_with($redir, '/') ? ('https://' . $pinned['host'] . $redir) : $redir;
+            continue;
+        }
+        $bin = ($ok !== false) ? $buf : false;
+        break;
+    }
+
+    if (!is_string($bin) || $bin === '' || $code >= 400) {
         http_response_code(404);
         exit;
     }
-    header('Content-Type: ' . ($ctype ?: 'image/jpeg'));
+
+    // Strikt nur echte Raster-Bildformate ausliefern — NIEMALS text/html oder image/svg+xml (verhindert Stored/Reflected XSS!)
+    $finfo = new finfo(FILEINFO_MIME_TYPE);
+    $realMime = strtolower((string) $finfo->buffer($bin));
+    $safeImageMimes = ['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/avif'];
+    if (!in_array($realMime, $safeImageMimes, true)) {
+        http_response_code(415);
+        exit('Unsupported media type');
+    }
+
+    header('Content-Type: ' . $realMime);
+    header('Content-Security-Policy: default-src \'none\'; sandbox');
+    header('X-Content-Type-Options: nosniff');
     header('Cache-Control: public, max-age=86400');
     echo $bin;
     exit;
@@ -81,9 +141,16 @@ if (($_GET['action'] ?? '') === 'image_proxy') {
 
 header('Content-Type: application/json; charset=utf-8');
 
+if (!gs_rate_limit('social_feed_api', 40, 60)) {
+    http_response_code(429);
+    echo json_encode(['ok' => false, 'error' => 'Zu viele Feed-Anfragen. Bitte kurz warten.']);
+    exit;
+}
+
 $platform = strtolower(trim((string) ($_GET['platform'] ?? 'auto')));
 $accountUrl = trim((string) ($_GET['url'] ?? ''));
-$forceRefresh = !empty($_GET['refresh']);
+// Force-Refresh nur für eingeloggte CMS-Teammitglieder zulassen (verhindert unauthentifiziertes Outbound-Flooding)
+$forceRefresh = !empty($_GET['refresh']) && (current_user() !== null);
 
 if ($accountUrl === '') {
     echo json_encode(['ok' => false, 'error' => 'Keine Account- oder Kanal-URL angegeben.']);
@@ -125,24 +192,64 @@ if (!$forceRefresh && $existingCache && (time() - (int) $existingCache['fetched_
 
 function sf_http_get(string $url, string $ua = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36', array $headers = [], bool $sendConsentCookie = false): string
 {
-    $ch = curl_init($url);
-    $opts = [
-        CURLOPT_RETURNTRANSFER => true,
-        CURLOPT_FOLLOWLOCATION => true,
-        CURLOPT_MAXREDIRS      => 5,
-        CURLOPT_TIMEOUT        => 8,
-        CURLOPT_CONNECTTIMEOUT => 4,
-        CURLOPT_USERAGENT      => $ua,
-    ];
-    if (!empty($headers)) {
-        $opts[CURLOPT_HTTPHEADER] = $headers;
+    $curUrl = trim($url);
+    $maxBytes = 4 * 1024 * 1024;
+
+    for ($hop = 0; $hop < 4; $hop++) {
+        $pinned = gs_validate_external_url($curUrl, ['httpsOnly' => false, 'allowedPorts' => [80, 443]]);
+        if ($pinned === null) {
+            return '';
+        }
+        $redir = '';
+        $buf = '';
+        $ch = curl_init($curUrl);
+        $resolveIp = str_contains($pinned['ip'], ':') ? ('[' . $pinned['ip'] . ']') : $pinned['ip'];
+        $opts = [
+            CURLOPT_RETURNTRANSFER => false,
+            CURLOPT_FOLLOWLOCATION => false,
+            CURLOPT_TIMEOUT        => 8,
+            CURLOPT_CONNECTTIMEOUT => 4,
+            CURLOPT_SSL_VERIFYPEER => true,
+            CURLOPT_SSL_VERIFYHOST => 2,
+            CURLOPT_USERAGENT      => $ua,
+            CURLOPT_RESOLVE        => [$pinned['host'] . ':' . $pinned['port'] . ':' . $resolveIp],
+            CURLOPT_HEADERFUNCTION => static function ($c, string $hl) use (&$redir): int {
+                if (stripos($hl, 'Location:') === 0) {
+                    $redir = trim(substr($hl, 9));
+                }
+                return strlen($hl);
+            },
+            CURLOPT_WRITEFUNCTION  => static function ($c, string $chunk) use (&$buf, $maxBytes): int {
+                if ((strlen($buf) + strlen($chunk)) > $maxBytes) {
+                    return 0;
+                }
+                $buf .= $chunk;
+                return strlen($chunk);
+            },
+        ];
+        if (defined('CURLOPT_PROTOCOLS')) {
+            $opts[CURLOPT_PROTOCOLS] = CURLPROTO_HTTP | CURLPROTO_HTTPS;
+        }
+        if (!empty($headers)) {
+            $opts[CURLOPT_HTTPHEADER] = $headers;
+        }
+        if ($sendConsentCookie) {
+            $opts[CURLOPT_COOKIE] = 'CONSENT=YES+cb.20210328-17-p0.de+FX+999';
+        }
+        curl_setopt_array($ch, $opts);
+        $ok = curl_exec($ch);
+        $code = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        unset($ch);
+
+        if (in_array($code, [301, 302, 303, 307, 308], true) && $redir !== '') {
+            $curUrl = str_starts_with($redir, '/')
+                ? ($pinned['scheme'] . '://' . $pinned['host'] . ($pinned['port'] !== 80 && $pinned['port'] !== 443 ? ':' . $pinned['port'] : '') . $redir)
+                : $redir;
+            continue;
+        }
+        return ($ok !== false) ? $buf : '';
     }
-    if ($sendConsentCookie) {
-        $opts[CURLOPT_COOKIE] = 'CONSENT=YES+cb.20210328-17-p0.de+FX+999';
-    }
-    curl_setopt_array($ch, $opts);
-    $res = curl_exec($ch);
-    return is_string($res) ? $res : '';
+    return '';
 }
 
 function sf_proxy_img(string $url): string
@@ -188,7 +295,7 @@ function sf_fetch_youtube(string $inputUrl): array
         return ['ok' => false, 'error' => 'YouTube-Feed enthält noch keine öffentlichen Videos.'];
     }
 
-    $xml = @simplexml_load_string($feedXml);
+    $xml = @simplexml_load_string($feedXml, 'SimpleXMLElement', LIBXML_NONET | LIBXML_NOCDATA);
     if (!$xml || !isset($xml->entry[0])) {
         return ['ok' => false, 'error' => 'YouTube-XML konnte nicht gelesen werden.'];
     }
@@ -213,7 +320,7 @@ function sf_fetch_youtube(string $inputUrl): array
         $views = (int) ($attrs['views'] ?? 0);
     }
 
-    $thumbUrl = 'https://i.ytimg.com/vi/' . $videoId . '/maxresdefault.jpg';
+    $thumbUrl = sf_proxy_img('https://i.ytimg.com/vi/' . rawurlencode($videoId) . '/maxresdefault.jpg');
 
     return [
         'ok'          => true,
@@ -474,10 +581,10 @@ function sf_fetch_bluesky(string $inputUrl): array
         'authorName'  => (string) ($author['displayName'] ?: $handle),
         'authorHandle'=> '@' . ($author['handle'] ?? $handle),
         'authorUrl'   => 'https://bsky.app/profile/' . rawurlencode($handle),
-        'authorAvatar'=> (string) ($author['avatar'] ?? ''),
+        'authorAvatar'=> sf_proxy_img((string) ($author['avatar'] ?? '')),
         'title'       => $title,
         'text'        => $text,
-        'mediaUrl'    => $mediaUrl,
+        'mediaUrl'    => sf_proxy_img($mediaUrl),
         'videoId'     => '',
         'embedUrl'    => '',
         'postUrl'     => 'https://bsky.app/profile/' . rawurlencode($handle) . '/post/' . rawurlencode((string) $rkey),
@@ -551,7 +658,7 @@ function sf_fetch_rss_or_mastodon(string $inputUrl, string $platform): array
     }
 
     $xmlRaw = sf_http_get($feedUrl);
-    $xml = @simplexml_load_string($xmlRaw);
+    $xml = @simplexml_load_string($xmlRaw, 'SimpleXMLElement', LIBXML_NONET | LIBXML_NOCDATA);
     if (!$xml) {
         return ['ok' => false, 'error' => 'Feed unter ' . $feedUrl . ' konnte nicht gelesen werden.'];
     }

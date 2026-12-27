@@ -1,15 +1,28 @@
 <?php
-require_once __DIR__ . '/../includes/db.php';
-require_once __DIR__ . '/../includes/auth.php';
+require_once __DIR__ . '/../includes/engine.php';
 require_once __DIR__ . '/../includes/oidc.php';
 
-$pdo = get_db();
-$userCount = (int) $pdo->query('SELECT COUNT(*) FROM users')->fetchColumn();
-$oidcReady = oidc_is_ready();
-$allowLocal = !$oidcReady || get_setting('oidc_allow_local_fallback', '0') === '1';
+header('X-Frame-Options: SAMEORIGIN');
+header('X-Content-Type-Options: nosniff');
+header('Referrer-Policy: no-referrer');
 
-// Noch kein Team-Mitglied angelegt und kein OIDC aktiv -> erst den Bootstrap-Account einrichten.
-if (!$oidcReady && $userCount === 0) {
+$tamperCheck = gs_verify_integrity();
+if (!empty($tamperCheck['tampered'])) {
+    http_response_code(403);
+    exit('System gesperrt: Integritätsprüfung fehlgeschlagen.');
+}
+$hubCheck = gs_is_instance_disabled();
+if (!empty($hubCheck['disabled'])) {
+    http_response_code(403);
+    exit('Instanz deaktiviert.');
+}
+
+$pdo = get_db();
+$oidcReady = oidc_is_ready();
+$allowLocal = gs_is_local_auth_allowed();
+
+// Noch kein Team-Mitglied angelegt und Erst-Onboarding erlaubt -> erst den Bootstrap-Account einrichten.
+if (gs_is_bootstrap_allowed()) {
     header('Location: users.php');
     exit;
 }
@@ -19,31 +32,70 @@ if (current_user()) {
     exit;
 }
 
+$csrf = csrf_token();
 $error = trim((string) ($_GET['oidc_error'] ?? ''));
+$requireTotp = false;
+$prefillEmail = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    if (!$allowLocal) {
+    if (!csrf_check($_POST['csrf'] ?? null)) {
+        $error = 'Ungültige Sitzung (CSRF). Bitte Seite neu laden.';
+    } elseif (!$allowLocal) {
+        http_response_code(403);
         $error = 'Lokaler Login ist deaktiviert. Bitte über Authentik anmelden.';
     } else {
         $clientIp = (string) ($_SERVER['REMOTE_ADDR'] ?? 'unknown');
-        if (!check_login_rate_limit($clientIp)) {
+        $email = strtolower(trim((string) ($_POST['email'] ?? '')));
+        $acctKey = 'acct:' . $email;
+        if (!check_login_rate_limit($clientIp) || ($email !== '' && !check_login_rate_limit($acctKey, 8))) {
+            http_response_code(429);
             $error = 'Zu viele fehlgeschlagene Anmeldeversuche. Bitte warte 15 Minuten.';
         } else {
-            $email = trim($_POST['email'] ?? '');
-            $password = $_POST['password'] ?? '';
+            $password = (string) ($_POST['password'] ?? '');
+            $totpCode = trim((string) ($_POST['totp_code'] ?? ''));
 
-            $stmt = $pdo->prepare('SELECT * FROM users WHERE email = :email');
+            $stmt = $pdo->prepare('SELECT * FROM users WHERE LOWER(email) = LOWER(:email) LIMIT 1');
             $stmt->execute([':email' => $email]);
             $user = $stmt->fetch(PDO::FETCH_ASSOC);
 
-            if ($user && password_verify($password, $user['password_hash'])) {
-                clear_failed_logins($clientIp);
-                login($user);
-                header('Location: dashboard.php');
-                exit;
+            $dummyHash = '$2y$12$012345678901234567890uQ8yA2xK5mP7vN4wR9zT1bC3dE6fG8hI';
+            $validPw = strlen($password) <= 256 && password_verify($password, $user ? (string) $user['password_hash'] : $dummyHash) && $user !== false;
+
+            if ($validPw) {
+                if ((int) ($user['totp_enabled'] ?? 0) === 1 && ($user['totp_secret'] ?? '') !== '') {
+                    if ($totpCode === '') {
+                        $requireTotp = true;
+                        $prefillEmail = $email;
+                        $error = 'Bitte den 6-stelligen 2FA-Code aus deiner Authenticator-App eingeben.';
+                    } elseif (!gs_totp_verify((string) $user['totp_secret'], $totpCode, 1)) {
+                        record_failed_login($clientIp);
+                        record_failed_login($acctKey);
+                        $requireTotp = true;
+                        $prefillEmail = $email;
+                        $error = '2FA-Code ist ungültig.';
+                    } else {
+                        clear_failed_logins($clientIp);
+                        clear_failed_logins($acctKey);
+                        login($user);
+                        log_audit(current_user(), 'admin_login', 'Lokaler Login (/admin)');
+                        header('Location: dashboard.php');
+                        exit;
+                    }
+                } else {
+                    clear_failed_logins($clientIp);
+                    clear_failed_logins($acctKey);
+                    login($user);
+                    log_audit(current_user(), 'admin_login', 'Lokaler Login (/admin)');
+                    header('Location: dashboard.php');
+                    exit;
+                }
+            } else {
+                record_failed_login($clientIp);
+                if ($email !== '') {
+                    record_failed_login($acctKey);
+                }
+                $error = 'E-Mail oder Passwort ist falsch.';
             }
-            record_failed_login($clientIp);
-            $error = 'E-Mail oder Passwort ist falsch.';
         }
     }
 }
@@ -74,18 +126,23 @@ $nordikSystemLogoSvg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400
       <?php endif; ?>
       <?php if ($allowLocal): ?>
         <?php if ($oidcReady): ?>
-          <details style="margin-top:0.5rem;">
+          <details style="margin-top:0.5rem;" <?= $requireTotp ? 'open' : '' ?>>
             <summary style="cursor:pointer; font-size:0.85rem; opacity:0.75;">Lokaler Notfall-Login</summary>
             <div style="margin-top:0.75rem;">
         <?php endif; ?>
         <form method="post">
+          <input type="hidden" name="csrf" value="<?= htmlspecialchars($csrf, ENT_QUOTES, 'UTF-8') ?>" />
           <div class="admin-field">
             <label for="email">E-Mail</label>
-            <input type="email" id="email" name="email" required autofocus />
+            <input type="email" id="email" name="email" value="<?= htmlspecialchars($prefillEmail, ENT_QUOTES, 'UTF-8') ?>" required autofocus />
           </div>
           <div class="admin-field">
             <label for="password">Passwort</label>
             <input type="password" id="password" name="password" required />
+          </div>
+          <div class="admin-field">
+            <label for="totp_code">2FA-Code <?= $requireTotp ? '(erforderlich)' : '(falls 2FA aktiv)' ?></label>
+            <input type="text" id="totp_code" name="totp_code" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="one-time-code" placeholder="6-stelliger Code" <?= $requireTotp ? 'required' : '' ?> />
           </div>
           <button class="btn <?= $oidcReady ? 'btn--secondary' : 'btn--primary' ?>" type="submit" style="width:100%;">Anmelden</button>
         </form>

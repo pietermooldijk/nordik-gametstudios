@@ -1,8 +1,27 @@
 /* <gs-project-detail> — Liest ?slug=... aus URL und zeigt Projekt-Detailseite */
 
-import { findBySlug, loadData } from "../core/data-loader.js";
+import { findBySlug } from "../core/data-loader.js";
 import { lang, t } from "../core/i18n.js";
 import { animateReveal, animateParallax } from "../core/animations.js";
+import { renderMarkdown } from "../core/markdown.js";
+
+function escHtml(v) {
+  return String(v ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function safeHref(url, fallback = "#") {
+  const s = String(url ?? "").trim();
+  if (!s) return fallback;
+  if (/^(https?:\/\/|mailto:|tel:|\/|#)/i.test(s) && !/^\/\//.test(s)) {
+    return escHtml(s);
+  }
+  return fallback;
+}
 
 class GsProjectDetail extends HTMLElement {
   async connectedCallback() {
@@ -21,36 +40,36 @@ class GsProjectDetail extends HTMLElement {
     document.title = `${project.title} - Gamet Studios`;
 
     const tags = (project.tags || [])
-      .map((tag) => `<span class="pill">${tag}</span>`)
+      .map((tag) => `<span class="pill">${escHtml(tag)}</span>`)
       .join("");
 
     const media = project.image
-      ? `<img src="${project.image}" alt="${project.title}" />`
-      : `<div class="gs-project-card__media-fallback" style="position:relative">${project.title?.[0] || "·"}</div>`;
+      ? `<img src="${safeHref(project.image, "")}" alt="${escHtml(project.title)}" />`
+      : `<div class="gs-project-card__media-fallback" style="position:relative">${escHtml(project.title?.[0] || "·")}</div>`;
 
     const bodyHtml = renderBody(project.body);
 
     const sidebar = [];
     if (project.status)
-      sidebar.push([await t("project.status", lang === "de" ? "Status" : "Status"), project.status]);
-    if (project.year) sidebar.push([await t("project.year", lang === "de" ? "Jahr" : "Year"), project.year]);
-    if (project.role) sidebar.push([await t("project.role", lang === "de" ? "Rolle" : "Role"), project.role]);
+      sidebar.push([await t("project.status", lang === "de" ? "Status" : "Status"), escHtml(project.status)]);
+    if (project.year) sidebar.push([await t("project.year", lang === "de" ? "Jahr" : "Year"), escHtml(project.year)]);
+    if (project.role) sidebar.push([await t("project.role", lang === "de" ? "Rolle" : "Role"), escHtml(project.role)]);
     if (project.website)
       sidebar.push([
         await t("project.website", "Website"),
-        `<a href="${project.website}" target="_blank" rel="noopener">${project.website.replace(/^https?:\/\//, "")} ↗</a>`,
+        `<a href="${safeHref(project.website)}" target="_blank" rel="noopener noreferrer">${escHtml(String(project.website).replace(/^https?:\/\//, ""))} ↗</a>`,
       ]);
 
     const sidebarHtml = sidebar
-      .map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`)
+      .map(([k, v]) => `<dt>${escHtml(k)}</dt><dd>${v}</dd>`)
       .join("");
 
     this.innerHTML = `
       <section class="gs-project-detail">
         <div class="gs-project-detail__inner">
           <div class="gs-project-detail__meta" data-reveal>${tags}</div>
-          <h1 class="gs-project-detail__title" data-reveal>${project.title}</h1>
-          ${project.tagline ? `<p class="gs-project-detail__lead" data-reveal>${project.tagline}</p>` : ""}
+          <h1 class="gs-project-detail__title" data-reveal>${escHtml(project.title)}</h1>
+          ${project.tagline ? `<p class="gs-project-detail__lead" data-reveal>${escHtml(project.tagline)}</p>` : ""}
           <div class="gs-project-detail__hero" data-reveal data-parallax="0.15">${media}</div>
           <div class="gs-project-detail__body">
             <div data-reveal>${bodyHtml}</div>
@@ -89,17 +108,10 @@ class GsProjectDetail extends HTMLElement {
 function renderBody(body) {
   if (!body) return "";
   if (Array.isArray(body)) {
-    return body.map((p) => `<p>${p}</p>`).join("");
+    return body.map((p) => `<p>${escHtml(p)}</p>`).join("");
   }
   if (typeof body === "string") {
-    // Falls Markdown via "marked" verfügbar ist, sonst Plain
-    if (typeof window.marked !== "undefined") {
-      return window.marked.parse(body);
-    }
-    return body
-      .split(/\n\n+/)
-      .map((p) => `<p>${p.replace(/\n/g, "<br>")}</p>`)
-      .join("");
+    return renderMarkdown(body);
   }
   return "";
 }

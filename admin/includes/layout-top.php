@@ -10,6 +10,11 @@ $nordikFaviconSvg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1993.2
     . '</svg>';
 $nordikFaviconHref = 'data:image/svg+xml;base64,' . base64_encode($nordikFaviconSvg);
 $nordikUiTheme = (function_exists('get_setting') && get_setting('nordik_ui_theme', 'default') === 'nordic') ? 'nordic' : 'default';
+if (!headers_sent()) {
+    header('X-Frame-Options: SAMEORIGIN');
+    header('X-Content-Type-Options: nosniff');
+    header('Referrer-Policy: no-referrer');
+}
 ?>
 <!doctype html>
 <html lang="de" data-theme="dark" data-ui-theme="<?= htmlspecialchars($nordikUiTheme, ENT_QUOTES, 'UTF-8') ?>">

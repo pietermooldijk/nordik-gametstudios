@@ -4,6 +4,7 @@
 import { loadData } from "../core/data-loader.js";
 import { lang } from "../core/i18n.js";
 import { animateReveal } from "../core/animations.js";
+import { getConsent, grant } from "../core/consent.js";
 
 function escHtml(s) {
   return String(s ?? "")
@@ -11,6 +12,12 @@ function escHtml(s) {
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;");
+}
+
+function safeHref(raw) {
+  const u = String(raw ?? "").trim();
+  if (!u || /^\s*(?:javascript|vbscript|data):/i.test(u)) return "#";
+  return escHtml(u);
 }
 
 function videoEmbedUrl(rawUrl) {
@@ -63,17 +70,28 @@ function renderBlockPiece(d) {
           ${d.eyebrow ? `<div class="eyebrow">${escHtml(d.eyebrow)}</div>` : ""}
           ${d.title ? `<h2 class="gs-cb__title">${d.title}</h2>` : ""}
           <div class="gs-cb__body">${paras.map((p) => `<p>${p}</p>`).join("")}</div>
-          ${d.ctaLabel && d.ctaHref ? `<div style="margin-top:1.25rem;"><a class="btn btn--primary" href="${escHtml(d.ctaHref)}">${escHtml(d.ctaLabel)}</a></div>` : ""}
+          ${d.ctaLabel && d.ctaHref ? `<div style="margin-top:1.25rem;"><a class="btn btn--primary" href="${safeHref(d.ctaHref)}">${escHtml(d.ctaLabel)}</a></div>` : ""}
         </div>
       </div>
     `;
   }
   if (type === "video") {
     const embed = videoEmbedUrl(d.videoUrl);
+    const hasConsent = getConsent() === "granted";
+    const provider = embed.includes("vimeo.com") ? "Vimeo" : "YouTube";
     const videoHtml = embed
-      ? `<div class="gs-cb__video-wrap"><iframe src="${escHtml(embed)}" title="${escHtml(d.title || "Video")}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen loading="lazy"></iframe></div>`
+      ? hasConsent
+        ? `<div class="gs-cb__video-wrap"><iframe src="${escHtml(embed)}" title="${escHtml(d.title || "Video")}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>`
+        : `<div class="gs-cb__video-placeholder" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0.85rem;padding:2.5rem 1.5rem;text-align:center;">
+            <strong>${lang === "de" ? `${provider}-Video aus Datenschutzgründen blockiert` : `${provider} video blocked for privacy`}</strong>
+            <span style="max-width:48ch;opacity:0.8;font-size:0.92rem;">${lang === "de" ? `Erst nach deiner Einwilligung wird eine Verbindung zu ${provider} aufgebaut und deine IP-Adresse übertragen.` : `No connection is made to ${provider} until you give consent.`}</span>
+            <div style="display:flex;flex-wrap:wrap;gap:0.75rem;justify-content:center;">
+              <button type="button" class="btn btn--primary btn--sm" data-cb-video-grant>${lang === "de" ? "Zustimmen & Video laden" : "Accept & load video"}</button>
+              <a class="btn btn--secondary btn--sm" href="${safeHref(d.videoUrl)}" target="_blank" rel="noopener noreferrer">${lang === "de" ? `Auf ${provider} öffnen ↗` : `Open on ${provider} ↗`}</a>
+            </div>
+          </div>`
       : d.videoUrl
-        ? `<div class="gs-cb__video-wrap"><video src="${escHtml(d.videoUrl)}" controls playsinline preload="metadata"></video></div>`
+        ? `<div class="gs-cb__video-wrap"><video src="${safeHref(d.videoUrl)}" controls playsinline preload="metadata"></video></div>`
         : `<div class="gs-cb__video-placeholder">${lang === "de" ? "Video-URL in Nordik eintragen (YouTube, Vimeo oder MP4)" : "Enter video URL in Nordik (YouTube, Vimeo or MP4)"}</div>`;
     return `
       <div class="gs-cb__video" data-reveal>
@@ -90,7 +108,7 @@ function renderBlockPiece(d) {
     const align = d.align === "left" ? "flex-start" : "center";
     return `
       <div class="gs-cb__buttons" style="justify-content:${align};" data-reveal>
-        ${btns.map((b) => `<a class="btn ${b.style === "secondary" ? "btn--secondary" : "btn--primary"}" href="${escHtml(b.href || "#")}">${escHtml(b.label || "Button")}</a>`).join("")}
+        ${btns.map((b) => `<a class="btn ${b.style === "secondary" ? "btn--secondary" : "btn--primary"}" href="${safeHref(b.href || "#")}">${escHtml(b.label || "Button")}</a>`).join("")}
       </div>
     `;
   }
@@ -175,6 +193,9 @@ class GsCustomBlock extends HTMLElement {
         <div class="container">${inner}</div>
       </section>
     `;
+    this.querySelectorAll("[data-cb-video-grant]").forEach((btn) => {
+      btn.addEventListener("click", () => grant());
+    });
     animateReveal(this);
   }
 }

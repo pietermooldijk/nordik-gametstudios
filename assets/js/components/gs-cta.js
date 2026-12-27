@@ -3,6 +3,24 @@
 import { loadData } from "../core/data-loader.js";
 import { animateReveal, bindMagnetic } from "../core/animations.js";
 
+function escHtml(v) {
+  return String(v ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function safeHref(url, fallback = "#") {
+  const s = String(url ?? "").trim();
+  if (!s) return fallback;
+  if (/^(https?:\/\/|mailto:|tel:|\/|#)/i.test(s) && !/^\/\//.test(s)) {
+    return escHtml(s);
+  }
+  return fallback;
+}
+
 class GsCta extends HTMLElement {
   async connectedCallback() {
     const key = this.dataset.key || "join";
@@ -19,7 +37,7 @@ class GsCta extends HTMLElement {
         const cls =
           i === 0 ? "btn btn--primary btn--lg" : "btn btn--ghost btn--lg";
         const magnetic = i === 0 ? 'data-magnetic="0.2"' : "";
-        return `<a class="${cls}" href="${c.href}" ${magnetic}>${c.label}</a>`;
+        return `<a class="${cls}" href="${safeHref(c.href)}" ${magnetic}>${escHtml(c.label)}</a>`;
       })
       .join("");
 

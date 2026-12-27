@@ -1,4 +1,9 @@
 <?php
+if (basename($_SERVER['SCRIPT_FILENAME'] ?? '') === basename(__FILE__)) {
+    http_response_code(403);
+    exit('Forbidden');
+}
+
 require_once __DIR__ . '/db.php';
 
 /**
@@ -17,6 +22,9 @@ function notify_discord(string $formKey, array $fields, bool $isTest = false): a
     if ($webhookUrl === '') {
         return ['ok' => false, 'error' => 'Kein Discord-Webhook konfiguriert.'];
     }
+    if (!preg_match('#^https://(?:(?:ptb|canary)\.)?discord(?:app)?\.com/api/webhooks/\d+/[A-Za-z0-9_-]+$#', $webhookUrl)) {
+        return ['ok' => false, 'error' => 'Ungültige Discord-Webhook-URL (nur offizielle https://discord.com/api/webhooks/... erlaubt).'];
+    }
 
     $labels = [
         'contact' => 'Kontaktformular',
@@ -25,7 +33,7 @@ function notify_discord(string $formKey, array $fields, bool $isTest = false): a
     ];
     $label = $labels[$formKey] ?? $formKey;
 
-    $preview = trim((string) ($fields['subject'] ?? $fields['project'] ?? ''));
+    $preview = mb_substr(trim((string) ($fields['subject'] ?? $fields['project'] ?? '')), 0, 200);
     $pingPrefix = $roleId !== '' ? ('<@&' . $roleId . '> ') : '';
 
     if ($isTest) {
@@ -57,16 +65,24 @@ function notify_discord(string $formKey, array $fields, bool $isTest = false): a
     $payload = json_encode($payloadData, JSON_UNESCAPED_UNICODE);
 
     $ch = curl_init($webhookUrl);
-    curl_setopt_array($ch, [
-        CURLOPT_POST => true,
-        CURLOPT_POSTFIELDS => $payload,
-        CURLOPT_HTTPHEADER => ['Content-Type: application/json'],
+    $opts = [
+        CURLOPT_POST           => true,
+        CURLOPT_POSTFIELDS     => $payload,
+        CURLOPT_HTTPHEADER     => ['Content-Type: application/json'],
         CURLOPT_RETURNTRANSFER => true,
-        CURLOPT_TIMEOUT => 5,
+        CURLOPT_FOLLOWLOCATION => false,
+        CURLOPT_TIMEOUT        => 5,
         CURLOPT_CONNECTTIMEOUT => 3,
-    ]);
+        CURLOPT_SSL_VERIFYPEER => true,
+        CURLOPT_SSL_VERIFYHOST => 2,
+    ];
+    if (defined('CURLOPT_PROTOCOLS')) {
+        $opts[CURLOPT_PROTOCOLS] = CURLPROTO_HTTPS;
+    }
+    curl_setopt_array($ch, $opts);
     $resp = curl_exec($ch);
     $httpCode = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    unset($ch);
     $ok = ($resp !== false && $httpCode >= 200 && $httpCode < 300);
 
     return [

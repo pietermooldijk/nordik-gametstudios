@@ -420,7 +420,9 @@ function gs_cron_task_backup(string $root): array
 {
     $backupDir = STORAGE_DIR . '/backups';
     if (!is_dir($backupDir)) {
-        @mkdir($backupDir, 0750, true);
+        @mkdir($backupDir, 0700, true);
+    } else {
+        @chmod($backupDir, 0700);
     }
     $ht = $backupDir . '/.htaccess';
     if (!is_file($ht)) {
@@ -469,6 +471,13 @@ function gs_cron_task_backup(string $root): array
             $zip->close();
             $parts[] = 'data.zip (' . round(((int) @filesize($dataZip)) / 1024, 1) . ' KB)';
         }
+    }
+
+    if (is_file($dbBackup)) {
+        @chmod($dbBackup, 0600);
+    }
+    if (is_file($dataZip)) {
+        @chmod($dataZip, 0600);
     }
 
     // 14-Tage-Rotation

@@ -42,24 +42,27 @@ if ($action === 'engine_info') {
             'name'    => 'Gamet Studios Engine',
             'version' => $engine['version'],
         ],
+        'auth'    => $engine['auth'] ?? [],
         'user'    => $engine['user'],
         'csrf'    => $engine['csrf'],
-        'apps'    => gs_list_apps(),
+        'apps'    => $engine['user'] ? gs_list_apps() : [],
     ]);
 }
 
 if ($action === 'store_list') {
-    gs_require_auth();
+    gs_require_perm('store');
     $ns = (string) ($_GET['ns'] ?? '');
     try {
         gs_json(['ok' => true, 'items' => gs_store_list($ns)]);
-    } catch (Throwable $e) {
+    } catch (InvalidArgumentException $e) {
         gs_json(['ok' => false, 'error' => $e->getMessage()], 400);
+    } catch (Throwable) {
+        gs_json(['ok' => false, 'error' => 'Datenspeicher-Abfrage fehlgeschlagen.'], 500);
     }
 }
 
 if ($action === 'store_get') {
-    gs_require_auth();
+    gs_require_perm('store');
     $ns = (string) ($_GET['ns'] ?? '');
     $key = (string) ($_GET['key'] ?? '');
     try {
@@ -68,13 +71,15 @@ if ($action === 'store_get') {
             gs_json(['ok' => false, 'error' => 'Eintrag nicht gefunden.'], 404);
         }
         gs_json(['ok' => true, 'item' => $item]);
-    } catch (Throwable $e) {
+    } catch (InvalidArgumentException $e) {
         gs_json(['ok' => false, 'error' => $e->getMessage()], 400);
+    } catch (Throwable) {
+        gs_json(['ok' => false, 'error' => 'Datenspeicher-Abfrage fehlgeschlagen.'], 500);
     }
 }
 
 if ($action === 'store_put' && gs_method() === 'POST') {
-    $user = gs_require_auth();
+    $user = gs_require_perm('store');
     gs_require_csrf();
     $in = gs_input();
     $ns = (string) ($in['ns'] ?? '');
@@ -83,13 +88,15 @@ if ($action === 'store_put' && gs_method() === 'POST') {
     try {
         $saved = gs_store_put($ns, $key, $data, (int) ($user['id'] ?? 0));
         gs_json(['ok' => true, 'item' => $saved]);
-    } catch (Throwable $e) {
+    } catch (InvalidArgumentException $e) {
         gs_json(['ok' => false, 'error' => $e->getMessage()], 400);
+    } catch (Throwable) {
+        gs_json(['ok' => false, 'error' => 'Speichern fehlgeschlagen.'], 500);
     }
 }
 
 if ($action === 'store_delete' && gs_method() === 'POST') {
-    gs_require_auth();
+    gs_require_perm('store');
     gs_require_csrf();
     $in = gs_input();
     $ns = (string) ($in['ns'] ?? '');
@@ -97,8 +104,10 @@ if ($action === 'store_delete' && gs_method() === 'POST') {
     try {
         $deleted = gs_store_delete($ns, $key);
         gs_json(['ok' => true, 'deleted' => $deleted]);
-    } catch (Throwable $e) {
+    } catch (InvalidArgumentException $e) {
         gs_json(['ok' => false, 'error' => $e->getMessage()], 400);
+    } catch (Throwable) {
+        gs_json(['ok' => false, 'error' => 'Löschen fehlgeschlagen.'], 500);
     }
 }
 

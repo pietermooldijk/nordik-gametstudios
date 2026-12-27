@@ -137,9 +137,9 @@ STATIC_PAGES = {
     },
     "de/impressum.html": {
         "title": "Impressum - Gamet Studios",
-        "description": "Impressum von Gamet Studios — Angaben gemäß § 5 TMG.",
+        "description": "Impressum von Gamet Studios — Angaben gemäß § 5 DDG.",
         "og_title": "Impressum",
-        "og_description": "Angaben gemäß § 5 TMG und Kontaktinformationen.",
+        "og_description": "Angaben gemäß § 5 DDG und Kontaktinformationen.",
         "locale": "de_DE",
         "url": "/de/impressum",
     },
@@ -243,9 +243,9 @@ STATIC_PAGES = {
     },
     "en/imprint.html": {
         "title": "Legal Notice - Gamet Studios",
-        "description": "Legal notice (Impressum) of Gamet Studios — information pursuant to Section 5 TMG.",
+        "description": "Legal notice (Impressum) of Gamet Studios — information pursuant to Section 5 DDG.",
         "og_title": "Legal Notice",
-        "og_description": "Information pursuant to Section 5 TMG and contact details.",
+        "og_description": "Information pursuant to Section 5 DDG and contact details.",
         "locale": "en_US",
         "url": "/en/imprint",
     },

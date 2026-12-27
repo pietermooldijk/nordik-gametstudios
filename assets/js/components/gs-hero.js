@@ -3,6 +3,24 @@
 import { loadData } from "../core/data-loader.js";
 import { animateReveal, animateTextReveal, animateHeroGlow } from "../core/animations.js";
 
+function escHtml(v) {
+  return String(v ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function safeHref(url, fallback = "#") {
+  const s = String(url ?? "").trim();
+  if (!s) return fallback;
+  if (/^(https?:\/\/|mailto:|tel:|\/|#)/i.test(s) && !/^\/\//.test(s)) {
+    return escHtml(s);
+  }
+  return fallback;
+}
+
 class GsHero extends HTMLElement {
   async connectedCallback() {
     const key = this.dataset.key || "home";
@@ -11,18 +29,18 @@ class GsHero extends HTMLElement {
     const hero = pages?.[key]?.hero;
 
     if (!hero) {
-      this.innerHTML = `<section class="gs-hero"><div class="gs-hero__inner"><h1 class="gs-hero__title">${key}</h1></div></section>`;
+      this.innerHTML = `<section class="gs-hero"><div class="gs-hero__inner"><h1 class="gs-hero__title">${escHtml(key)}</h1></div></section>`;
       return;
     }
 
     const eyebrow = hero.eyebrow
-      ? `<div class="gs-hero__eyebrow" data-reveal>${hero.eyebrow}</div>`
+      ? `<div class="gs-hero__eyebrow" data-reveal>${escHtml(hero.eyebrow)}</div>`
       : "";
 
     const cta = (hero.ctas || [])
       .map((c, i) => {
         const cls = i === 0 ? "btn btn--primary btn--lg" : "btn btn--ghost btn--lg";
-        return `<a class="${cls}" href="${c.href}">${c.label}</a>`;
+        return `<a class="${cls}" href="${safeHref(c.href)}">${escHtml(c.label)}</a>`;
       })
       .join("");
 

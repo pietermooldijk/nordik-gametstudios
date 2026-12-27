@@ -16,8 +16,13 @@ $nordikLogoSvg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2500 510.
     <nav class="admin-topbar__nav">
       <a href="/cms/" style="color:var(--accent); font-weight:600;">✦ Gamet Studios Nordik</a>
       <a href="dashboard.php">Einsendungen</a>
-      <a href="users.php">Team</a>
+      <?php if (function_exists('is_admin') && is_admin()): ?>
+        <a href="users.php">Team</a>
+      <?php endif; ?>
       <span>Angemeldet als <?= htmlspecialchars($user['name']) ?></span>
-      <a href="logout.php">Abmelden</a>
+      <form method="post" action="logout.php" style="display:inline; margin:0;">
+        <input type="hidden" name="csrf" value="<?= htmlspecialchars(csrf_token(), ENT_QUOTES, 'UTF-8') ?>" />
+        <button type="submit" style="background:none; border:0; color:inherit; font:inherit; cursor:pointer; padding:0; text-decoration:underline;">Abmelden</button>
+      </form>
     </nav>
   </div>
