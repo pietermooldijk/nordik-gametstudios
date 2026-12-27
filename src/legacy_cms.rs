@@ -177,7 +177,10 @@ pub async fn legacy_cms_get(
         );
     }
 
-    let site = state.read_json_collection("site.json").unwrap_or_else(|_| json!({}));
+    let mut site = state.read_json_collection("site.json").unwrap_or_else(|_| json!({}));
+    if let Some(obj) = site.as_object_mut() {
+        obj.insert("version".into(), json!(env!("CARGO_PKG_VERSION")));
+    }
     let layout = state.read_json_collection("layout.json").unwrap_or_else(|_| json!({}));
     let pages_de = state.read_json_collection("de/pages.json").unwrap_or_else(|_| json!({}));
     let pages_en = state.read_json_collection("en/pages.json").unwrap_or_else(|_| json!({}));
