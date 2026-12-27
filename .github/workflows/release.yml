@@ -1,0 +1,64 @@
+name: Nordik CMS v2 CI & Linux x86_64 Release
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+    branches: [main]
+
+jobs:
+  check-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout nordik-cms
+        uses: actions/checkout@v4
+        with:
+          path: nordik-cms
+
+      - name: Checkout warp-engine
+        uses: actions/checkout@v4
+        with:
+          repository: pietermooldijk/WARP-Engine
+          path: warp-engine
+
+      - name: Setup Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+
+      - name: Run Clippy & Tests
+        working-directory: nordik-cms
+        run: |
+          cargo clippy --all-targets -- -D warnings
+          cargo test
+
+  build-linux-release:
+    needs: check-and-test
+    runs-on: ubuntu-latest
+    if: startsWith(github.ref, 'refs/tags/v')
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout nordik-cms
+        uses: actions/checkout@v4
+        with:
+          path: nordik-cms
+
+      - name: Checkout warp-engine
+        uses: actions/checkout@v4
+        with:
+          repository: pietermooldijk/WARP-Engine
+          path: warp-engine
+
+      - name: Setup Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Build Linux x86_64 Release & Security Gate
+        working-directory: nordik-cms
+        run: ./scripts/build-dist.sh
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: nordik-cms/dist/nordik-cms-v2-release.tar.gz
