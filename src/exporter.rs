@@ -124,8 +124,9 @@ pub fn build_blanko_framework_zip(static_root: Option<&Path>) -> Result<Vec<u8>,
   <link rel="stylesheet" href="/assets/css/fonts.css" />
   <link rel="stylesheet" href="/assets/css/tokens.css" />
   <link rel="stylesheet" href="/assets/css/reset.css" />
+  <link rel="stylesheet" href="/assets/css/base.css" />
+  <link rel="stylesheet" href="/assets/css/components.css" />
   <link rel="stylesheet" href="/assets/css/utilities.css" />
-  <link rel="stylesheet" href="/assets/css/main.css" />
 </head>
 <body data-page="home" data-lang="{lang}">
   <gs-header></gs-header>
