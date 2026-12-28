@@ -1,6 +1,18 @@
 {
-  "latestId": "2.4.0",
+  "latestId": "2.4.1",
   "releases": [
+    {
+      "id": "2.4.1",
+      "version": "2.4.1",
+      "type": "hotfix",
+      "title": "Gamet Studios Nordik v2.4.1 — Projekte-Grid, keine kursiven 1. Zeilen & Editor-Polish",
+      "date": "2026-12-28",
+      "changes": [
+        "Kursive 1. Zeilen in Hero- und Feature-Überschriften sowie Projekt-Fallbacks entfernt (überall klar aufrecht).",
+        "Projekte-Grid-Bug behoben: Versatz nach unten auf der linken Spalte entfernt, alle Projektkarten sitzen jetzt exakt bündig.",
+        "Visual-Studio-Editor überarbeitet: 380px-Sidebar, sauberes Preview-Canvas mit Rahmen & Schatten und einheitliche Eingabefelder."
+      ]
+    },
     {
       "id": "2.4.0",
       "version": "2.4.0",
