@@ -170,6 +170,81 @@ pub async fn legacy_cms_get(
             let res = crate::telemetry::sync_with_hub(&state, &fallback, true).await;
             return json_out(StatusCode::OK, res);
         }
+        Some("export_blanko_framework_zip") => {
+            let Some(user) = extract_user(&headers, &state) else {
+                return json_out(StatusCode::UNAUTHORIZED, json!({"ok": false, "error": "Nicht angemeldet."}));
+            };
+            if user.role != "admin" {
+                return json_out(StatusCode::FORBIDDEN, json!({"ok": false, "error": "Admin-Berechtigung erforderlich."}));
+            }
+            match crate::exporter::build_blanko_framework_zip(state.warp.static_root.as_deref()) {
+                Ok(bytes) => {
+                    let fname = format!("nordik-blanko-framework-v{}.zip", env!("CARGO_PKG_VERSION"));
+                    let mut resp = (StatusCode::OK, bytes).into_response();
+                    resp.headers_mut().insert(header::CONTENT_TYPE, HeaderValue::from_static("application/zip"));
+                    resp.headers_mut().insert(header::CACHE_CONTROL, HeaderValue::from_static("no-store"));
+                    if let Ok(cd) = HeaderValue::from_str(&format!("attachment; filename=\"{fname}\"")) {
+                        resp.headers_mut().insert(header::CONTENT_DISPOSITION, cd);
+                    }
+                    return resp;
+                }
+                Err(e) => return json_out(StatusCode::INTERNAL_SERVER_ERROR, json!({"ok": false, "error": e})),
+            }
+        }
+        Some("export_zip") => {
+            let Some(user) = extract_user(&headers, &state) else {
+                return json_out(StatusCode::UNAUTHORIZED, json!({"ok": false, "error": "Nicht angemeldet."}));
+            };
+            if user.role != "admin" {
+                return json_out(StatusCode::FORBIDDEN, json!({"ok": false, "error": "Admin-Berechtigung erforderlich."}));
+            }
+            match crate::exporter::build_site_backup_zip(state.warp.static_root.as_deref(), &state.data_dir) {
+                Ok(bytes) => {
+                    let fname = format!("nordik-backup-{}.zip", chrono::Utc::now().format("%Y-%m-%d"));
+                    let mut resp = (StatusCode::OK, bytes).into_response();
+                    resp.headers_mut().insert(header::CONTENT_TYPE, HeaderValue::from_static("application/zip"));
+                    resp.headers_mut().insert(header::CACHE_CONTROL, HeaderValue::from_static("no-store"));
+                    if let Ok(cd) = HeaderValue::from_str(&format!("attachment; filename=\"{fname}\"")) {
+                        resp.headers_mut().insert(header::CONTENT_DISPOSITION, cd);
+                    }
+                    return resp;
+                }
+                Err(e) => return json_out(StatusCode::INTERNAL_SERVER_ERROR, json!({"ok": false, "error": e})),
+            }
+        }
+        Some("export_core_zip") => {
+            let Some(user) = extract_user(&headers, &state) else {
+                return json_out(StatusCode::UNAUTHORIZED, json!({"ok": false, "error": "Nicht angemeldet."}));
+            };
+            if user.role != "admin" {
+                return json_out(StatusCode::FORBIDDEN, json!({"ok": false, "error": "Admin-Berechtigung erforderlich."}));
+            }
+            match crate::exporter::build_core_update_zip(state.warp.static_root.as_deref()) {
+                Ok(bytes) => {
+                    let fname = format!("nordik-core-v{}.zip", env!("CARGO_PKG_VERSION"));
+                    let mut resp = (StatusCode::OK, bytes).into_response();
+                    resp.headers_mut().insert(header::CONTENT_TYPE, HeaderValue::from_static("application/zip"));
+                    resp.headers_mut().insert(header::CACHE_CONTROL, HeaderValue::from_static("no-store"));
+                    if let Ok(cd) = HeaderValue::from_str(&format!("attachment; filename=\"{fname}\"")) {
+                        resp.headers_mut().insert(header::CONTENT_DISPOSITION, cd);
+                    }
+                    return resp;
+                }
+                Err(e) => return json_out(StatusCode::INTERNAL_SERVER_ERROR, json!({"ok": false, "error": e})),
+            }
+        }
+        Some("export_engine_zip") => {
+            let Some(user) = extract_user(&headers, &state) else {
+                return json_out(StatusCode::UNAUTHORIZED, json!({"ok": false, "error": "Nicht angemeldet."}));
+            };
+            if user.role != "admin" {
+                return json_out(StatusCode::FORBIDDEN, json!({"ok": false, "error": "Admin-Berechtigung erforderlich."}));
+            }
+            return axum::response::Redirect::temporary(
+                "https://github.com/pietermooldijk/WARP-Engine/archive/refs/heads/main.zip",
+            )
+            .into_response();
+        }
         _ => {}
     }
 
