@@ -8918,7 +8918,7 @@ function renderDesignTokensEditor(sidebar) {
       state.systemSettings.nordik_ui_theme = style;
       renderDesignTokensEditor(sidebar);
       try {
-        await fetch('/api/cms.php', {
+        const res = await fetch('/api/cms.php', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': state.csrf },
           body: JSON.stringify({
@@ -8927,8 +8927,16 @@ function renderDesignTokensEditor(sidebar) {
             systemSettings: { nordik_ui_theme: style },
           }),
         });
-      } catch { /* ignore */ }
-      toast(style === 'nordic' ? '✓ Nordik-Farbwelt (Fjord Night / Oslo Snow) aktiv' : '✓ Studio Standard (Magenta) aktiv');
+        const d = await res.json().catch(() => ({}));
+        if (!res.ok || !d.ok) {
+          toast('⚠ Farbwelt lokal umgeschaltet, Speichern auf dem Server fehlgeschlagen');
+          return;
+        }
+      } catch {
+        toast('⚠ Farbwelt lokal umgeschaltet, Server nicht erreichbar');
+        return;
+      }
+      toast(style === 'nordic' ? '✓ Nordik-Farbwelt (Fjord Night / Oslo Snow) gespeichert' : '✓ Studio Standard (Magenta) gespeichert');
     });
   });
 
