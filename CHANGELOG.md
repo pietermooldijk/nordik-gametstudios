@@ -1,5 +1,8 @@
 # Changelog — Gamet Studios Nordik CMS
 
+## [2.1.2] — 2026-12-28
+- **OIDC Login-Screen Fix:** Unangemeldetes `GET /api/cms.php` liefert jetzt `oidc.ready`, `oidc.allowLocal`, `site.version` und `uiTheme` mit, sodass der **„Mit Authentik anmelden“**-Button und das gewählte CMS-Theme sofort auf dem Login-Screen erscheinen.
+
 ## [2.1.1] — 2026-12-28
 - **UI-Farbwelten:** Wiederherstellung des originalen Gamet-Studios-Magenta (`#ba52ba`, *Studio Standard*) sowie der skandinavischen *Nordik-Farbwelt* (*Fjord Night* / *Oslo Snow*) mit Live-Umschalter unter *Einstellungen → Design & Tokens*.
 - **Favicon-Fix:** Automatisches `/favicon.ico`-Fallback über `warp-http` + automatische `icon`-, `shortcut icon`- und `apple-touch-icon`-Tags in `main.js`.
