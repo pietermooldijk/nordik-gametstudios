@@ -1,5 +1,8 @@
 # Changelog — Gamet Studios Nordik CMS
 
+## [2.1.4] — 2026-12-28
+- **UI-Farbwelt Persistenz-Fix:** Einheitlicher Standard-Fallback auf `default` (*Studio Standard*) in `legacy_cms.rs`, echte Übergabe von `systemSettings` beim Laden des CMS, Schutz gegen versehentliches Überschreiben verschlüsselter Secrets mit Leerwerten sowie ehrliche Fehlerprüfung beim Speichern der Farbwelt in `cms.js`.
+
 ## [2.1.3] — 2026-12-28
 - **Authentik OIDC Login-Loop Fix:** OIDC-Benutzer werden beim Callback automatisch in der lokalen `users`-Tabelle provisioniert/synchronisiert (`AuthService::provision_oidc_user`), sodass die Session-Prüfung (`user_sessions JOIN users`) in Nordik CMS und im Control Hub sofort greift.
 - **OIDC Cookie-Sicherheit:** `warp_session`-Cookie wird nach OIDC-Callback hinter HTTPS jetzt automatisch mit `; Secure` gesetzt und im Audit-Log erfasst.
