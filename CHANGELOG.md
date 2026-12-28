@@ -1,5 +1,10 @@
 # Changelog — Gamet Studios Nordik CMS
 
+## [2.3.0] — 2026-12-28
+- **1-Klick- & Auto-Update-System (`src/updater.rs`):** Admins erhalten automatisch ein Hinweis-Banner bei neuen GitHub-Releases und können Updates per 1-Klick direkt im CMS installieren (SHA-256-verifiziert via `SHA256SUMS.txt`, automatischer Snapshot + Binary-Backup `nordik.prev`, ELF- & Smoke-Test, atomarer Austausch von Binary + CMS-UI, automatischer `systemd`-Neustart).
+- **Auto-Update-Einstellung:** Unter *System → Export* umschaltbar zwischen *Aus (nur Hinweis)*, *Nur Sicherheits-/Patch-Updates* und *Alle Updates automatisch* (6h-Prüfzyklus).
+- **Sicherheits-Härtung (Audit):** Serverseitiger CSRF-Schutz auf allen Cookie-POSTs von `/api/cms.php`, automatische `enc:v2:`-Verschlüsselung alter TOTP-Secrets, echter `totpEnabled`-Status sowie `base.css`/`components.css` im Blanko-Export.
+
 ## [2.2.2] — 2026-12-28
 - **In-App-Changelog-Modal Fix:** `GET /api/cms.php` lädt jetzt `cms/changelog.json` (mit einkompiliertem Fallback direkt im Rust-Binary), sodass das Update-Popup nach jedem neuen Release wieder automatisch erscheint und über den Versions-Button abrufbar ist.
 - **Control-Hub-Erkennung:** `hasControlHub` wird auf Master-Instanzen jetzt automatisch auf `true` gesetzt.
