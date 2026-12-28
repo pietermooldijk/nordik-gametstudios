@@ -1,6 +1,17 @@
 {
-  "latestId": "2.1.3",
+  "latestId": "2.1.4",
   "releases": [
+    {
+      "id": "2.1.4",
+      "version": "2.1.4",
+      "type": "hotfix",
+      "title": "Gamet Studios Nordik v2.1.4 — Farbwelt-Persistenz & SystemSettings-Sync",
+      "date": "2026-12-28",
+      "changes": [
+        "Gewählte CMS-Farbwelt („Studio Standard“ oder „Nordik-Farbwelt“) bleibt jetzt dauerhaft gespeichert und springt nach dem Neuladen nicht mehr ungewollt auf Fjord zurück.",
+        "Systemeinstellungen (OIDC, SMTP, Discord, Turnstile) werden sauber ans CMS übergeben, ohne jemals verschlüsselte Secrets im Klartext zurückzugeben oder beim Speichern versehentlich zu leeren."
+      ]
+    },
     {
       "id": "2.1.3",
       "version": "2.1.3",
