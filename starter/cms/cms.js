@@ -1650,10 +1650,11 @@ function renderSidebar(preserveScroll = true) {
 }
 
 async function runRemoteCoreUpdate(btnEl = null) {
-  if (!(await nkConfirm('Core-Update jetzt verschlüsselt & signiert laden und installieren? Vorher wird automatisch ein Snapshot erstellt.', { title: 'Core-Update installieren', confirmLabel: 'Update starten' }))) return;
+  const targetVer = state.updateNotice?.latestVersion ? `v${state.updateNotice.latestVersion}` : 'die neueste Version';
+  if (!(await nkConfirm(`Nordik CMS jetzt SHA-256-verifiziert auf ${targetVer} aktualisieren? Vorher wird automatisch ein Snapshot + Binary-Backup erstellt und der Server startet in ~2 Sekunden neu.`, { title: 'Nordik-Update installieren', confirmLabel: 'Jetzt installieren' }))) return;
   if (btnEl) {
     btnEl.disabled = true;
-    btnEl.textContent = 'Lädt & installiert...';
+    btnEl.textContent = 'Lädt & prüft SHA-256…';
   }
   try {
     const res = await fetch('/api/cms.php', {
@@ -1662,14 +1663,29 @@ async function runRemoteCoreUpdate(btnEl = null) {
       body: JSON.stringify({ action: 'remote_core_update', csrf: state.csrf }),
     });
     const data = await res.json();
-    if (!data.ok) throw new Error(data.error || 'Remote-Update fehlgeschlagen');
-    toast(`✓ Core-Update (${data.extracted || 0} Dateien) installiert! Seite wird neu geladen...`);
-    setTimeout(() => location.reload(), 1200);
+    if (!data.ok) throw new Error(data.error || 'Update fehlgeschlagen');
+    toast(`✓ Nordik v${data.newVersion || ''} installiert! Server startet neu…`);
+    if (btnEl) btnEl.textContent = 'Startet neu…';
+    // Warte kurz bis systemd die neue Version hochgefahren hat, dann sauber neu laden
+    const waitUntilAlive = async (attempts = 20) => {
+      for (let i = 0; i < attempts; i++) {
+        await new Promise((r) => setTimeout(r, 900));
+        try {
+          const r = await fetch('/api/v1/nordik/status', { cache: 'no-store' });
+          if (r.ok) {
+            location.reload();
+            return;
+          }
+        } catch { /* Server startet gerade neu */ }
+      }
+      location.reload();
+    };
+    waitUntilAlive();
   } catch (err) {
-    toast('❌ ' + (err?.message || 'Remote-Update fehlgeschlagen'));
+    toast('❌ ' + (err?.message || 'Update fehlgeschlagen'));
     if (btnEl) {
       btnEl.disabled = false;
-      btnEl.textContent = 'Remote-Update installieren';
+      btnEl.textContent = 'Update installieren';
     }
   }
 }
@@ -6398,7 +6414,47 @@ function renderFrameworkSidebar(sidebar) {
       });
     });
   } else if (state.frameworkSubTab === 'portable') {
+    const upd = state.updateNotice || {};
+    const autoMode = upd.autoUpdate || state.systemSettings?.nordik_auto_update || 'off';
+    const localVer = upd.localVersion || state.site?.version || '2.3.0';
     body.innerHTML = `
+      <div class="cms-upload-box" style="border-color:${upd.hasUpdate ? 'rgba(45,205,255,0.45)' : 'var(--border)'};">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:0.5rem; flex-wrap:wrap;">
+          <div style="font-size:13px; font-weight:600; color:var(--fg); display:flex; align-items:center; gap:0.4rem;">
+            ${ci('rocket', 15)} Nordik 1-Klick- &amp; Auto-Updates
+          </div>
+          <span style="font-size:11px; padding:0.15rem 0.55rem; border-radius:999px; border:1px solid ${upd.hasUpdate ? 'rgba(45,205,255,0.45)' : 'var(--border)'}; color:${upd.hasUpdate ? '#7dd3fc' : 'var(--fg-muted)'};">
+            ${upd.hasUpdate ? `Update v${esc(upd.latestVersion)} verfügbar` : `Aktuell (v${esc(localVer)})`}
+          </span>
+        </div>
+        <p style="font-size:12px; color:var(--fg-muted); line-height:1.5; margin:0;">
+          Lädt offizielle Nordik-Releases direkt von GitHub, prüft die <strong>SHA-256-Prüfsumme</strong>, erstellt automatisch einen Snapshot und aktualisiert Binary &amp; CMS-UI ohne Datenverlust.
+        </p>
+        ${upd.canSelfUpdate === false ? `
+          <div style="font-size:11.5px; color:#fbbf24; background:rgba(251,191,36,0.08); border:1px solid rgba(251,191,36,0.28); border-radius:8px; padding:0.55rem 0.7rem; line-height:1.45;">
+            Hinweis: Das Binary-Verzeichnis ist für den laufenden Benutzer aktuell schreibgeschützt. Einmalig nach <code>private/bin/nordik</code> verschieben, um 1-Klick- &amp; Auto-Updates freizuschalten.
+          </div>
+        ` : ''}
+        <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+          <button type="button" id="cms-btn-check-update" class="btn btn--secondary btn--sm" style="flex:1; justify-content:center;">
+            Nach Updates suchen
+          </button>
+          ${upd.hasUpdate ? `
+            <button type="button" id="cms-btn-install-update" class="btn btn--primary btn--sm" style="flex:1; justify-content:center;">
+              Auf v${esc(upd.latestVersion)} aktualisieren
+            </button>
+          ` : ''}
+        </div>
+        <label style="display:flex; flex-direction:column; gap:0.35rem; margin-top:0.2rem; font-size:12px; color:var(--fg-muted);">
+          <span>Automatische Updates (alle 6 Std. geprüft)</span>
+          <select id="cms-auto-update-select" style="height:36px; border-radius:8px; border:1px solid var(--border); background:var(--bg); color:var(--fg); padding:0 0.65rem; font:inherit; font-size:12.5px;">
+            <option value="off" ${autoMode === 'off' ? 'selected' : ''}>Aus — nur Warnhinweis für Admins anzeigen</option>
+            <option value="patch" ${autoMode === 'patch' ? 'selected' : ''}>Nur Sicherheits- &amp; Patch-Updates automatisch (v2.3.x)</option>
+            <option value="all" ${autoMode === 'all' ? 'selected' : ''}>Alle neuen Nordik-Versionen automatisch installieren</option>
+          </select>
+        </label>
+      </div>
+
       <div class="cms-upload-box">
         <div style="font-size:13px; font-weight:600; color:var(--fg); display:flex; align-items:center; gap:0.4rem;">${ci('sparkles', 15)} Blanko Gamet Studios Nordik Framework Export (.zip)</div>
         <p style="font-size:12px; color:var(--fg-muted); line-height:1.5; margin:0;">
@@ -6507,6 +6563,55 @@ function renderFrameworkSidebar(sidebar) {
         onConfirm();
       });
     };
+
+    document.getElementById('cms-btn-check-update')?.addEventListener('click', async (e) => {
+      const btn = e.currentTarget;
+      btn.disabled = true;
+      btn.textContent = 'Prüfe GitHub…';
+      try {
+        const res = await fetch('/api/cms.php', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': state.csrf },
+          body: JSON.stringify({ action: 'check_update', csrf: state.csrf }),
+        });
+        const d = await res.json();
+        if (!d.ok) throw new Error(d.error || 'Prüfung fehlgeschlagen');
+        state.updateNotice = d.updateNotice || state.updateNotice;
+        toast(state.updateNotice?.hasUpdate
+          ? `✓ Neue Version v${state.updateNotice.latestVersion} verfügbar!`
+          : `✓ Nordik v${state.updateNotice?.localVersion || ''} ist auf dem neuesten Stand.`);
+        renderFrameworkSidebar(sidebar);
+      } catch (err) {
+        toast('❌ ' + (err?.message || 'Update-Prüfung fehlgeschlagen'));
+        btn.disabled = false;
+        btn.textContent = 'Nach Updates suchen';
+      }
+    });
+
+    document.getElementById('cms-btn-install-update')?.addEventListener('click', (e) => runRemoteCoreUpdate(e.currentTarget));
+
+    document.getElementById('cms-auto-update-select')?.addEventListener('change', async (e) => {
+      const val = e.currentTarget.value;
+      try {
+        const res = await fetch('/api/cms.php', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': state.csrf },
+          body: JSON.stringify({
+            action: 'save_system_settings',
+            csrf: state.csrf,
+            systemSettings: { nordik_auto_update: val },
+          }),
+        });
+        const d = await res.json();
+        if (!res.ok || !d.ok) throw new Error(d.error || 'Fehler');
+        if (state.updateNotice) state.updateNotice.autoUpdate = val;
+        if (!state.systemSettings) state.systemSettings = {};
+        state.systemSettings.nordik_auto_update = val;
+        toast(val === 'off' ? '✓ Automatische Updates deaktiviert' : `✓ Auto-Update-Modus („${val}“) gespeichert`);
+      } catch (err) {
+        toast('❌ ' + (err?.message || 'Speichern fehlgeschlagen'));
+      }
+    });
 
     document.getElementById('cms-import-full-zip')?.addEventListener('change', (e) => {
       const input = e.target;
