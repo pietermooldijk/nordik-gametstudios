@@ -61,6 +61,7 @@ async fn main() {
         nordik_state.clone(),
         format!("http://{bind_addr}"),
     );
+    nordik_cms::updater::spawn_auto_update_worker(nordik_state.clone());
     let router = build_nordik_router(nordik_state, static_root.as_deref());
 
     println!("Gamet Studios Nordik CMS v{} läuft auf http://{bind_addr}", env!("CARGO_PKG_VERSION"));
