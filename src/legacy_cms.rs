@@ -502,7 +502,7 @@ pub async fn legacy_cms_get(
             "unusedImages": [],
             "submissions": submissions,
             "changelog": changelog,
-            "updateNotice": crate::updater::current_update_notice(&state),
+            "updateNotice": crate::updater::current_update_notice(&state, is_admin),
             "users": users_list,
             "systemSettings": system_settings,
             "snapshots": snapshots,
@@ -851,9 +851,29 @@ pub async fn legacy_cms_post(
                 return json_out(StatusCode::FORBIDDEN, json!({"ok": false, "error": "Admin erforderlich."}));
             }
             match crate::updater::check_for_update(&state, true).await {
-                Ok(notice) => json_out(StatusCode::OK, json!({"ok": true, "updateNotice": notice})),
+                Ok(_) => json_out(
+                    StatusCode::OK,
+                    json!({"ok": true, "updateNotice": crate::updater::current_update_notice(&state, true)}),
+                ),
                 Err(e) => json_out(StatusCode::BAD_GATEWAY, json!({"ok": false, "error": e})),
             }
+        }
+        "rotate_update_webhook_secret" => {
+            if user.role != "admin" {
+                return json_out(StatusCode::FORBIDDEN, json!({"ok": false, "error": "Admin erforderlich."}));
+            }
+            let _ = crate::updater::rotate_webhook_secret(&state);
+            let _ = state.warp.jobs.log_audit(
+                &user.name,
+                &user.email,
+                &user.role,
+                "system.update_webhook_rotate",
+                "GitHub-Update-Webhook-Secret neu generiert",
+            );
+            json_out(
+                StatusCode::OK,
+                json!({"ok": true, "updateNotice": crate::updater::current_update_notice(&state, true)}),
+            )
         }
         "remote_core_update" | "install_update" => {
             if user.role != "admin" {
