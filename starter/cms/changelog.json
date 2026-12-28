@@ -1,6 +1,16 @@
 {
-  "latestId": "2.6.0",
+  "latestId": "2.6.1",
   "releases": [
+    {
+      "id": "2.6.1",
+      "version": "2.6.1",
+      "type": "hotfix",
+      "title": "Gamet Studios Nordik v2.6.1 — Google Gemini 3.8 Flash",
+      "date": "2026-12-28",
+      "changes": [
+        "Gemini-Engine auf Google Gemini 3.8 Flash umgestellt (inkl. automatischem Fallback auf gemini-flash-latest / gemini-2.5-flash)."
+      ]
+    },
     {
       "id": "2.6.0",
       "version": "2.6.0",
