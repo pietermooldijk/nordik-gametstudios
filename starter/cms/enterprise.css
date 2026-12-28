@@ -889,8 +889,89 @@ html[data-ui-theme="nordic"][data-theme="dark"] .cms-login {
 
 .cms-shell.is-enterprise.is-studio-mode .cms-workspace {
   display: grid !important;
-  grid-template-columns: 340px 1fr !important;
+  grid-template-columns: 380px 1fr !important;
   position: relative;
+  background: var(--bg);
+}
+
+.cms-shell.is-enterprise.is-studio-mode .cms-sidebar {
+  padding: 1.1rem 1.15rem 2.5rem !important;
+  background: var(--bg-elev);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.cms-shell.is-enterprise.is-studio-mode .cms-preview {
+  display: flex;
+  flex-direction: column;
+  background:
+    radial-gradient(ellipse 70% 50% at 50% 0%, rgba(var(--accent-rgb), 0.06), transparent 65%),
+    var(--bg);
+  min-width: 0;
+}
+
+.cms-shell.is-enterprise.is-studio-mode .cms-preview-bar {
+  height: 44px;
+  padding: 0 1.1rem;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-elev);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  font-size: 12px;
+  color: var(--fg-muted);
+}
+
+.cms-shell.is-enterprise.is-studio-mode .cms-preview-stage {
+  flex: 1;
+  padding: 1rem;
+  display: flex;
+  justify-content: center;
+  align-items: stretch;
+  overflow: auto;
+}
+
+.cms-shell.is-enterprise.is-studio-mode #cms-preview-iframe {
+  border-radius: 12px;
+  border: 1px solid var(--border-strong);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.42);
+  background: #08080c;
+}
+
+.cms-shell.is-enterprise.is-studio-mode .cms-sec-item,
+.cms-shell.is-enterprise.is-studio-mode .cms-acc {
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  transition: border-color 140ms ease, background 140ms ease;
+}
+
+.cms-shell.is-enterprise.is-studio-mode .cms-sec-item:hover,
+.cms-shell.is-enterprise.is-studio-mode .cms-acc:hover {
+  border-color: var(--border-strong);
+}
+
+.cms-shell.is-enterprise.is-studio-mode .cms-field label {
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--fg-muted);
+  margin-bottom: 0.3rem;
+}
+
+.cms-shell.is-enterprise.is-studio-mode input[type="text"],
+.cms-shell.is-enterprise.is-studio-mode input[type="url"],
+.cms-shell.is-enterprise.is-studio-mode select {
+  min-height: 36px;
+  border-radius: 8px;
+}
+
+.cms-shell.is-enterprise.is-studio-mode textarea {
+  border-radius: 8px;
+  line-height: 1.5;
 }
 
 .cms-shell.is-enterprise.is-studio-mode.is-panel-collapsed .cms-workspace {
