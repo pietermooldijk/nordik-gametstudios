@@ -1,5 +1,8 @@
 # Changelog — Gamet Studios Nordik CMS
 
+## [2.6.3] — 2026-12-28
+- **Hotfix DSGVO-Automatik & Integrationen (`legacy_cms.rs`):** `dsgvo_retention_days`, `dsgvo_mode`, `cloud_core_url` und `cloud_core_secret` werden jetzt sowohl über `save_system_settings` als auch über den globalen **Speichern**-Button (`save_all`) dauerhaft in SQLite gespeichert und beim Neuladen sauber wiederhergestellt.
+
 ## [2.6.2] — 2026-12-28
 - **macOS Spotlight-Animation für `⌘K` (`enterprise.css` & `cms.js`):** Die Befehlspalette blendet jetzt mit einem seidigen Glassmorphism-Blur-Fade (`blur(12px) → blur(0px)` + Backdrop-Blur) ein und beim Schließen (`Esc` / `⌘K`) genauso weich wieder aus.
 
