@@ -1,6 +1,6 @@
 [package]
 name = "nordik-cms"
-version = "2.2.0"
+version = "2.2.1"
 edition = "2021"
 license = "LicenseRef-GametStudios-SourceAvailable-1.0"
 description = "Gamet Studios Nordik CMS v2.0 — Eigenständiges CMS auf Basis der WARP Engine v3"
@@ -21,6 +21,7 @@ serde_json = "1"
 sha2 = "0.10"
 thiserror = "2"
 tokio = { version = "1", features = ["full"] }
+zip = { version = "2", default-features = false, features = ["deflate"] }
 warp-auth = { path = "../warp-engine/crates/warp-auth" }
 warp-core = { path = "../warp-engine/crates/warp-core" }
 warp-crypto = { path = "../warp-engine/crates/warp-crypto" }
