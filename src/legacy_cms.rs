@@ -385,6 +385,7 @@ pub async fn legacy_cms_get(
         "turnstile_secret_configured": has_s("turnstile_secret_key"),
         "gemini_api_key_configured": has_s("gemini_api_key"),
         "gemini_api_key_set": has_s("gemini_api_key"),
+        "gemini_key_verified": get_s("gemini_key_verified") == "1",
         "gemini_auto_translate_en": get_s("gemini_auto_translate_en"),
     });
 
@@ -859,6 +860,16 @@ pub async fn legacy_cms_post(
             );
             let sent = state.warp.jobs.emit_webhooks(&ev).await.unwrap_or(0);
             json_out(StatusCode::OK, json!({"ok": true, "sent": sent}))
+        }
+        "run_gemini_seo" => {
+            if user.role != "admin" {
+                return json_out(StatusCode::FORBIDDEN, json!({"ok": false, "error": "Admin erforderlich."}));
+            }
+            let supplied = payload.get("gemini_api_key").and_then(|v| v.as_str());
+            match crate::translator::run_gemini_seo_check(&state, supplied, &user.email).await {
+                Ok(res) => json_out(StatusCode::OK, res),
+                Err(e) => json_out(StatusCode::BAD_REQUEST, json!({"ok": false, "error": e})),
+            }
         }
         "translate_all_en" => {
             match crate::translator::translate_all_de_to_en(&state, &user.email).await {
