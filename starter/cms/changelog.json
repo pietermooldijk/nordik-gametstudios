@@ -1,18 +1,28 @@
 {
-  "latestId": "2.1.0",
+  "latestId": "2.1.1",
   "releases": [
+    {
+      "id": "2.1.1",
+      "version": "2.1.1",
+      "type": "update",
+      "title": "Gamet Studios Nordik v2.1.1 — UI-Farbwelten, Favicon-Fix & Eingeklappte Rail",
+      "date": "2026-12-28",
+      "changes": [
+        "Zwei wählbare CMS-Farbwelten unter Einstellungen → Design & Tokens: „Studio Standard“ im originalen Gamet-Studios-Magenta (#ba52ba) und „Nordik-Farbwelt“ (Fjord Night & Oslo Snow in Nordik-Blau).",
+        "Automatisches Favicon-Fallback (/favicon.ico + shortcut icon + apple-touch-icon) direkt aus den Marken-Einstellungen (site.json → brand.favicon).",
+        "Eingeklappte Seitenleiste korrigiert: Profil-Avatar, Theme-Icon und Logout-Button sind jetzt sauber vertikal zentriert ohne Überlappung."
+      ]
+    },
     {
       "id": "2.1.0",
       "version": "2.1.0",
       "type": "update",
-      "title": "Gamet Studios Nordik v2.1.0 — Auto-Version, UI-Farbwelten & DSGVO 2-Klick-Video",
-      "date": "2026-12-28",
+      "title": "Gamet Studios Nordik v2.1.0 — Auto-Version, DSGVO 2-Klick-Video & Neue Bausteine",
+      "date": "2026-12-27",
       "changes": [
-        "Zwei wählbare CMS-Farbwelten unter Einstellungen → Design & Tokens: „Studio Standard“ im originalen Gamet-Studios-Magenta (#ba52ba) und „Nordik-Farbwelt“ (Fjord Night & Oslo Snow in Nordik-Blau).",
         "Vollautomatische Versions-Synchronisierung: Footer-Badge und CMS-Sidebar ziehen die laufende Version live aus dem Rust-Server (/api/v1/nordik/status).",
-        "Automatisches Favicon-Fallback (/favicon.ico + Apple-Touch-Icon) direkt aus den Marken-Einstellungen.",
-        "DSGVO 2-Klick-Consent für YouTube/Vimeo-Videoblöcke, neuer Highlights-Grid-Baustein im Visual Studio & editierbare E-Mail-Antwortvorlagen.",
-        "Saubere eingeklappte Seitenleiste mit vertikal zentrierten Profil-, Theme- & Logout-Icons."
+        "DSGVO 2-Klick-Consent für YouTube/Vimeo-Videoblöcke + XSS-Escaping aller Custom-Block-Felder.",
+        "Neuer Highlights-Grid-Baustein im Visual Studio & editierbare E-Mail-Antwortvorlagen unter Einstellungen → Integrationen."
       ]
     },
     {
