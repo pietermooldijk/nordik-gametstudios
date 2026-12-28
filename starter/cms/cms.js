@@ -5561,10 +5561,14 @@ function renderInboxSidebar(sidebar, embeddedMode) {
     };
 
     ['cms-sys-webhook-url', 'cms-sys-role-id', 'cms-sys-site-url', 'cms-sys-ts-site', 'cms-sys-ts-secret', 'cms-sys-gemini-key', 'cms-sys-cloud-url', 'cms-sys-cloud-secret', 'cms-sys-smtp-host', 'cms-sys-smtp-port', 'cms-sys-smtp-enc', 'cms-sys-smtp-from', 'cms-sys-smtp-user', 'cms-sys-smtp-pass', 'cms-sys-dsgvo-days', 'cms-sys-dsgvo-mode'].forEach((id) => {
-      document.getElementById(id)?.addEventListener('input', () => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      const onEdit = () => {
         syncSysInputs();
         markDirty();
-      });
+      };
+      el.addEventListener('input', onEdit);
+      el.addEventListener('change', onEdit);
     });
 
     document.getElementById('cms-clear-webhook-btn')?.addEventListener('click', () => {
