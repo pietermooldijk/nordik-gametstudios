@@ -1,6 +1,16 @@
 {
-  "latestId": "2.6.1",
+  "latestId": "2.6.2",
   "releases": [
+    {
+      "id": "2.6.2",
+      "version": "2.6.2",
+      "type": "hotfix",
+      "title": "Gamet Studios Nordik v2.6.2 — macOS Spotlight-Animation für ⌘K",
+      "date": "2026-12-28",
+      "changes": [
+        "⌘K Befehlspalette fadet jetzt mit seidigem Blur-Effekt & Milchglas-Look wie macOS Spotlight (⌘ Leertaste) ein und beim Schließen sanft wieder aus."
+      ]
+    },
     {
       "id": "2.6.1",
       "version": "2.6.1",
