@@ -8,6 +8,7 @@
 //!   Themes (`themes/`) und Snapshots (`storage/snapshots/`).
 
 pub mod builder;
+pub mod exporter;
 pub mod legacy_cms;
 pub mod telemetry;
 
