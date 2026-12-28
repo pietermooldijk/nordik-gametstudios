@@ -11,6 +11,7 @@ pub mod builder;
 pub mod exporter;
 pub mod legacy_cms;
 pub mod telemetry;
+pub mod updater;
 
 use axum::{
     extract::{Path as AxumPath, Query, State},
