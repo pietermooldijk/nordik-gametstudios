@@ -1,5 +1,8 @@
 # Changelog — Gamet Studios Nordik CMS
 
+## [2.6.2] — 2026-12-28
+- **macOS Spotlight-Animation für `⌘K` (`enterprise.css` & `cms.js`):** Die Befehlspalette blendet jetzt mit einem seidigen Glassmorphism-Blur-Fade (`blur(12px) → blur(0px)` + Backdrop-Blur) ein und beim Schließen (`Esc` / `⌘K`) genauso weich wieder aus.
+
 ## [2.6.1] — 2026-12-28
 - **Google Gemini 3.8 Flash (`src/translator.rs`):** Primäres KI-Modell für Übersetzungen & SEO/GEO auf `gemini-3.8-flash` umgestellt (mit automatischer Fallback-Kette auf `gemini-flash-latest` / `gemini-2.5-flash` bei 404).
 
