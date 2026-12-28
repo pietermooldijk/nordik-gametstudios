@@ -11,6 +11,7 @@ pub mod builder;
 pub mod exporter;
 pub mod legacy_cms;
 pub mod telemetry;
+pub mod translator;
 pub mod updater;
 
 use axum::{
