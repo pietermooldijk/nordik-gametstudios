@@ -5416,7 +5416,7 @@ function renderInboxSidebar(sidebar, embeddedMode) {
 
       <div class="cms-upload-box" style="margin-bottom:0.75rem; border-color:rgba(45,205,255,0.35);">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem;">
-          <div style="font-size:13px; font-weight:600; color:var(--fg); display:flex; align-items:center; gap:0.4rem;">${ci('sparkles', 15)} Google Gemini 2.5 Flash (Auto-SEO, GEO &amp; Übersetzung)</div>
+          <div style="font-size:13px; font-weight:600; color:var(--fg); display:flex; align-items:center; gap:0.4rem;">${ci('sparkles', 15)} Google Gemini 3.8 Flash (Auto-SEO, GEO &amp; Übersetzung)</div>
           <span style="font-size:11px; color:${sys.gemini_key_verified ? '#4ade80' : (sys.gemini_api_key_set ? '#fbbf24' : 'var(--fg-subtle)')}; font-weight:600;">
             ${sys.gemini_key_verified ? `${ci('check', 12)} Verifiziert` : (sys.gemini_api_key_set ? 'Gespeichert (ungetestet)' : 'Kein Key')}
           </span>
@@ -5602,8 +5602,8 @@ function renderInboxSidebar(sidebar, embeddedMode) {
       syncSysInputs();
       const btn = document.getElementById('cms-run-gemini-btn');
       const fb = document.getElementById('cms-gemini-feedback');
-      if (btn) { btn.disabled = true; btn.textContent = 'Gemini 2.5 Flash prüft…'; }
-      if (fb) fb.textContent = 'Anfrage an Google Gemini 2.5 Flash läuft…';
+      if (btn) { btn.disabled = true; btn.textContent = 'Gemini 3.8 Flash prüft…'; }
+      if (fb) fb.textContent = 'Anfrage an Google Gemini 3.8 Flash läuft…';
       startGeminiProgressPoll();
       try {
         const res = await fetch('/api/cms.php', {
@@ -5621,7 +5621,7 @@ function renderInboxSidebar(sidebar, embeddedMode) {
           state.systemSettings.gemini_api_key_set = true;
           state.systemSettings.gemini_key_verified = Boolean(data.verified !== false);
           if (data.seoGeo) state.seoGeo = data.seoGeo;
-          toast('✓ Gemini 2.5 Flash verifiziert & SEO/GEO aktualisiert');
+          toast('✓ Gemini 3.8 Flash verifiziert & SEO/GEO aktualisiert');
           renderInboxSidebar(sidebar);
           return;
         } else if (fb) {
@@ -8691,7 +8691,7 @@ function renderGeminiLiveWidget(prog) {
   el.innerHTML = `
     <div style="display:flex; align-items:center; justify-content:space-between; gap:0.5rem;">
       <div style="font-size:12.5px; font-weight:700; color:var(--fg); display:flex; align-items:center; gap:0.4rem;">
-        ${ci('sparkles', 14)} Gemini 2.5 Flash ${prog.running ? `<span style="color:var(--fg-muted); font-weight:600;">· ${pct}%</span>` : (isErr ? '<span style="color:#f87171;">· Fehler</span>' : '<span style="color:#34d399;">· Fertig</span>')}
+        ${ci('sparkles', 14)} Gemini 3.8 Flash ${prog.running ? `<span style="color:var(--fg-muted); font-weight:600;">· ${pct}%</span>` : (isErr ? '<span style="color:#f87171;">· Fehler</span>' : '<span style="color:#34d399;">· Fertig</span>')}
       </div>
       <button type="button" id="nk-gemini-live-close" style="background:none; border:none; color:var(--fg-muted); cursor:pointer; font-size:15px; line-height:1; padding:0.1rem 0.25rem;" title="Ausblenden">✕</button>
     </div>
@@ -8763,7 +8763,7 @@ function renderTranslationsAndPreviewView(container) {
   const autoEn = String(state.systemSettings?.gemini_auto_translate_en || '0') === '1';
 
   const geminiBadgeText = geminiVerified
-    ? '✓ Verifiziert (Gemini 2.5 Flash)'
+    ? '✓ Verifiziert (Gemini 3.8 Flash)'
     : (geminiSet ? 'Key gespeichert (ungetestet)' : 'Kein API-Key');
   const geminiBadgeStyle = geminiVerified
     ? ''
@@ -8776,7 +8776,7 @@ function renderTranslationsAndPreviewView(container) {
           <div>
             <div class="nk-section-title" style="display:flex; align-items:center; gap:0.45rem;">${ci('sparkles', 15)} Gemini KI-Übersetzung (DE → EN)</div>
             <p style="margin:0.2rem 0 0; font-size:12.5px; color:var(--fg-muted);">
-              Übersetzt alle deutschen Seiten, Projekte &amp; Mitglieder strukturerhaltend mit Google Gemini 2.5 Flash (URLs, Bilder, IDs &amp; Design bleiben unangetastet).
+              Übersetzt alle deutschen Seiten, Projekte &amp; Mitglieder strukturerhaltend mit Google Gemini 3.8 Flash (URLs, Bilder, IDs &amp; Design bleiben unangetastet).
             </p>
           </div>
           <span class="nk-badge ${geminiVerified ? 'nk-badge--ok' : ''}" style="${geminiBadgeStyle}">
@@ -8852,7 +8852,7 @@ function renderTranslationsAndPreviewView(container) {
   });
 
   document.getElementById('nk-gemini-translate-now')?.addEventListener('click', async (e) => {
-    if (!(await nkConfirm('Alle deutschen Seiten, Projekte & Mitglieder jetzt mit Google Gemini 2.5 Flash auf Englisch übersetzen? Vorher wird automatisch ein Snapshot erstellt.', { title: 'Alle Seiten auf Englisch übersetzen', confirmLabel: 'Jetzt übersetzen' }))) return;
+    if (!(await nkConfirm('Alle deutschen Seiten, Projekte & Mitglieder jetzt mit Google Gemini 3.8 Flash auf Englisch übersetzen? Vorher wird automatisch ein Snapshot erstellt.', { title: 'Alle Seiten auf Englisch übersetzen', confirmLabel: 'Jetzt übersetzen' }))) return;
     const btn = e.currentTarget;
     btn.disabled = true;
     const orig = btn.innerHTML;
