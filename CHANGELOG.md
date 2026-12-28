@@ -1,5 +1,8 @@
 # Changelog — Gamet Studios Nordik CMS
 
+## [2.6.0] — 2026-12-28
+- **Nordik Motion System (`enterprise.css`):** Seidige, GPU-beschleunigte Micro-Animationen (`cubic-bezier(0.22, 1, 0.36, 1)`) im gesamten CMS — weiche Tab- & View-Übergänge mit Stagger auf KPI-/Bento-Karten, flüssiges Seitenleisten-Einklappen, taktile Button-/Pill-Feedbacks, elastische Modal-/Command-Palette-/Toast-Übergänge, sanfter Medien-Kachel-Zoom, flüssiger Preview-Viewport-Wechsel und vollständiger `prefers-reduced-motion`-Schutz.
+
 ## [2.5.1] — 2026-12-28
 - **Seitenleiste entschlackt (`enterprise.css`):** Trennlinie zwischen Nordik-Logo und Suchfeld entfernt sowie Badge-Umrandungen in der Seitenleiste (aktive Menüpunkte, `⌘K`, Version & Hilfe) für einen ruhigeren, cleaneren Look entfernt.
 
