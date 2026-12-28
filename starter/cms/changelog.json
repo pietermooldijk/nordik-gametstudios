@@ -1,6 +1,17 @@
 {
-  "latestId": "2.3.1",
+  "latestId": "2.3.2",
   "releases": [
+    {
+      "id": "2.3.2",
+      "version": "2.3.2",
+      "type": "update",
+      "title": "Gamet Studios Nordik v2.3.2 — Zero-Config 1-Minuten-Auto-Updater",
+      "date": "2026-12-28",
+      "changes": [
+        "Update-Prüfung auf jede Minute (via GitHub-ETag, 0 Rate-Limit) umgestellt — kein GitHub-Webhook und keine Einrichtung mehr nötig.",
+        "Update-Hinweis erscheint erst exakt dann, wenn das fertige Release-Archiv auf GitHub vollständig gebaut und hochgeladen ist."
+      ]
+    },
     {
       "id": "2.3.1",
       "version": "2.3.1",
