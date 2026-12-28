@@ -1,6 +1,6 @@
 [package]
 name = "nordik-cms"
-version = "2.1.2"
+version = "2.1.3"
 edition = "2021"
 license = "LicenseRef-GametStudios-SourceAvailable-1.0"
 description = "Gamet Studios Nordik CMS v2.0 — Eigenständiges CMS auf Basis der WARP Engine v3"
