@@ -149,7 +149,7 @@ body {
   justify-content: space-between;
   height: 52px;
   padding: 0 0.9rem;
-  border-bottom: 1px solid var(--border);
+  border-bottom: none;
   flex-shrink: 0;
 }
 
@@ -255,10 +255,10 @@ body {
   font-family: var(--font-mono, ui-monospace, monospace);
   font-size: 10.5px;
   color: var(--fg-subtle);
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.05);
+  border: none;
   border-radius: 5px;
-  padding: 0.05rem 0.35rem;
+  padding: 0.08rem 0.38rem;
 }
 
 .nk-rail__nav {
@@ -317,7 +317,7 @@ body {
 
 .nk-nav-item.is-active {
   background: var(--accent-muted);
-  border-color: var(--accent-border);
+  border-color: transparent;
   color: var(--fg);
   font-weight: 600;
 }
@@ -361,19 +361,19 @@ body {
   display: inline-flex;
   align-items: center;
   gap: 0.3rem;
-  padding: 0.2rem 0.55rem;
+  padding: 0.22rem 0.55rem;
   border-radius: 6px;
-  border: 1px solid var(--border);
-  background: var(--surface);
+  border: 1px solid transparent;
+  background: transparent;
   color: var(--fg-muted);
   font-size: 11px;
   font-weight: 500;
   cursor: pointer;
-  transition: border-color 140ms ease, color 140ms ease;
+  transition: background 140ms ease, color 140ms ease;
 }
 
 .nk-pill-btn:hover {
-  border-color: var(--border-strong);
+  background: var(--surface-hover);
   color: var(--fg);
 }
 
