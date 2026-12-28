@@ -384,6 +384,8 @@ pub async fn legacy_cms_get(
         "turnstile_site_key": get_s("turnstile_site_key"),
         "turnstile_secret_configured": has_s("turnstile_secret_key"),
         "gemini_api_key_configured": has_s("gemini_api_key"),
+        "gemini_api_key_set": has_s("gemini_api_key"),
+        "gemini_auto_translate_en": get_s("gemini_auto_translate_en"),
     });
 
     let changelog: Value = state
@@ -640,7 +642,19 @@ pub async fn legacy_cms_post(
             }
             let _ = state.rebuild_static_seo();
             let _ = state.warp.jobs.log_audit(&user.name, &user.email, &user.role, "cms.save_all", "Website-Inhalte gespeichert & SEO/Sitemap neu gebaut");
-            json_out(StatusCode::OK, json!({"ok": true}))
+            // Wenn Gemini Auto-Übersetzung aktiv ist und DE-Inhalte gespeichert wurden -> im Hintergrund auf EN übersetzen
+            let auto_translate_queued = (payload.contains_key("pagesDe")
+                || payload.contains_key("projectsDe")
+                || payload.contains_key("membersDe"))
+                && crate::translator::is_auto_translate_enabled(&state);
+            if auto_translate_queued {
+                let st_bg = state.clone();
+                let actor_bg = user.email.clone();
+                tokio::spawn(async move {
+                    let _ = crate::translator::translate_all_de_to_en(&st_bg, &actor_bg).await;
+                });
+            }
+            json_out(StatusCode::OK, json!({"ok": true, "autoTranslateQueued": auto_translate_queued}))
         }
         "setup_totp" => {
             let secret = totp_generate_secret();
@@ -802,7 +816,7 @@ pub async fn legacy_cms_post(
                 "oidc_enabled", "oidc_issuer", "oidc_client_id", "oidc_client_secret",
                 "oidc_admin_group", "oidc_editor_group", "oidc_allow_local_fallback",
                 "smtp_host", "smtp_port", "smtp_user", "smtp_pass", "smtp_from", "smtp_encryption",
-                "turnstile_site_key", "turnstile_secret_key", "gemini_api_key",
+                "turnstile_site_key", "turnstile_secret_key", "gemini_api_key", "gemini_auto_translate_en",
             ];
             let secret_keys = [
                 "discord_webhook_url", "oidc_client_secret", "smtp_pass",
@@ -845,6 +859,12 @@ pub async fn legacy_cms_post(
             );
             let sent = state.warp.jobs.emit_webhooks(&ev).await.unwrap_or(0);
             json_out(StatusCode::OK, json!({"ok": true, "sent": sent}))
+        }
+        "translate_all_en" => {
+            match crate::translator::translate_all_de_to_en(&state, &user.email).await {
+                Ok(res) => json_out(StatusCode::OK, res),
+                Err(e) => json_out(StatusCode::BAD_REQUEST, json!({"ok": false, "error": e})),
+            }
         }
         "check_update" => {
             if user.role != "admin" {
