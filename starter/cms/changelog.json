@@ -1,6 +1,17 @@
 {
-  "latestId": "2.3.2",
+  "latestId": "2.4.0",
   "releases": [
+    {
+      "id": "2.4.0",
+      "version": "2.4.0",
+      "type": "feature",
+      "title": "Gamet Studios Nordik v2.4.0 — Automatische Gemini KI-Übersetzung (DE → EN)",
+      "date": "2026-12-28",
+      "changes": [
+        "Neue Gemini KI-Übersetzungs-Engine in Rust (src/translator.rs): Übersetzt alle deutschen Seiten, Projekte & Mitglieder strukturerhaltend auf Englisch, ohne URLs, Bilder, IDs oder Design zu verändern.",
+        "Unter Einstellungen → Übersetzungen & Preview: Schalter für automatische Übersetzung bei jedem Speichern + 1-Klick-Sofort-Übersetzung inkl. Auto-Snapshot."
+      ]
+    },
     {
       "id": "2.3.2",
       "version": "2.3.2",
