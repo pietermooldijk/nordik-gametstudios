@@ -160,6 +160,16 @@ pub async fn legacy_cms_get(
             let pdf = build_a4_pdf("Gamet Studios Nordik - DSGVO-Auskunft", &lines);
             return (StatusCode::OK, [(header::CONTENT_TYPE, "application/pdf")], pdf).into_response();
         }
+        Some("hub_sync") => {
+            let host = headers
+                .get(header::HOST)
+                .and_then(|v| v.to_str().ok())
+                .unwrap_or("127.0.0.1:8080");
+            let scheme = if warp_http::is_https_request(&headers) { "https" } else { "http" };
+            let fallback = format!("{scheme}://{host}");
+            let res = crate::telemetry::sync_with_hub(&state, &fallback, true).await;
+            return json_out(StatusCode::OK, res);
+        }
         _ => {}
     }
 
@@ -409,8 +419,19 @@ pub async fn legacy_cms_get(
 pub async fn legacy_cms_post(
     State(state): State<NordikState>,
     headers: HeaderMap,
+    Query(q): Query<LegacyCmsQuery>,
     body: Result<Json<HashMap<String, Value>>, axum::extract::rejection::JsonRejection>,
 ) -> Response {
+    if q.action.as_deref() == Some("hub_sync") {
+        let host = headers
+            .get(header::HOST)
+            .and_then(|v| v.to_str().ok())
+            .unwrap_or("127.0.0.1:8080");
+        let scheme = if warp_http::is_https_request(&headers) { "https" } else { "http" };
+        let fallback = format!("{scheme}://{host}");
+        let res = crate::telemetry::sync_with_hub(&state, &fallback, true).await;
+        return json_out(StatusCode::OK, res);
+    }
     let Ok(Json(payload)) = body else {
         return json_out(StatusCode::BAD_REQUEST, json!({"ok": false, "error": "Ungültiger JSON-Body."}));
     };
