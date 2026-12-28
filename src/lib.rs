@@ -9,6 +9,7 @@
 
 pub mod builder;
 pub mod legacy_cms;
+pub mod telemetry;
 
 use axum::{
     extract::{Path as AxumPath, Query, State},
@@ -277,6 +278,7 @@ pub fn build_nordik_router(mut state: NordikState, static_root: Option<&Path>) -
 
     let nordik_routes = Router::new()
         .route("/api/v1/nordik/status", get(nordik_public_status))
+        .route("/api/v1/nordik/hub-sync", get(nordik_hub_sync).post(nordik_hub_sync))
         .route("/api/v1/nordik/journal", get(nordik_journal_list))
         .route(
             "/api/v1/nordik/content/*rel",
@@ -288,11 +290,26 @@ pub fn build_nordik_router(mut state: NordikState, static_root: Option<&Path>) -
         .route("/api/v1/nordik/preview-link", post(nordik_create_preview_link))
         // Legacy-Kompatibilität für /api/cms.php (GET & POST: Bootstrap, Login, TOTP, PDF, DSGVO, Journal, Snapshots)
         .route("/api/cms.php", get(legacy_cms::legacy_cms_get).post(legacy_cms::legacy_cms_post))
-        .with_state(state);
+        .with_state(state.clone());
 
     nordik_routes
         .merge(warp_router)
+        .layer(axum::middleware::from_fn_with_state(
+            state,
+            telemetry::hub_lock_middleware,
+        ))
         .layer(axum::middleware::from_fn(warp_http::security_headers_middleware))
+}
+
+async fn nordik_hub_sync(State(state): State<NordikState>, headers: HeaderMap) -> Response {
+    let host = headers
+        .get(header::HOST)
+        .and_then(|v| v.to_str().ok())
+        .unwrap_or("127.0.0.1:8080");
+    let scheme = if warp_http::is_https_request(&headers) { "https" } else { "http" };
+    let fallback = format!("{scheme}://{host}");
+    let res = telemetry::sync_with_hub(&state, &fallback, true).await;
+    json_out(StatusCode::OK, res)
 }
 
 pub(crate) fn json_out(status: StatusCode, body: Value) -> Response {
