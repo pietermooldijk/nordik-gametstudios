@@ -1,6 +1,17 @@
 {
-  "latestId": "2.5.0",
+  "latestId": "2.5.1",
   "releases": [
+    {
+      "id": "2.5.1",
+      "version": "2.5.1",
+      "type": "hotfix",
+      "title": "Gamet Studios Nordik v2.5.1 — Cleanere Seitenleiste ohne Trennlinie & Badge-Rahmen",
+      "date": "2026-12-28",
+      "changes": [
+        "Trennlinie zwischen Nordik-Logo und Suchleiste in der Seitenleiste entfernt.",
+        "Badge-Umrandungen in der Seitenleiste entfernt für ein ruhigeres, minimalistisches Erscheinungsbild."
+      ]
+    },
     {
       "id": "2.5.0",
       "version": "2.5.0",
