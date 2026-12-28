@@ -61,4 +61,6 @@ jobs:
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          files: nordik-cms/dist/nordik-cms-v2-release.tar.gz
+          files: |
+            nordik-cms/dist/nordik-cms-v2-release.tar.gz
+            nordik-cms/dist/SHA256SUMS.txt
