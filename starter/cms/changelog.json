@@ -1,6 +1,17 @@
 {
-  "latestId": "2.1.2",
+  "latestId": "2.1.3",
   "releases": [
+    {
+      "id": "2.1.3",
+      "version": "2.1.3",
+      "type": "hotfix",
+      "title": "Gamet Studios Nordik v2.1.3 — Authentik SSO Login-Loop behoben",
+      "date": "2026-12-28",
+      "changes": [
+        "Authentik/OIDC-Benutzer werden beim Login-Callback automatisch in der lokalen Benutzer-Tabelle synchronisiert, sodass Sessions sofort aktiv sind (behebt die Login-Schleife).",
+        "Session-Cookie nach Authentik-Anmeldung wird hinter HTTPS automatisch mit dem Secure-Flag geschützt und im Audit-Log protokolliert."
+      ]
+    },
     {
       "id": "2.1.2",
       "version": "2.1.2",
