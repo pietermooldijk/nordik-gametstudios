@@ -184,6 +184,7 @@ pub async fn legacy_cms_get(
             .get_setting("nordik_ui_theme")
             .ok()
             .flatten()
+            .filter(|s| s == "nordic" || s == "default")
             .unwrap_or_else(|| "default".into());
         return json_out(
             StatusCode::OK,
@@ -268,7 +269,37 @@ pub async fn legacy_cms_get(
         .get_setting("nordik_ui_theme")
         .ok()
         .flatten()
-        .unwrap_or_else(|| "nordic".into());
+        .filter(|s| s == "nordic" || s == "default")
+        .unwrap_or_else(|| "default".into());
+
+    let get_s = |k: &str| -> String {
+        state.warp.db.get_setting(k).ok().flatten().unwrap_or_default()
+    };
+    let has_s = |k: &str| -> bool {
+        !get_s(k).trim().is_empty()
+    };
+    let system_settings = json!({
+        "nordik_ui_theme": ui_theme,
+        "site_url": get_s("site_url"),
+        "discord_role_id": get_s("discord_role_id"),
+        "discord_webhook_configured": has_s("discord_webhook_url"),
+        "oidc_enabled": get_s("oidc_enabled"),
+        "oidc_issuer": get_s("oidc_issuer"),
+        "oidc_client_id": get_s("oidc_client_id"),
+        "oidc_client_secret_configured": has_s("oidc_client_secret"),
+        "oidc_admin_group": get_s("oidc_admin_group"),
+        "oidc_editor_group": get_s("oidc_editor_group"),
+        "oidc_allow_local_fallback": get_s("oidc_allow_local_fallback"),
+        "smtp_host": get_s("smtp_host"),
+        "smtp_port": get_s("smtp_port"),
+        "smtp_user": get_s("smtp_user"),
+        "smtp_pass_configured": has_s("smtp_pass"),
+        "smtp_from": get_s("smtp_from"),
+        "smtp_encryption": get_s("smtp_encryption"),
+        "turnstile_site_key": get_s("turnstile_site_key"),
+        "turnstile_secret_configured": has_s("turnstile_secret_key"),
+        "gemini_api_key_configured": has_s("gemini_api_key"),
+    });
 
     let active_user = user.as_ref().unwrap();
     let is_admin = active_user.role == "admin";
@@ -362,7 +393,7 @@ pub async fn legacy_cms_get(
             "changelog": { "releases": [] },
             "updateNotice": { "hasUpdate": false },
             "users": users_list,
-            "systemSettings": {},
+            "systemSettings": system_settings,
             "snapshots": snapshots,
             "auditLog": audit,
             "errorLogs": error_logs,
@@ -636,6 +667,10 @@ pub async fn legacy_cms_post(
                 "smtp_host", "smtp_port", "smtp_user", "smtp_pass", "smtp_from", "smtp_encryption",
                 "turnstile_site_key", "turnstile_secret_key", "gemini_api_key",
             ];
+            let secret_keys = [
+                "discord_webhook_url", "oidc_client_secret", "smtp_pass",
+                "turnstile_secret_key", "gemini_api_key",
+            ];
             let settings_map = payload
                 .get("systemSettings")
                 .or_else(|| payload.get("settings"))
@@ -646,6 +681,12 @@ pub async fn legacy_cms_post(
                     .or_else(|| payload.get(k))
                     .and_then(|v| v.as_str());
                 if let Some(val) = val_opt {
+                    if secret_keys.contains(&k) && val.trim().is_empty() {
+                        continue;
+                    }
+                    if k == "nordik_ui_theme" && val != "default" && val != "nordic" {
+                        continue;
+                    }
                     let _ = state.warp.db.set_setting(k, val);
                 }
             }
