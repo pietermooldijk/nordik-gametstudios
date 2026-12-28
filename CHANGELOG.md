@@ -1,5 +1,8 @@
 # Changelog — Gamet Studios Nordik CMS
 
+## [2.6.1] — 2026-12-28
+- **Google Gemini 3.8 Flash (`src/translator.rs`):** Primäres KI-Modell für Übersetzungen & SEO/GEO auf `gemini-3.8-flash` umgestellt (mit automatischer Fallback-Kette auf `gemini-flash-latest` / `gemini-2.5-flash` bei 404).
+
 ## [2.6.0] — 2026-12-28
 - **Nordik Motion System (`enterprise.css`):** Seidige, GPU-beschleunigte Micro-Animationen (`cubic-bezier(0.22, 1, 0.36, 1)`) im gesamten CMS — weiche Tab- & View-Übergänge mit Stagger auf KPI-/Bento-Karten, flüssiges Seitenleisten-Einklappen, taktile Button-/Pill-Feedbacks, elastische Modal-/Command-Palette-/Toast-Übergänge, sanfter Medien-Kachel-Zoom, flüssiger Preview-Viewport-Wechsel und vollständiger `prefers-reduced-motion`-Schutz.
 
