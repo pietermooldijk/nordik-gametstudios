@@ -1,5 +1,9 @@
 # Changelog — Gamet Studios Nordik CMS
 
+## [2.2.2] — 2026-12-28
+- **In-App-Changelog-Modal Fix:** `GET /api/cms.php` lädt jetzt `cms/changelog.json` (mit einkompiliertem Fallback direkt im Rust-Binary), sodass das Update-Popup nach jedem neuen Release wieder automatisch erscheint und über den Versions-Button abrufbar ist.
+- **Control-Hub-Erkennung:** `hasControlHub` wird auf Master-Instanzen jetzt automatisch auf `true` gesetzt.
+
 ## [2.2.1] — 2026-12-28
 - **Echter Blanko Framework Export (`src/exporter.rs`):** `/api/cms.php?action=export_blanko_framework_zip` erzeugt jetzt direkt in Rust eine 100 % saubere Blanko-Instanz mit neutralen Starter-JSONs — garantiert ohne Website-Daten, Projekte, Team-Mitglieder, Bilder, Datenbanken, Keys oder `/control/`.
 - **Backup-, Core- & Engine-Export in Rust:** `export_zip` (Website-Backup ohne Keys/Control), `export_core_zip` (nur System-UI & Core-Assets) und `export_engine_zip` (direkter Download der neutralen WARP Engine v3) vollständig in Rust implementiert.
