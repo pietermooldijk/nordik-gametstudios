@@ -8029,21 +8029,28 @@ function scoreCommand(cmd, rawQuery) {
   return hits > 0 ? hits * 10 : 0;
 }
 
+function closeCommandPalette() {
+  const modal = document.getElementById('gs-cmdk-modal');
+  if (!modal || modal.classList.contains('is-closing')) return;
+  modal.classList.add('is-closing');
+  setTimeout(() => modal.remove(), 165);
+}
+
 function openCommandPalette() {
   if (!state.user) return;
   document.getElementById('gs-cmdk-modal')?.remove();
 
   const modal = document.createElement('div');
   modal.id = 'gs-cmdk-modal';
-  modal.style.cssText = 'position:fixed; inset:0; z-index:10000; background:rgba(0,0,0,0.68); backdrop-filter:blur(6px); display:flex; align-items:flex-start; justify-content:center; padding:10vh 1.25rem 2rem;';
+  modal.className = 'nk-spotlight-backdrop';
   modal.innerHTML = `
-    <div style="width:100%; max-width:600px; background:var(--bg-elevated, #141417); border:1px solid var(--border); border-radius:14px; overflow:hidden; box-shadow:0 24px 70px rgba(0,0,0,0.65);">
-      <div style="display:flex; align-items:center; gap:0.65rem; padding:0.85rem 1rem; border-bottom:1px solid var(--border);">
+    <div class="nk-spotlight-dialog">
+      <div style="display:flex; align-items:center; gap:0.65rem; padding:0.9rem 1.05rem; border-bottom:1px solid var(--border);">
         <span style="font-size:1rem; opacity:0.75;">⌘K</span>
-        <input id="gs-cmdk-input" type="text" placeholder="Befehl eintippen… z. B. „Wartungsmodus an“, „Neuer Blogpost“, „Bild einfügen“" style="flex:1; background:transparent; border:none; color:var(--fg); font-size:14px; outline:none;" autocomplete="off" />
+        <input id="gs-cmdk-input" type="text" placeholder="Befehl eintippen… z. B. „Wartungsmodus an“, „Neuer Blogpost“, „Bild einfügen“" style="flex:1; background:transparent; border:none; color:var(--fg); font-size:14.5px; outline:none;" autocomplete="off" />
         <span style="font-size:11px; color:var(--fg-subtle);">ESC</span>
       </div>
-      <div id="gs-cmdk-list" style="max-height:52vh; overflow-y:auto; padding:0.4rem;"></div>
+      <div id="gs-cmdk-list" style="max-height:52vh; overflow-y:auto; padding:0.45rem;"></div>
     </div>
   `;
   document.body.appendChild(modal);
@@ -8069,7 +8076,7 @@ function openCommandPalette() {
       return;
     }
     listEl.innerHTML = currentResults.map((c, i) => `
-      <button type="button" data-cmdk-idx="${i}" style="width:100%; display:flex; align-items:center; justify-content:space-between; gap:0.75rem; text-align:left; padding:0.6rem 0.75rem; border:0; border-radius:9px; background:${i === selectedIdx ? 'rgba(186,82,186,0.22)' : 'transparent'}; color:var(--fg); cursor:pointer;">
+      <button type="button" data-cmdk-idx="${i}" style="width:100%; display:flex; align-items:center; justify-content:space-between; gap:0.75rem; text-align:left; padding:0.6rem 0.75rem; border:0; border-radius:9px; background:${i === selectedIdx ? 'var(--accent-muted)' : 'transparent'}; color:var(--fg); cursor:pointer; transition:background 140ms ease;">
         <div style="display:flex; align-items:center; gap:0.65rem; min-width:0;">
           <span style="font-size:1rem; flex-shrink:0;">${c.icon}</span>
           <div style="min-width:0;">
@@ -8084,7 +8091,7 @@ function openCommandPalette() {
     listEl.querySelectorAll('[data-cmdk-idx]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const c = currentResults[Number(btn.getAttribute('data-cmdk-idx'))];
-        modal.remove();
+        closeCommandPalette();
         c?.run();
       });
     });
@@ -8096,17 +8103,17 @@ function openCommandPalette() {
 
   input.addEventListener('input', () => { selectedIdx = 0; renderList(); });
   input.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') { modal.remove(); return; }
+    if (e.key === 'Escape') { closeCommandPalette(); return; }
     if (e.key === 'ArrowDown') { e.preventDefault(); selectedIdx = (selectedIdx + 1) % Math.max(1, currentResults.length); renderList(); }
     if (e.key === 'ArrowUp') { e.preventDefault(); selectedIdx = (selectedIdx - 1 + currentResults.length) % Math.max(1, currentResults.length); renderList(); }
     if (e.key === 'Enter' && currentResults[selectedIdx]) {
       e.preventDefault();
       const c = currentResults[selectedIdx];
-      modal.remove();
+      closeCommandPalette();
       c.run();
     }
   });
-  modal.addEventListener('click', (e) => { if (e.target === modal) modal.remove(); });
+  modal.addEventListener('click', (e) => { if (e.target === modal) closeCommandPalette(); });
 
   renderList();
   input.focus();
@@ -8116,7 +8123,7 @@ window.addEventListener('keydown', (e) => {
   if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
     e.preventDefault();
     if (document.getElementById('gs-cmdk-modal')) {
-      document.getElementById('gs-cmdk-modal')?.remove();
+      closeCommandPalette();
     } else {
       openCommandPalette();
     }
