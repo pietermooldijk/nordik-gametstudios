@@ -1,6 +1,18 @@
 {
-  "latestId": "2.3.0",
+  "latestId": "2.3.1",
   "releases": [
+    {
+      "id": "2.3.1",
+      "version": "2.3.1",
+      "type": "update",
+      "title": "Gamet Studios Nordik v2.3.1 — Eigener Updates-Tab, 5-Min.-ETag & GitHub Echtzeit-Webhook",
+      "date": "2026-12-28",
+      "changes": [
+        "Neuer eigener Admin-Tab „Updates“ direkt in den Einstellungen (inkl. Live-Indikator bei verfügbaren Releases).",
+        "Update-Prüfung auf alle 5 Minuten verkürzt (via GitHub-ETag / If-None-Match ohne Rate-Limit-Verbrauch).",
+        "HMAC-SHA256-signierter GitHub-Webhook (/api/v1/nordik/update/webhook) für sofortige automatische Installation direkt nach Abschluss des Release-Builds."
+      ]
+    },
     {
       "id": "2.3.0",
       "version": "2.3.0",
