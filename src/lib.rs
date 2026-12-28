@@ -281,6 +281,7 @@ pub fn build_nordik_router(mut state: NordikState, static_root: Option<&Path>) -
 
     let nordik_routes = Router::new()
         .route("/api/v1/nordik/status", get(nordik_public_status))
+        .route("/api/v1/nordik/gemini/status", get(nordik_gemini_status))
         .route("/api/v1/nordik/hub-sync", get(nordik_hub_sync).post(nordik_hub_sync))
         .route("/api/v1/nordik/journal", get(nordik_journal_list))
         .route(
@@ -302,6 +303,13 @@ pub fn build_nordik_router(mut state: NordikState, static_root: Option<&Path>) -
             telemetry::hub_lock_middleware,
         ))
         .layer(axum::middleware::from_fn(warp_http::security_headers_middleware))
+}
+
+async fn nordik_gemini_status(State(state): State<NordikState>, headers: HeaderMap) -> Response {
+    if require_auth_user(&headers, &state).is_none() {
+        return json_out(StatusCode::UNAUTHORIZED, json!({"ok": false, "error": "Nicht angemeldet."}));
+    }
+    json_out(StatusCode::OK, json!({"ok": true, "progress": translator::current_progress()}))
 }
 
 async fn nordik_hub_sync(State(state): State<NordikState>, headers: HeaderMap) -> Response {
