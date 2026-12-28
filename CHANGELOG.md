@@ -1,5 +1,9 @@
 # Changelog — Gamet Studios Nordik CMS
 
+## [2.3.2] — 2026-12-28
+- **1-Minuten-ETag-Auto-Updater (Zero-Config):** Prüft jede Minute via GitHub `If-None-Match` (`304 Not Modified`, 0 Rate-Limit) — kein GitHub-Webhook und keine manuelle Einrichtung mehr nötig.
+- **Asset-Ready-Prüfung:** Das Update-Banner erscheint erst dann, wenn das fertige `nordik-cms-v2-release.tar.gz`-Asset wirklich am GitHub-Release verfügbar ist.
+
 ## [2.3.1] — 2026-12-28
 - **Eigener Tab „Updates“ in den Einstellungen:** Eigener Admin-Tab im Einstellungen-Hub mit Live-Status, Changelog, Auto-Update-Modus & GitHub-Webhook-Konfiguration.
 - **5-Minuten-ETag-Prüfung:** Prüft alle 5 Minuten per `If-None-Match` (`304 Not Modified` verbraucht 0 GitHub-Rate-Limit).
