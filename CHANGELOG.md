@@ -1,5 +1,9 @@
 # Changelog — Gamet Studios Nordik CMS
 
+## [2.4.0] — 2026-12-28
+- **Gemini KI-Übersetzung (DE → EN, `src/translator.rs`):** Übersetzt alle deutschen Seiten (`de/pages.json`), Projekte (`de/projects.json`) und Mitglieder (`de/members.json`) strukturerhaltend über die Google Gemini API (`gemini-2.5-flash`, `enc:v2:`-API-Key im `x-goog-api-key`-Header) auf Englisch — alle JSON-Keys, URLs, Slugs, IDs & Bildpfade bleiben 100 % erhalten.
+- **Auto-Übersetzung beim Speichern:** Optionaler Schalter unter *Einstellungen → Übersetzungen & Preview* („Automatisch bei jedem Speichern auf Englisch übersetzen“) + 1-Klick-Button „Jetzt alle Seiten, Projekte & Mitglieder übersetzen“ inkl. Auto-Snapshot.
+
 ## [2.3.2] — 2026-12-28
 - **1-Minuten-ETag-Auto-Updater (Zero-Config):** Prüft jede Minute via GitHub `If-None-Match` (`304 Not Modified`, 0 Rate-Limit) — kein GitHub-Webhook und keine manuelle Einrichtung mehr nötig.
 - **Asset-Ready-Prüfung:** Das Update-Banner erscheint erst dann, wenn das fertige `nordik-cms-v2-release.tar.gz`-Asset wirklich am GitHub-Release verfügbar ist.
