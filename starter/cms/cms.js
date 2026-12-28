@@ -8750,8 +8750,28 @@ function renderDesignTokensEditor(sidebar) {
     ['css', 'Custom CSS'],
   ];
 
+  const currentUiTheme = (document.documentElement.getAttribute('data-ui-theme') || state.systemSettings?.nordik_ui_theme || 'default') === 'nordic' ? 'nordic' : 'default';
+
   sidebar.innerHTML = `
     <div style="display:flex; flex-direction:column; gap:1.35rem;">
+      <!-- CMS-Oberflächen-Farbwelt (Studio Magenta vs. Nordik Blau) -->
+      <div class="nk-table-card" style="padding:1rem 1.25rem; display:flex; align-items:center; justify-content:space-between; gap:1rem; flex-wrap:wrap;">
+        <div>
+          <div style="font-size:13px; font-weight:700; color:var(--fg);">Nordik CMS-Oberfläche (Farbwelt)</div>
+          <div style="font-size:12px; color:var(--fg-muted);">Gilt für dein Admin-Dashboard (Dark &amp; Light Mode) — öffentliche Website bleibt unberührt.</div>
+        </div>
+        <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+          <button type="button" class="nk-pill-btn ${currentUiTheme === 'default' ? 'is-active' : ''}" data-nk-ui-theme="default" style="padding:0.42rem 0.9rem; ${currentUiTheme === 'default' ? 'border-color:#ba52ba; background:rgba(186,82,186,0.16); color:var(--fg); font-weight:600;' : ''}">
+            <span style="width:10px; height:10px; border-radius:999px; background:#ba52ba; display:inline-block;"></span>
+            <span>Studio Standard (Magenta)</span>
+          </button>
+          <button type="button" class="nk-pill-btn ${currentUiTheme === 'nordic' ? 'is-active' : ''}" data-nk-ui-theme="nordic" style="padding:0.42rem 0.9rem; ${currentUiTheme === 'nordic' ? 'border-color:#7db4ff; background:rgba(125,180,255,0.16); color:var(--fg); font-weight:600;' : ''}">
+            <span style="width:10px; height:10px; border-radius:999px; background:#7db4ff; display:inline-block;"></span>
+            <span>Nordik-Farbwelt (Fjord Night / Oslo)</span>
+          </button>
+        </div>
+      </div>
+
       <!-- Presets + Aktionen -->
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem;">
         <div style="display:flex; gap:0.45rem; flex-wrap:wrap; align-items:center;">
@@ -8889,6 +8909,28 @@ function renderDesignTokensEditor(sidebar) {
       </div>
     </div>
   `;
+
+  sidebar.querySelectorAll('[data-nk-ui-theme]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const style = btn.getAttribute('data-nk-ui-theme') === 'nordic' ? 'nordic' : 'default';
+      applyNordikUiTheme(style);
+      if (!state.systemSettings) state.systemSettings = {};
+      state.systemSettings.nordik_ui_theme = style;
+      renderDesignTokensEditor(sidebar);
+      try {
+        await fetch('/api/cms.php', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': state.csrf },
+          body: JSON.stringify({
+            action: 'save_system_settings',
+            csrf: state.csrf,
+            systemSettings: { nordik_ui_theme: style },
+          }),
+        });
+      } catch { /* ignore */ }
+      toast(style === 'nordic' ? '✓ Nordik-Farbwelt (Fjord Night / Oslo Snow) aktiv' : '✓ Studio Standard (Magenta) aktiv');
+    });
+  });
 
   sidebar.querySelectorAll('[data-dt-sub]').forEach((btn) => {
     btn.addEventListener('click', () => {
