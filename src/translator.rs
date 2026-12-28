@@ -11,8 +11,50 @@ use serde_json::{json, Map, Value};
 use std::sync::{Mutex, OnceLock};
 use std::time::Duration;
 
-const GEMINI_MODEL_URL: &str =
-    "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent";
+const GEMINI_MODELS: &[&str] = &[
+    "gemini-3.8-flash",
+    "gemini-flash-latest",
+    "gemini-2.5-flash",
+    "gemini-2.5-flash-lite",
+];
+
+async fn call_gemini_with_fallback(
+    client: &reqwest::Client,
+    api_key: &str,
+    body: &Value,
+) -> Result<(String, Value), String> {
+    let mut last_err = String::from("Kein Gemini-Modell erreichbar.");
+    for model in GEMINI_MODELS {
+        let url = format!(
+            "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+        );
+        let resp = match client
+            .post(&url)
+            .header("x-goog-api-key", api_key.trim())
+            .json(body)
+            .send()
+            .await
+        {
+            Ok(r) => r,
+            Err(e) => {
+                last_err = format!("Gemini-Anfrage fehlgeschlagen: {e}");
+                continue;
+            }
+        };
+        if resp.status().is_success() {
+            let val: Value = resp.json().await.map_err(|e| e.to_string())?;
+            return Ok(((*model).to_string(), val));
+        }
+        let code = resp.status();
+        let err_txt = resp.text().await.unwrap_or_default();
+        let short: String = err_txt.chars().take(160).collect();
+        last_err = format!("Gemini API HTTP {code}: {short}");
+        if code.as_u16() != 404 {
+            return Err(last_err);
+        }
+    }
+    Err(last_err)
+}
 
 const SYSTEM_INSTRUCTION: &str = r#"You are a professional website translator for a creative digital studio.
 Translate ALL human-readable German text values in the provided JSON into natural, idiomatic English.
@@ -108,22 +150,7 @@ pub async fn translate_json_de_to_en(
         }
     });
 
-    let resp = client
-        .post(GEMINI_MODEL_URL)
-        .header("x-goog-api-key", api_key.trim())
-        .json(&body)
-        .send()
-        .await
-        .map_err(|e| format!("Gemini-Anfrage fehlgeschlagen: {e}"))?;
-
-    if !resp.status().is_success() {
-        let code = resp.status();
-        let err_txt = resp.text().await.unwrap_or_default();
-        let short: String = err_txt.chars().take(180).collect();
-        return Err(format!("Gemini API HTTP {code}: {short}"));
-    }
-
-    let val: Value = resp.json().await.map_err(|e| e.to_string())?;
+    let (_used_model, val) = call_gemini_with_fallback(client, api_key, &body).await?;
     let raw_text = val
         .get("candidates")
         .and_then(|c| c.as_array())
@@ -170,7 +197,7 @@ pub async fn run_gemini_seo_check(
         .filter(|s| !s.is_empty())
         .ok_or_else(|| "Bitte zuerst einen Gemini API-Key eintragen.".to_string())?;
 
-    set_progress(true, "seo", "Prüfe Gemini 2.5 Flash API-Key & generiere SEO/GEO…", 0, 2, None);
+    set_progress(true, "seo", "Prüfe Gemini 3.8 Flash API-Key & generiere SEO/GEO…", 0, 2, None);
 
     let site = state.read_json_collection("site.json").unwrap_or_else(|_| json!({}));
     let brand_name = site
@@ -194,30 +221,14 @@ pub async fn run_gemini_seo_check(
         "generationConfig": { "temperature": 0.2, "responseMimeType": "application/json" }
     });
 
-    let resp = client
-        .post(GEMINI_MODEL_URL)
-        .header("x-goog-api-key", &api_key)
-        .json(&body)
-        .send()
-        .await
-        .map_err(|e| {
-            let msg = format!("Gemini nicht erreichbar: {e}");
+    let (used_model, val) = match call_gemini_with_fallback(&client, &api_key, &body).await {
+        Ok(res) => res,
+        Err(msg) => {
             let _ = state.warp.db.set_setting("gemini_key_verified", "0");
             set_progress(false, "error", &msg, 0, 2, Some(msg.clone()));
-            msg
-        })?;
-
-    if !resp.status().is_success() {
-        let code = resp.status();
-        let err_txt = resp.text().await.unwrap_or_default();
-        let short: String = err_txt.chars().take(160).collect();
-        let msg = format!("Gemini API-Key abgelehnt (HTTP {code}): {short}");
-        let _ = state.warp.db.set_setting("gemini_key_verified", "0");
-        set_progress(false, "error", &msg, 0, 2, Some(msg.clone()));
-        return Err(msg);
-    }
-
-    let val: Value = resp.json().await.map_err(|e| e.to_string())?;
+            return Err(msg);
+        }
+    };
     let raw_text = val
         .get("candidates")
         .and_then(|c| c.as_array())
@@ -236,7 +247,7 @@ pub async fn run_gemini_seo_check(
     if let Some(obj) = seo_geo.as_object_mut() {
         obj.insert("gemini".into(), parsed);
         obj.insert("updatedAt".into(), json!(now_iso));
-        obj.insert("model".into(), json!("gemini-2.5-flash"));
+        obj.insert("model".into(), json!(used_model));
     }
     let _ = state.write_json_collection("seo-geo.json", &seo_geo);
     let _ = state.rebuild_static_seo();
@@ -248,18 +259,18 @@ pub async fn run_gemini_seo_check(
         actor,
         "admin",
         "gemini.seo_check",
-        "Gemini 2.5 Flash API-Key verifiziert & SEO/GEO aktualisiert",
+        &format!("Gemini 3.8 Flash ({used_model}) API-Key verifiziert & SEO/GEO aktualisiert"),
     );
 
-    set_progress(false, "done", "Gemini 2.5 Flash verifiziert & SEO/GEO aktualisiert.", 2, 2, None);
+    set_progress(false, "done", "Gemini 3.8 Flash verifiziert & SEO/GEO aktualisiert.", 2, 2, None);
 
     Ok(json!({
         "ok": true,
         "verified": true,
-        "model": "gemini-2.5-flash",
+        "model": used_model,
         "geminiSeo": {
             "generated": 1,
-            "model": "gemini-2.5-flash",
+            "model": used_model,
             "updatedAt": now_iso,
         }
     }))
