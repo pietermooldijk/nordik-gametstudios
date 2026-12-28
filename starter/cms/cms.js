@@ -8685,9 +8685,37 @@ function renderTranslationsAndPreviewView(container) {
   const missingMem = memDe.filter((m) => !memEnSlugs.has(m.slug));
 
   const pages = Object.entries(state.layout?.pages || {});
+  const geminiSet = Boolean(state.systemSettings?.gemini_api_key_set || state.systemSettings?.gemini_api_key_configured);
+  const autoEn = String(state.systemSettings?.gemini_auto_translate_en || '0') === '1';
 
   container.innerHTML = `
     <div style="display:flex; flex-direction:column; gap:1.25rem;">
+      <div class="nk-table-card" style="padding:1.25rem; display:flex; flex-direction:column; gap:0.9rem; border-color:${geminiSet ? 'rgba(var(--accent-rgb), 0.32)' : 'var(--border)'};">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:0.75rem; flex-wrap:wrap;">
+          <div>
+            <div class="nk-section-title" style="display:flex; align-items:center; gap:0.45rem;">${ci('sparkles', 15)} Gemini KI-Übersetzung (DE → EN)</div>
+            <p style="margin:0.2rem 0 0; font-size:12.5px; color:var(--fg-muted);">
+              Übersetzt alle deutschen Seiten, Projekte &amp; Mitglieder strukturerhaltend mit Google Gemini (URLs, Bilder, IDs &amp; Design bleiben unangetastet).
+            </p>
+          </div>
+          <span class="nk-badge ${geminiSet ? 'nk-badge--ok' : ''}" style="${geminiSet ? '' : 'color:#fbbf24; border-color:rgba(251,191,36,0.35);'}">
+            ${geminiSet ? '✓ Gemini Key aktiv' : 'Kein Gemini Key'}
+          </span>
+        </div>
+
+        <label style="display:flex; align-items:center; gap:0.6rem; font-size:13px; color:var(--fg); cursor:pointer;">
+          <input type="checkbox" id="nk-gemini-auto-en" ${autoEn ? 'checked' : ''} ${geminiSet ? '' : 'disabled'} style="width:16px; height:16px; accent-color:var(--accent);" />
+          <span><strong>Automatisch bei jedem Speichern</strong> alle geänderten deutschen Seiten auf Englisch übersetzen</span>
+        </label>
+
+        <div style="display:flex; gap:0.6rem; flex-wrap:wrap; align-items:center;">
+          <button type="button" id="nk-gemini-translate-now" class="btn btn--primary btn--sm" ${geminiSet ? '' : 'disabled'}>
+            ${ci('sparkles', 14)} Jetzt alle Seiten, Projekte &amp; Mitglieder auf Englisch übersetzen
+          </button>
+          ${!geminiSet ? `<span style="font-size:12px; color:var(--fg-muted);">Hinterlege deinen Gemini API-Key unter <strong>Einstellungen → Integrationen</strong>.</span>` : ''}
+        </div>
+      </div>
+
       <div class="nk-two-col">
         <div class="nk-table-card" style="padding:1.25rem; display:flex; flex-direction:column; gap:0.85rem;">
           <div class="nk-section-title">Übersetzungs-Status (DE → EN)</div>
@@ -8715,6 +8743,54 @@ function renderTranslationsAndPreviewView(container) {
       </div>
     </div>
   `;
+
+  document.getElementById('nk-gemini-auto-en')?.addEventListener('change', async (e) => {
+    const enabled = e.currentTarget.checked ? '1' : '0';
+    try {
+      const res = await fetch('/api/cms.php', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': state.csrf },
+        body: JSON.stringify({
+          action: 'save_system_settings',
+          csrf: state.csrf,
+          systemSettings: { gemini_auto_translate_en: enabled },
+        }),
+      });
+      const d = await res.json();
+      if (!res.ok || !d.ok) throw new Error(d.error || 'Speichern fehlgeschlagen');
+      if (!state.systemSettings) state.systemSettings = {};
+      state.systemSettings.gemini_auto_translate_en = enabled;
+      toast(enabled === '1' ? '✓ Automatische Gemini-Übersetzung (DE → EN) aktiviert' : '✓ Automatische Gemini-Übersetzung deaktiviert');
+    } catch (err) {
+      toast('❌ ' + (err?.message || 'Speichern fehlgeschlagen'));
+    }
+  });
+
+  document.getElementById('nk-gemini-translate-now')?.addEventListener('click', async (e) => {
+    if (!(await nkConfirm('Alle deutschen Seiten, Projekte & Mitglieder jetzt mit Google Gemini auf Englisch übersetzen? Vorher wird automatisch ein Snapshot erstellt.', { title: 'Alle Seiten auf Englisch übersetzen', confirmLabel: 'Jetzt übersetzen' }))) return;
+    const btn = e.currentTarget;
+    btn.disabled = true;
+    const orig = btn.innerHTML;
+    btn.textContent = 'Übersetze mit Gemini… (kann ~10–25 Sek. dauern)';
+    try {
+      const res = await fetch('/api/cms.php', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': state.csrf },
+        body: JSON.stringify({ action: 'translate_all_en', csrf: state.csrf }),
+      });
+      const d = await res.json();
+      if (!res.ok || !d.ok) throw new Error(d.error || 'Übersetzung fehlgeschlagen');
+      if (d.pagesEn) state.pagesEn = d.pagesEn;
+      if (d.projectsEn) state.projectsEn = d.projectsEn;
+      if (d.membersEn) state.membersEn = d.membersEn;
+      toast(`✓ Übersetzt: ${d.pagesTranslated || 0} Seiten, ${d.projectsTranslated || 0} Projekte, ${d.membersTranslated || 0} Mitglieder!`);
+      renderTranslationsAndPreviewView(container);
+    } catch (err) {
+      toast('❌ ' + (err?.message || 'Übersetzung fehlgeschlagen'));
+      btn.disabled = false;
+      btn.innerHTML = orig;
+    }
+  });
 
   document.getElementById('nk-sync-proj-en')?.addEventListener('click', () => {
     if (!state.projectsEn) state.projectsEn = { items: [] };
