@@ -435,6 +435,7 @@ fn is_allowed_ui_update_path(rel: &str) -> bool {
             | "cms/enterprise.css"
             | "cms/cms.js"
             | "cms/changelog.json"
+            | "assets/css/components.css"
             | "assets/js/main.js"
             | "assets/js/components/gs-footer.js"
             | "assets/js/components/gs-custom-block.js"
