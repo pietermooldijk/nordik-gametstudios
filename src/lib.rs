@@ -281,6 +281,7 @@ pub fn build_nordik_router(mut state: NordikState, static_root: Option<&Path>) -
     let nordik_routes = Router::new()
         .route("/api/v1/nordik/status", get(nordik_public_status))
         .route("/api/v1/nordik/hub-sync", get(nordik_hub_sync).post(nordik_hub_sync))
+        .route("/api/v1/nordik/update/webhook", post(nordik_update_webhook))
         .route("/api/v1/nordik/journal", get(nordik_journal_list))
         .route(
             "/api/v1/nordik/content/*rel",
@@ -312,6 +313,14 @@ async fn nordik_hub_sync(State(state): State<NordikState>, headers: HeaderMap) -
     let fallback = format!("{scheme}://{host}");
     let res = telemetry::sync_with_hub(&state, &fallback, true).await;
     json_out(StatusCode::OK, res)
+}
+
+async fn nordik_update_webhook(
+    State(state): State<NordikState>,
+    headers: HeaderMap,
+    body: axum::body::Bytes,
+) -> Response {
+    updater::handle_github_webhook(state, headers, body).await
 }
 
 pub(crate) fn json_out(status: StatusCode, body: Value) -> Response {
