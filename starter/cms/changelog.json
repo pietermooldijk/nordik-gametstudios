@@ -1,6 +1,18 @@
 {
-  "latestId": "2.1.4",
+  "latestId": "2.2.0",
   "releases": [
+    {
+      "id": "2.2.0",
+      "version": "2.2.0",
+      "type": "update",
+      "title": "Gamet Studios Nordik v2.2.0 — Rust Telemetrie, RSA-2048-Signaturprüfung & Sofort-Sperre",
+      "date": "2026-12-28",
+      "changes": [
+        "Nativer Rust-Telemetrie-Client (src/telemetry.rs): Produktiv- und lokale Nordik-v2-Instanzen melden sich automatisch beim Control Hub.",
+        "Kryptografische RSA-2048-SHA256-Signaturprüfung inkl. signiertem Sperrgrund und Echtzeit-Sperr-Middleware für Website & CMS.",
+        "Sofort-Synchronisierung über /api/v1/nordik/hub-sync und /api/cms.php?action=hub_sync; Master-Instanz automatisch geschützt."
+      ]
+    },
     {
       "id": "2.1.4",
       "version": "2.1.4",
