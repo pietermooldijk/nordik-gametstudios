@@ -27,6 +27,10 @@ if [ -d "$ROOT_DIR/starter/assets/js" ]; then
   mkdir -p "$STAGE/starter/assets/js"
   cp -R "$ROOT_DIR/starter/assets/js/." "$STAGE/starter/assets/js/"
 fi
+if [ -d "$ROOT_DIR/starter/assets/css" ]; then
+  mkdir -p "$STAGE/starter/assets/css"
+  cp -R "$ROOT_DIR/starter/assets/css/." "$STAGE/starter/assets/css/"
+fi
 
 echo "==> [3/4] Running Security Gate (no secrets, no control/, no .sqlite, no .pem)..."
 if find "$STAGE" -type f \( -name "*.pem" -o -name "*.key" -o -name "*.sqlite" -o -name "*conflicted*" -o -path "*/control/*" \) | grep -q .; then
