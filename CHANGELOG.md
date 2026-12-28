@@ -1,5 +1,9 @@
 # Changelog — Gamet Studios Nordik CMS
 
+## [2.2.1] — 2026-12-28
+- **Echter Blanko Framework Export (`src/exporter.rs`):** `/api/cms.php?action=export_blanko_framework_zip` erzeugt jetzt direkt in Rust eine 100 % saubere Blanko-Instanz mit neutralen Starter-JSONs — garantiert ohne Website-Daten, Projekte, Team-Mitglieder, Bilder, Datenbanken, Keys oder `/control/`.
+- **Backup-, Core- & Engine-Export in Rust:** `export_zip` (Website-Backup ohne Keys/Control), `export_core_zip` (nur System-UI & Core-Assets) und `export_engine_zip` (direkter Download der neutralen WARP Engine v3) vollständig in Rust implementiert.
+
 ## [2.2.0] — 2026-12-28
 - **Rust Telemetrie- & Lizenz-Client (`src/telemetry.rs`):** Vollständige Portierung des Control-Hub-Clients auf Rust — meldet Produktiv- und lokale Instanzen automatisch im Hintergrund (alle 5 Min.) an den Control Hub.
 - **RSA-2048 Signaturprüfung & Sperr-Middleware:** Prüft `hub_payload` + `hub_sig` (inkl. signiertem Sperrgrund) kryptografisch mit RSA-2048-SHA256 und sperrt Website & CMS bei `status == "disabled"` zuverlässig (inkl. Sofort-Trigger über `/api/v1/nordik/hub-sync` & `/api/cms.php?action=hub_sync`). Master-Instanzen sind automatisch ausgenommen.
