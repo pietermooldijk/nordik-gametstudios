@@ -1,6 +1,18 @@
 {
-  "latestId": "2.2.2",
+  "latestId": "2.3.0",
   "releases": [
+    {
+      "id": "2.3.0",
+      "version": "2.3.0",
+      "type": "feature",
+      "title": "Gamet Studios Nordik v2.3.0 — 1-Klick- & Auto-Updates direkt im CMS",
+      "date": "2026-12-28",
+      "changes": [
+        "Neues 1-Klick- & Auto-Update-System direkt in Rust: Admins sehen automatisch ein Update-Banner bei neuen Releases und können Updates per Klick ohne SSH installieren (SHA-256-Prüfung, Auto-Snapshot, Binary-Backup & automatischer Neustart).",
+        "Neuer Auto-Update-Schalter unter System → Export: wählbar zwischen „Aus (nur Hinweis)“, „Nur Sicherheits-/Patch-Updates“ und „Alle Updates automatisch“.",
+        "Security-Audit-Härtung: Serverseitiger CSRF-Schutz auf allen /api/cms.php Schreib-Aktionen, Auto-Verschlüsselung alter TOTP-Secrets, echter 2FA-Status und saubere Blanko-CSS-Links."
+      ]
+    },
     {
       "id": "2.2.2",
       "version": "2.2.2",
