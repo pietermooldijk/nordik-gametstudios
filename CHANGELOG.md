@@ -1,5 +1,10 @@
 # Changelog — Gamet Studios Nordik CMS
 
+## [2.3.1] — 2026-12-28
+- **Eigener Tab „Updates“ in den Einstellungen:** Eigener Admin-Tab im Einstellungen-Hub mit Live-Status, Changelog, Auto-Update-Modus & GitHub-Webhook-Konfiguration.
+- **5-Minuten-ETag-Prüfung:** Prüft alle 5 Minuten per `If-None-Match` (`304 Not Modified` verbraucht 0 GitHub-Rate-Limit).
+- **Echtzeit-GitHub-Webhook (`POST /api/v1/nordik/update/webhook`):** HMAC-SHA256-signierter (`X-Hub-Signature-256`, `enc:v2:`-Secret) Echtzeit-Push von GitHub bei fertigen Releases & Workflow-Runs für sofortige Auto-Installation.
+
 ## [2.3.0] — 2026-12-28
 - **1-Klick- & Auto-Update-System (`src/updater.rs`):** Admins erhalten automatisch ein Hinweis-Banner bei neuen GitHub-Releases und können Updates per 1-Klick direkt im CMS installieren (SHA-256-verifiziert via `SHA256SUMS.txt`, automatischer Snapshot + Binary-Backup `nordik.prev`, ELF- & Smoke-Test, atomarer Austausch von Binary + CMS-UI, automatischer `systemd`-Neustart).
 - **Auto-Update-Einstellung:** Unter *System → Export* umschaltbar zwischen *Aus (nur Hinweis)*, *Nur Sicherheits-/Patch-Updates* und *Alle Updates automatisch* (6h-Prüfzyklus).
