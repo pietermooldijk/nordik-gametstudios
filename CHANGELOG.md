@@ -1,5 +1,9 @@
 # Changelog — Gamet Studios Nordik CMS
 
+## [2.2.0] — 2026-12-28
+- **Rust Telemetrie- & Lizenz-Client (`src/telemetry.rs`):** Vollständige Portierung des Control-Hub-Clients auf Rust — meldet Produktiv- und lokale Instanzen automatisch im Hintergrund (alle 5 Min.) an den Control Hub.
+- **RSA-2048 Signaturprüfung & Sperr-Middleware:** Prüft `hub_payload` + `hub_sig` (inkl. signiertem Sperrgrund) kryptografisch mit RSA-2048-SHA256 und sperrt Website & CMS bei `status == "disabled"` zuverlässig (inkl. Sofort-Trigger über `/api/v1/nordik/hub-sync` & `/api/cms.php?action=hub_sync`). Master-Instanzen sind automatisch ausgenommen.
+
 ## [2.1.4] — 2026-12-28
 - **UI-Farbwelt Persistenz-Fix:** Einheitlicher Standard-Fallback auf `default` (*Studio Standard*) in `legacy_cms.rs`, echte Übergabe von `systemSettings` beim Laden des CMS, Schutz gegen versehentliches Überschreiben verschlüsselter Secrets mit Leerwerten sowie ehrliche Fehlerprüfung beim Speichern der Farbwelt in `cms.js`.
 
