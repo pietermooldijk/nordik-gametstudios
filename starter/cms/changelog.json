@@ -1,6 +1,18 @@
 {
-  "latestId": "2.4.1",
+  "latestId": "2.5.0",
   "releases": [
+    {
+      "id": "2.5.0",
+      "version": "2.5.0",
+      "type": "feature",
+      "title": "Gamet Studios Nordik v2.5.0 — Live-Gemini-Fortschritt, echter SEO-Test & ehrliche Badges",
+      "date": "2026-12-28",
+      "changes": [
+        "Neues Live-Fortschritts-Widget unten rechts in der Ecke: Zeigt in Echtzeit Prozent, Balken & aktuellen Arbeitsschritt, sobald Gemini übersetzt oder SEO generiert.",
+        "Gemini SEO/GEO-Test („Jetzt testen & SEO/GEO generieren“) vollständig in Rust mit Gemini 2.5 Flash umgesetzt (kein „Unbekannte CMS-Aktion“ mehr).",
+        "Ehrliche Status-Anzeigen: Gemini-Badge unterscheidet zwischen „Kein Key“, „Gespeichert (ungetestet)“ und „Verifiziert“; Übersetzungs-Status zählt nur tatsächlich übersetzte Seiten, Projekte & Mitglieder."
+      ]
+    },
     {
       "id": "2.4.1",
       "version": "2.4.1",
