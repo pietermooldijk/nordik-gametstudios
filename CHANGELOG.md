@@ -1,5 +1,18 @@
 # Changelog — Gamet Studios Nordik CMS
 
+## [2.1.1] — 2026-12-28
+- **UI-Farbwelten:** Wiederherstellung des originalen Gamet-Studios-Magenta (`#ba52ba`, *Studio Standard*) sowie der skandinavischen *Nordik-Farbwelt* (*Fjord Night* / *Oslo Snow*) mit Live-Umschalter unter *Einstellungen → Design & Tokens*.
+- **Favicon-Fix:** Automatisches `/favicon.ico`-Fallback über `warp-http` + automatische `icon`-, `shortcut icon`- und `apple-touch-icon`-Tags in `main.js`.
+- **Eingeklappte Seitenleiste:** Vertikal zentrierte Profil-, Theme- und Logout-Icons im `68px`-Rail-Modus.
+- **In-App-Changelog:** `cms/changelog.json` für `v2.0.0`, `v2.1.0` und `v2.1.1` ergänzt.
+
+## [2.1.0] — 2026-12-27
+- **Auto-Version:** Footer-Badge (`gs-footer.js`) & CMS-Sidebar ziehen die laufende Version live vom Rust-Backend (`/api/v1/nordik/status`).
+- **DSGVO & Bausteine:** 2-Klick-Consent für YouTube/Vimeo-Videos, XSS-Escaping in `gs-custom-block.js`, neuer *Highlights-Grid*-Baustein und editierbare E-Mail-Antwortvorlagen.
+
+## [2.0.1] — 2026-12-27
+- **Auto-Encryption Hotfix:** Automatische `enc:v2:`-Verschlüsselung verbliebener Klartext-Alt-Secrets beim Start von `nordik serve` + `systemSettings`-Fix in `save_system_settings`.
+
 ## [2.0.0] — 2026-12-27
 
 ### Architektur & Rust-Modernisierung
