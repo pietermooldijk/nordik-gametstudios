@@ -1,6 +1,16 @@
 {
-  "latestId": "2.6.3",
+  "latestId": "2.6.4",
   "releases": [
+    {
+      "id": "2.6.4",
+      "version": "2.6.4",
+      "type": "hotfix",
+      "title": "Gamet Studios Nordik v2.6.4 — Nordik-Favicon wiederhergestellt",
+      "date": "2026-12-28",
+      "changes": [
+        "Originales Nordik-SVG-Favicon wieder im CMS (/cms/index.html) eingebettet."
+      ]
+    },
     {
       "id": "2.6.3",
       "version": "2.6.3",
