@@ -1,6 +1,18 @@
 {
-  "latestId": "2.5.1",
+  "latestId": "2.6.0",
   "releases": [
+    {
+      "id": "2.6.0",
+      "version": "2.6.0",
+      "type": "feature",
+      "title": "Gamet Studios Nordik v2.6.0 — Nordik Motion System (Micro-Animationen)",
+      "date": "2026-12-28",
+      "changes": [
+        "Ästhetisches Motion System im gesamten CMS: seidige View-/Tab-Übergänge mit gestaffeltem Einblenden für KPI- & Bento-Karten.",
+        "Flüssiges Seitenleisten-Einklappen, taktile Button- & Pill-Interaktionen, sanfte Modal-/Toast-/Gemini-Widget-Animationen, Medien-Hover-Zoom und flüssiger Desktop/Tablet/Mobile-Preview-Wechsel.",
+        "100 % GPU-beschleunigt und barrierefrei (respektiert „Reduzierte Bewegung“ im Betriebssystem)."
+      ]
+    },
     {
       "id": "2.5.1",
       "version": "2.5.1",
