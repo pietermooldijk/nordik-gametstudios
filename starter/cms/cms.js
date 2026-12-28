@@ -8426,11 +8426,8 @@ async function renderSnapshotsTimeline(container) {
 function renderUpdatesSettingsView(container) {
   const upd = state.updateNotice || {};
   const autoMode = upd.autoUpdate || state.systemSettings?.nordik_auto_update || 'off';
-  const localVer = upd.localVersion || state.site?.version || '2.3.1';
+  const localVer = upd.localVersion || state.site?.version || '2.3.2';
   const latestVer = upd.latestVersion || localVer;
-  const intervalMin = upd.checkIntervalMinutes || 5;
-  const webhookUrl = `${location.origin}${upd.webhookPath || '/api/v1/nordik/update/webhook'}`;
-  const webhookSecret = upd.webhookSecret || '';
 
   container.innerHTML = `
     <div style="display:flex; flex-direction:column; gap:1rem;">
@@ -8441,7 +8438,7 @@ function renderUpdatesSettingsView(container) {
               ${ci('rocket', 16)} Nordik 1-Klick- &amp; Auto-Updates
             </div>
             <div style="font-size:12.5px; color:var(--fg-muted); margin-top:0.2rem;">
-              Installiert: <strong>v${esc(localVer)}</strong> · Prüft alle <strong>${intervalMin} Minuten</strong> via GitHub-ETag (0 Rate-Limit) + Echtzeit-Webhook.
+              Installiert: <strong>v${esc(localVer)}</strong> · Prüft automatisch <strong>jede Minute</strong> via GitHub-ETag (0 Rate-Limit, SHA-256-verifiziert, Auto-Snapshot).
             </div>
           </div>
           <span style="font-size:11.5px; font-weight:600; padding:0.25rem 0.7rem; border-radius:999px; border:1px solid ${upd.hasUpdate ? 'rgba(45,205,255,0.5)' : 'rgba(52,211,153,0.4)'}; background:${upd.hasUpdate ? 'rgba(45,205,255,0.1)' : 'rgba(52,211,153,0.1)'}; color:${upd.hasUpdate ? '#7dd3fc' : '#34d399'};">
@@ -8477,26 +8474,6 @@ function renderUpdatesSettingsView(container) {
             <option value="all" ${autoMode === 'all' ? 'selected' : ''}>Alle neuen Nordik-Versionen sofort automatisch installieren</option>
           </select>
         </label>
-      </div>
-
-      <div class="cms-upload-box" style="padding:1.25rem;">
-        <div style="font-size:14px; font-weight:700; color:var(--fg); display:flex; align-items:center; gap:0.45rem;">
-          ${ci('bolt', 15)} GitHub Echtzeit-Push (Sofort-Update nach fertigem Build)
-        </div>
-        <p style="font-size:12.5px; color:var(--fg-muted); line-height:1.55; margin:0;">
-          Trage diese URL &amp; das HMAC-SHA256-Secret einmalig in GitHub unter <strong>Repo → Settings → Webhooks → Add webhook</strong> ein (Content-Type: <code>application/json</code>, Events: <strong>Releases</strong> &amp; <strong>Workflow runs</strong>). Sobald ein Release fertig gebaut ist, meldet GitHub es in Echtzeit an Nordik — und bei aktivem Auto-Update installiert sich die neue Version sofort selbst.
-        </p>
-        <div style="display:grid; gap:0.65rem;">
-          <div style="display:flex; gap:0.5rem; align-items:center;">
-            <input type="text" readonly value="${esc(webhookUrl)}" id="nk-upd-wh-url" style="flex:1; height:36px; border-radius:8px; border:1px solid var(--border); background:var(--bg); color:var(--fg); padding:0 0.7rem; font-family:ui-monospace,monospace; font-size:12px;" />
-            <button type="button" id="nk-upd-copy-url" class="btn btn--secondary btn--sm">URL kopieren</button>
-          </div>
-          <div style="display:flex; gap:0.5rem; align-items:center;">
-            <input type="text" readonly value="${esc(webhookSecret)}" id="nk-upd-wh-secret" style="flex:1; height:36px; border-radius:8px; border:1px solid var(--border); background:var(--bg); color:var(--fg); padding:0 0.7rem; font-family:ui-monospace,monospace; font-size:12px;" />
-            <button type="button" id="nk-upd-copy-secret" class="btn btn--secondary btn--sm">Secret kopieren</button>
-            <button type="button" id="nk-upd-rotate-secret" class="btn btn--secondary btn--sm" title="Neues Secret erzeugen">Neu</button>
-          </div>
-        </div>
       </div>
     </div>
   `;
@@ -8548,29 +8525,6 @@ function renderUpdatesSettingsView(container) {
       toast(val === 'off' ? '✓ Automatische Updates deaktiviert' : `✓ Auto-Update-Modus („${val}“) gespeichert`);
     } catch (err) {
       toast('❌ ' + (err?.message || 'Speichern fehlgeschlagen'));
-    }
-  });
-
-  container.querySelector('#nk-upd-copy-url')?.addEventListener('click', () => {
-    navigator.clipboard?.writeText(webhookUrl);
-    toast('✓ Webhook-URL kopiert');
-  });
-  container.querySelector('#nk-upd-copy-secret')?.addEventListener('click', () => {
-    navigator.clipboard?.writeText(webhookSecret);
-    toast('✓ Webhook-Secret kopiert');
-  });
-  container.querySelector('#nk-upd-rotate-secret')?.addEventListener('click', async () => {
-    if (!(await nkConfirm('Neues GitHub-Webhook-Secret generieren? Du musst das neue Secret danach in GitHub eintragen.', { title: 'Webhook-Secret erneuern', confirmLabel: 'Neu generieren' }))) return;
-    const res = await fetch('/api/cms.php', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': state.csrf },
-      body: JSON.stringify({ action: 'rotate_update_webhook_secret', csrf: state.csrf }),
-    });
-    const d = await res.json();
-    if (d.ok) {
-      state.updateNotice = d.updateNotice || state.updateNotice;
-      toast('✓ Neues Webhook-Secret generiert');
-      renderUpdatesSettingsView(container);
     }
   });
 }
