@@ -1,6 +1,17 @@
 {
-  "latestId": "2.2.1",
+  "latestId": "2.2.2",
   "releases": [
+    {
+      "id": "2.2.2",
+      "version": "2.2.2",
+      "type": "hotfix",
+      "title": "Gamet Studios Nordik v2.2.2 — Automatisches Changelog-Popup & Control-Hub-Link",
+      "date": "2026-12-28",
+      "changes": [
+        "Das Rust-Backend liefert jetzt cms/changelog.json (inkl. eingebautem Binary-Fallback) beim Laden des CMS aus — das „Was ist neu“-Popup erscheint ab sofort wieder automatisch nach jedem Update.",
+        "Control-Hub-Erkennung (hasControlHub) auf der Master-Instanz wieder aktiviert."
+      ]
+    },
     {
       "id": "2.2.1",
       "version": "2.2.1",
