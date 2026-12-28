@@ -32,6 +32,73 @@ pub struct LegacyCmsQuery {
     pub email: Option<String>,
 }
 
+fn persist_system_settings(state: &NordikState, payload: &HashMap<String, Value>) {
+    let allowed_keys = [
+        "site_url",
+        "discord_webhook_url",
+        "discord_role_id",
+        "nordik_ui_theme",
+        "nordik_auto_update",
+        "oidc_enabled",
+        "oidc_issuer",
+        "oidc_client_id",
+        "oidc_client_secret",
+        "oidc_admin_group",
+        "oidc_editor_group",
+        "oidc_allow_local_fallback",
+        "smtp_host",
+        "smtp_port",
+        "smtp_user",
+        "smtp_pass",
+        "smtp_from",
+        "smtp_encryption",
+        "turnstile_site_key",
+        "turnstile_secret_key",
+        "gemini_api_key",
+        "gemini_auto_translate_en",
+        "cloud_core_url",
+        "cloud_core_secret",
+        "dsgvo_retention_days",
+        "dsgvo_mode",
+    ];
+    let secret_keys = [
+        "discord_webhook_url",
+        "oidc_client_secret",
+        "smtp_pass",
+        "turnstile_secret_key",
+        "gemini_api_key",
+        "cloud_core_secret",
+    ];
+    let settings_map = payload
+        .get("systemSettings")
+        .or_else(|| payload.get("settings"))
+        .and_then(|v| v.as_object());
+    for k in allowed_keys {
+        let val_opt = settings_map
+            .and_then(|m| m.get(k))
+            .or_else(|| payload.get(k))
+            .and_then(|v| v.as_str());
+        if let Some(val) = val_opt {
+            if secret_keys.contains(&k) && val.trim().is_empty() {
+                continue;
+            }
+            if k == "nordik_ui_theme" && val != "default" && val != "nordic" {
+                continue;
+            }
+            if k == "nordik_auto_update" && !matches!(val, "off" | "patch" | "all") {
+                continue;
+            }
+            if k == "dsgvo_mode" && !matches!(val, "anonymize" | "delete") {
+                continue;
+            }
+            if k == "dsgvo_retention_days" && !matches!(val, "0" | "30" | "90" | "180" | "365") {
+                continue;
+            }
+            let _ = state.warp.db.set_setting(k, val);
+        }
+    }
+}
+
 fn extract_user(headers: &HeaderMap, state: &NordikState) -> Option<AuthUser> {
     if let Some(auth_hdr) = headers.get(header::AUTHORIZATION).and_then(|v| v.to_str().ok()) {
         if let Some(tok) = auth_hdr
@@ -363,6 +430,14 @@ pub async fn legacy_cms_get(
     let has_s = |k: &str| -> bool {
         !get_s(k).trim().is_empty()
     };
+    let dsgvo_days = {
+        let v = get_s("dsgvo_retention_days");
+        if v.is_empty() { "0".to_string() } else { v }
+    };
+    let dsgvo_mode = {
+        let v = get_s("dsgvo_mode");
+        if v.is_empty() { "anonymize".to_string() } else { v }
+    };
     let system_settings = json!({
         "nordik_ui_theme": ui_theme,
         "site_url": get_s("site_url"),
@@ -379,14 +454,20 @@ pub async fn legacy_cms_get(
         "smtp_port": get_s("smtp_port"),
         "smtp_user": get_s("smtp_user"),
         "smtp_pass_configured": has_s("smtp_pass"),
+        "smtp_pass_set": has_s("smtp_pass"),
         "smtp_from": get_s("smtp_from"),
         "smtp_encryption": get_s("smtp_encryption"),
         "turnstile_site_key": get_s("turnstile_site_key"),
         "turnstile_secret_configured": has_s("turnstile_secret_key"),
+        "turnstile_secret_set": has_s("turnstile_secret_key"),
         "gemini_api_key_configured": has_s("gemini_api_key"),
         "gemini_api_key_set": has_s("gemini_api_key"),
         "gemini_key_verified": get_s("gemini_key_verified") == "1",
         "gemini_auto_translate_en": get_s("gemini_auto_translate_en"),
+        "cloud_core_url": get_s("cloud_core_url"),
+        "cloud_core_secret_set": has_s("cloud_core_secret"),
+        "dsgvo_retention_days": dsgvo_days,
+        "dsgvo_mode": dsgvo_mode,
     });
 
     let changelog: Value = state
@@ -641,6 +722,9 @@ pub async fn legacy_cms_post(
                     }
                 }
             }
+            if user.role == "admin" && payload.contains_key("systemSettings") {
+                persist_system_settings(&state, &payload);
+            }
             let _ = state.rebuild_static_seo();
             let _ = state.warp.jobs.log_audit(&user.name, &user.email, &user.role, "cms.save_all", "Website-Inhalte gespeichert & SEO/Sitemap neu gebaut");
             // Wenn Gemini Auto-Übersetzung aktiv ist und DE-Inhalte gespeichert wurden -> im Hintergrund auf EN übersetzen
@@ -812,39 +896,7 @@ pub async fn legacy_cms_post(
             if user.role != "admin" {
                 return json_out(StatusCode::FORBIDDEN, json!({"ok": false, "error": "Admin erforderlich."}));
             }
-            let allowed_keys = [
-                "site_url", "discord_webhook_url", "discord_role_id", "nordik_ui_theme", "nordik_auto_update",
-                "oidc_enabled", "oidc_issuer", "oidc_client_id", "oidc_client_secret",
-                "oidc_admin_group", "oidc_editor_group", "oidc_allow_local_fallback",
-                "smtp_host", "smtp_port", "smtp_user", "smtp_pass", "smtp_from", "smtp_encryption",
-                "turnstile_site_key", "turnstile_secret_key", "gemini_api_key", "gemini_auto_translate_en",
-            ];
-            let secret_keys = [
-                "discord_webhook_url", "oidc_client_secret", "smtp_pass",
-                "turnstile_secret_key", "gemini_api_key",
-            ];
-            let settings_map = payload
-                .get("systemSettings")
-                .or_else(|| payload.get("settings"))
-                .and_then(|v| v.as_object());
-            for k in allowed_keys {
-                let val_opt = settings_map
-                    .and_then(|m| m.get(k))
-                    .or_else(|| payload.get(k))
-                    .and_then(|v| v.as_str());
-                if let Some(val) = val_opt {
-                    if secret_keys.contains(&k) && val.trim().is_empty() {
-                        continue;
-                    }
-                    if k == "nordik_ui_theme" && val != "default" && val != "nordic" {
-                        continue;
-                    }
-                    if k == "nordik_auto_update" && !matches!(val, "off" | "patch" | "all") {
-                        continue;
-                    }
-                    let _ = state.warp.db.set_setting(k, val);
-                }
-            }
+            persist_system_settings(&state, &payload);
             let _ = state.warp.jobs.log_audit(&user.name, &user.email, &user.role, "settings.save", "Systemeinstellungen (verschlüsselt) gespeichert");
             json_out(StatusCode::OK, json!({"ok": true}))
         }
