@@ -444,8 +444,11 @@ async function saveAll() {
       state.lastGeminiStats = data.geminiSeo;
     }
     updateSaveBtn();
-    const buildMsg = data.build?.ok ? ' · build.py ✓' : '';
-    toast('✓ Gespeichert (' + data.savedAt + ')' + buildMsg);
+    const savedLabel = data.savedAt ? ` (${data.savedAt})` : '';
+    toast('✓ Gespeichert' + savedLabel + (data.autoTranslateQueued ? ' · Gemini übersetzt im Hintergrund…' : ''));
+    if (data.autoTranslateQueued) {
+      startGeminiProgressPoll();
+    }
     if (state.tab === 'journal' && state.editingJournalIdx !== null && state.journal[state.editingJournalIdx]) {
       const post = state.journal[state.editingJournalIdx];
       setPreviewFrameUrl(`/de/journal/${post.slug}?cms_preview=1`);
@@ -5413,9 +5416,9 @@ function renderInboxSidebar(sidebar, embeddedMode) {
 
       <div class="cms-upload-box" style="margin-bottom:0.75rem; border-color:rgba(45,205,255,0.35);">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem;">
-          <div style="font-size:13px; font-weight:600; color:var(--fg); display:flex; align-items:center; gap:0.4rem;">${ci('sparkles', 15)} Google Gemini 3.8 Flash (Auto-SEO &amp; GEO)</div>
-          <span style="font-size:11px; color:${sys.gemini_api_key_set ? '#4ade80' : 'var(--fg-subtle)'}; font-weight:600;">
-            ${sys.gemini_api_key_set ? `${ci('check', 12)} Key sicher hinterlegt` : 'Kein Key'}
+          <div style="font-size:13px; font-weight:600; color:var(--fg); display:flex; align-items:center; gap:0.4rem;">${ci('sparkles', 15)} Google Gemini 2.5 Flash (Auto-SEO, GEO &amp; Übersetzung)</div>
+          <span style="font-size:11px; color:${sys.gemini_key_verified ? '#4ade80' : (sys.gemini_api_key_set ? '#fbbf24' : 'var(--fg-subtle)')}; font-weight:600;">
+            ${sys.gemini_key_verified ? `${ci('check', 12)} Verifiziert` : (sys.gemini_api_key_set ? 'Gespeichert (ungetestet)' : 'Kein Key')}
           </span>
         </div>
         <p style="font-size:12px; color:var(--fg-muted); line-height:1.5; margin:0;">
@@ -5599,8 +5602,9 @@ function renderInboxSidebar(sidebar, embeddedMode) {
       syncSysInputs();
       const btn = document.getElementById('cms-run-gemini-btn');
       const fb = document.getElementById('cms-gemini-feedback');
-      if (btn) { btn.disabled = true; btn.textContent = 'Gemini 3.8 Flash analysiert…'; }
-      if (fb) fb.textContent = 'Anfrage an Google Gemini 3.8 Flash läuft…';
+      if (btn) { btn.disabled = true; btn.textContent = 'Gemini 2.5 Flash prüft…'; }
+      if (fb) fb.textContent = 'Anfrage an Google Gemini 2.5 Flash läuft…';
+      startGeminiProgressPoll();
       try {
         const res = await fetch('/api/cms.php', {
           method: 'POST',
@@ -5613,19 +5617,15 @@ function renderInboxSidebar(sidebar, embeddedMode) {
         });
         const data = await parseJsonResponse(res);
         if (data.ok) {
-          if (data.systemSettings) state.systemSettings = data.systemSettings;
+          if (!state.systemSettings) state.systemSettings = {};
+          state.systemSettings.gemini_api_key_set = true;
+          state.systemSettings.gemini_key_verified = Boolean(data.verified !== false);
           if (data.seoGeo) state.seoGeo = data.seoGeo;
-          const st = data.geminiSeo || {};
-          if (!st.enabled) {
-            if (fb) fb.innerHTML = '<span style="color:var(--danger);">Bitte zuerst einen gültigen Gemini API Key eintragen.</span>';
-          } else if (st.errors?.length) {
-            if (fb) fb.innerHTML = `<span style="color:var(--danger);">⚠ Gemini-Fehler: ${esc(st.errors[0])}</span>`;
-          } else {
-            toast(`✓ Gemini: ${st.generated || 0} neu, ${st.cached || 0} im Cache`);
-            renderInboxSidebar(sidebar);
-            return;
-          }
+          toast('✓ Gemini 2.5 Flash verifiziert & SEO/GEO aktualisiert');
+          renderInboxSidebar(sidebar);
+          return;
         } else if (fb) {
+          if (state.systemSettings) state.systemSettings.gemini_key_verified = false;
           fb.innerHTML = `<span style="color:var(--danger);">Fehler: ${esc(data.error || 'Unbekannt')}</span>`;
         }
       } catch (err) {
@@ -8673,39 +8673,120 @@ async function renderAnalyticsView(container) {
   }
 }
 
+let _geminiPollTimer = null;
+
+function renderGeminiLiveWidget(prog) {
+  let el = document.getElementById('nk-gemini-live-toast');
+  if (!el) {
+    el = document.createElement('div');
+    el.id = 'nk-gemini-live-toast';
+    el.style.cssText = 'position:fixed; right:1.25rem; bottom:1.25rem; z-index:10050; width:min(360px, calc(100vw - 2rem)); background:var(--surface, #111117); border:1px solid var(--border-strong, rgba(255,255,255,0.16)); border-radius:14px; padding:0.95rem 1.05rem; box-shadow:0 18px 48px rgba(0,0,0,0.55); display:flex; flex-direction:column; gap:0.55rem; backdrop-filter:blur(12px);';
+    document.body.appendChild(el);
+  }
+  const isErr = prog.phase === 'error' || Boolean(prog.error);
+  const isDone = !prog.running && !isErr;
+  const pct = Math.max(0, Math.min(100, Number(prog.percent || 0)));
+  const accentCol = isErr ? '#f87171' : (isDone ? '#34d399' : 'var(--accent, #ba52ba)');
+  el.style.borderColor = isErr ? 'rgba(248,113,113,0.45)' : (isDone ? 'rgba(52,211,153,0.45)' : 'var(--accent-border, rgba(186,82,186,0.45))');
+  el.innerHTML = `
+    <div style="display:flex; align-items:center; justify-content:space-between; gap:0.5rem;">
+      <div style="font-size:12.5px; font-weight:700; color:var(--fg); display:flex; align-items:center; gap:0.4rem;">
+        ${ci('sparkles', 14)} Gemini 2.5 Flash ${prog.running ? `<span style="color:var(--fg-muted); font-weight:600;">· ${pct}%</span>` : (isErr ? '<span style="color:#f87171;">· Fehler</span>' : '<span style="color:#34d399;">· Fertig</span>')}
+      </div>
+      <button type="button" id="nk-gemini-live-close" style="background:none; border:none; color:var(--fg-muted); cursor:pointer; font-size:15px; line-height:1; padding:0.1rem 0.25rem;" title="Ausblenden">✕</button>
+    </div>
+    <div style="font-size:12px; color:${isErr ? '#fca5a5' : 'var(--fg-muted)'}; line-height:1.45;">
+      ${esc(prog.message || 'Arbeite…')}
+    </div>
+    <div style="height:5px; border-radius:999px; background:rgba(255,255,255,0.08); overflow:hidden;">
+      <div style="height:100%; width:${pct}%; background:${accentCol}; border-radius:999px; transition:width 260ms ease;"></div>
+    </div>
+  `;
+  el.querySelector('#nk-gemini-live-close')?.addEventListener('click', () => {
+    el.remove();
+    if (_geminiPollTimer) { clearInterval(_geminiPollTimer); _geminiPollTimer = null; }
+  });
+}
+
+function startGeminiProgressPoll() {
+  if (_geminiPollTimer) clearInterval(_geminiPollTimer);
+  const tick = async () => {
+    try {
+      const res = await fetch('/api/v1/nordik/gemini/status', { cache: 'no-store' });
+      if (!res.ok) return;
+      const d = await res.json();
+      const p = d?.progress;
+      if (!p || !p.message) return;
+      renderGeminiLiveWidget(p);
+      if (!p.running) {
+        clearInterval(_geminiPollTimer);
+        _geminiPollTimer = null;
+        if (p.phase === 'done') {
+          if (state.systemSettings) state.systemSettings.gemini_key_verified = true;
+          setTimeout(() => document.getElementById('nk-gemini-live-toast')?.remove(), 5500);
+        }
+      }
+    } catch { /* ignore transient */ }
+  };
+  tick();
+  _geminiPollTimer = setInterval(tick, 900);
+}
+
+function isTrulyTranslated(deItem, enItem) {
+  if (!enItem) return false;
+  try {
+    return JSON.stringify(deItem) !== JSON.stringify(enItem);
+  } catch {
+    return false;
+  }
+}
+
 function renderTranslationsAndPreviewView(container) {
+  const pagesDeObj = state.pagesDe || {};
+  const pagesEnObj = state.pagesEn || {};
+  const pageKeysDe = Object.keys(pagesDeObj);
+  const translatedPagesCount = pageKeysDe.filter((k) => isTrulyTranslated(pagesDeObj[k], pagesEnObj[k])).length;
+
   const projDe = state.projectsDe?.items || [];
   const projEn = state.projectsEn?.items || [];
-  const projEnSlugs = new Set(projEn.map((p) => p.slug));
-  const missingProj = projDe.filter((p) => !projEnSlugs.has(p.slug));
+  const projEnBySlug = new Map(projEn.map((p) => [p.slug, p]));
+  const translatedProjCount = projDe.filter((p) => isTrulyTranslated(p, projEnBySlug.get(p.slug))).length;
 
   const memDe = state.membersDe?.items || [];
   const memEn = state.membersEn?.items || [];
-  const memEnSlugs = new Set(memEn.map((m) => m.slug));
-  const missingMem = memDe.filter((m) => !memEnSlugs.has(m.slug));
+  const memEnBySlug = new Map(memEn.map((m) => [m.slug, m]));
+  const translatedMemCount = memDe.filter((m) => isTrulyTranslated(m, memEnBySlug.get(m.slug))).length;
 
   const pages = Object.entries(state.layout?.pages || {});
   const geminiSet = Boolean(state.systemSettings?.gemini_api_key_set || state.systemSettings?.gemini_api_key_configured);
+  const geminiVerified = Boolean(state.systemSettings?.gemini_key_verified);
   const autoEn = String(state.systemSettings?.gemini_auto_translate_en || '0') === '1';
+
+  const geminiBadgeText = geminiVerified
+    ? '✓ Verifiziert (Gemini 2.5 Flash)'
+    : (geminiSet ? 'Key gespeichert (ungetestet)' : 'Kein API-Key');
+  const geminiBadgeStyle = geminiVerified
+    ? ''
+    : (geminiSet ? 'color:#fbbf24; border-color:rgba(251,191,36,0.35);' : 'color:var(--fg-muted);');
 
   container.innerHTML = `
     <div style="display:flex; flex-direction:column; gap:1.25rem;">
-      <div class="nk-table-card" style="padding:1.25rem; display:flex; flex-direction:column; gap:0.9rem; border-color:${geminiSet ? 'rgba(var(--accent-rgb), 0.32)' : 'var(--border)'};">
+      <div class="nk-table-card" style="padding:1.25rem; display:flex; flex-direction:column; gap:0.9rem; border-color:${geminiVerified ? 'rgba(52,211,153,0.35)' : (geminiSet ? 'rgba(var(--accent-rgb), 0.32)' : 'var(--border)')};">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:0.75rem; flex-wrap:wrap;">
           <div>
             <div class="nk-section-title" style="display:flex; align-items:center; gap:0.45rem;">${ci('sparkles', 15)} Gemini KI-Übersetzung (DE → EN)</div>
             <p style="margin:0.2rem 0 0; font-size:12.5px; color:var(--fg-muted);">
-              Übersetzt alle deutschen Seiten, Projekte &amp; Mitglieder strukturerhaltend mit Google Gemini (URLs, Bilder, IDs &amp; Design bleiben unangetastet).
+              Übersetzt alle deutschen Seiten, Projekte &amp; Mitglieder strukturerhaltend mit Google Gemini 2.5 Flash (URLs, Bilder, IDs &amp; Design bleiben unangetastet).
             </p>
           </div>
-          <span class="nk-badge ${geminiSet ? 'nk-badge--ok' : ''}" style="${geminiSet ? '' : 'color:#fbbf24; border-color:rgba(251,191,36,0.35);'}">
-            ${geminiSet ? '✓ Gemini Key aktiv' : 'Kein Gemini Key'}
+          <span class="nk-badge ${geminiVerified ? 'nk-badge--ok' : ''}" style="${geminiBadgeStyle}">
+            ${geminiBadgeText}
           </span>
         </div>
 
         <label style="display:flex; align-items:center; gap:0.6rem; font-size:13px; color:var(--fg); cursor:pointer;">
           <input type="checkbox" id="nk-gemini-auto-en" ${autoEn ? 'checked' : ''} ${geminiSet ? '' : 'disabled'} style="width:16px; height:16px; accent-color:var(--accent);" />
-          <span><strong>Automatisch bei jedem Speichern</strong> alle geänderten deutschen Seiten auf Englisch übersetzen</span>
+          <span><strong>Automatisch bei jedem Speichern</strong> alle geänderten deutschen Seiten auf Englisch übersetzen (Live-Fortschritt unten rechts)</span>
         </label>
 
         <div style="display:flex; gap:0.6rem; flex-wrap:wrap; align-items:center;">
@@ -8718,14 +8799,18 @@ function renderTranslationsAndPreviewView(container) {
 
       <div class="nk-two-col">
         <div class="nk-table-card" style="padding:1.25rem; display:flex; flex-direction:column; gap:0.85rem;">
-          <div class="nk-section-title">Übersetzungs-Status (DE → EN)</div>
+          <div class="nk-section-title">Echter Übersetzungs-Status (DE → EN)</div>
           <div style="display:flex; justify-content:space-between; align-items:center; padding:0.75rem; border-radius:9px; background:var(--surface); border:1px solid var(--border);">
-            <div><strong>Projekte:</strong> ${projEn.length} / ${projDe.length} auf Englisch</div>
-            ${missingProj.length ? `<button type="button" id="nk-sync-proj-en" class="btn btn--primary btn--sm">${missingProj.length} von DE übernehmen</button>` : `<span class="nk-badge nk-badge--ok">✓ Vollständig</span>`}
+            <div><strong>Seiten:</strong> ${translatedPagesCount} / ${pageKeysDe.length} übersetzt</div>
+            <span class="nk-badge ${translatedPagesCount === pageKeysDe.length && pageKeysDe.length > 0 ? 'nk-badge--ok' : ''}">${translatedPagesCount === pageKeysDe.length && pageKeysDe.length > 0 ? '✓ Vollständig' : `${pageKeysDe.length - translatedPagesCount} offen`}</span>
           </div>
           <div style="display:flex; justify-content:space-between; align-items:center; padding:0.75rem; border-radius:9px; background:var(--surface); border:1px solid var(--border);">
-            <div><strong>Mitglieder:</strong> ${memEn.length} / ${memDe.length} auf Englisch</div>
-            ${missingMem.length ? `<button type="button" id="nk-sync-mem-en" class="btn btn--primary btn--sm">${missingMem.length} von DE übernehmen</button>` : `<span class="nk-badge nk-badge--ok">✓ Vollständig</span>`}
+            <div><strong>Projekte:</strong> ${translatedProjCount} / ${projDe.length} übersetzt</div>
+            <span class="nk-badge ${translatedProjCount === projDe.length && projDe.length > 0 ? 'nk-badge--ok' : ''}">${translatedProjCount === projDe.length && projDe.length > 0 ? '✓ Vollständig' : `${projDe.length - translatedProjCount} offen`}</span>
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:center; padding:0.75rem; border-radius:9px; background:var(--surface); border:1px solid var(--border);">
+            <div><strong>Mitglieder:</strong> ${translatedMemCount} / ${memDe.length} übersetzt</div>
+            <span class="nk-badge ${translatedMemCount === memDe.length && memDe.length > 0 ? 'nk-badge--ok' : ''}">${translatedMemCount === memDe.length && memDe.length > 0 ? '✓ Vollständig' : `${memDe.length - translatedMemCount} offen`}</span>
           </div>
         </div>
 
@@ -8767,11 +8852,12 @@ function renderTranslationsAndPreviewView(container) {
   });
 
   document.getElementById('nk-gemini-translate-now')?.addEventListener('click', async (e) => {
-    if (!(await nkConfirm('Alle deutschen Seiten, Projekte & Mitglieder jetzt mit Google Gemini auf Englisch übersetzen? Vorher wird automatisch ein Snapshot erstellt.', { title: 'Alle Seiten auf Englisch übersetzen', confirmLabel: 'Jetzt übersetzen' }))) return;
+    if (!(await nkConfirm('Alle deutschen Seiten, Projekte & Mitglieder jetzt mit Google Gemini 2.5 Flash auf Englisch übersetzen? Vorher wird automatisch ein Snapshot erstellt.', { title: 'Alle Seiten auf Englisch übersetzen', confirmLabel: 'Jetzt übersetzen' }))) return;
     const btn = e.currentTarget;
     btn.disabled = true;
     const orig = btn.innerHTML;
-    btn.textContent = 'Übersetze mit Gemini… (kann ~10–25 Sek. dauern)';
+    btn.textContent = 'Übersetze mit Gemini… (Live-Status unten rechts)';
+    startGeminiProgressPoll();
     try {
       const res = await fetch('/api/cms.php', {
         method: 'POST',
@@ -8783,6 +8869,7 @@ function renderTranslationsAndPreviewView(container) {
       if (d.pagesEn) state.pagesEn = d.pagesEn;
       if (d.projectsEn) state.projectsEn = d.projectsEn;
       if (d.membersEn) state.membersEn = d.membersEn;
+      if (state.systemSettings) state.systemSettings.gemini_key_verified = true;
       toast(`✓ Übersetzt: ${d.pagesTranslated || 0} Seiten, ${d.projectsTranslated || 0} Projekte, ${d.membersTranslated || 0} Mitglieder!`);
       renderTranslationsAndPreviewView(container);
     } catch (err) {
