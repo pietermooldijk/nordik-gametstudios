@@ -399,6 +399,21 @@ pub async fn legacy_cms_get(
 
     let active_user = user.as_ref().unwrap();
     let is_admin = active_user.role == "admin";
+    let totp_enabled: bool = state
+        .warp
+        .db
+        .conn()
+        .ok()
+        .and_then(|c| {
+            c.query_row(
+                "SELECT totp_enabled FROM users WHERE id = ?1",
+                params![active_user.id],
+                |r| r.get::<_, i64>(0),
+            )
+            .ok()
+        })
+        .unwrap_or(0)
+        != 0;
     let active_sessions = state
         .warp
         .auth
@@ -487,14 +502,14 @@ pub async fn legacy_cms_get(
             "unusedImages": [],
             "submissions": submissions,
             "changelog": changelog,
-            "updateNotice": { "hasUpdate": false },
+            "updateNotice": crate::updater::current_update_notice(&state),
             "users": users_list,
             "systemSettings": system_settings,
             "snapshots": snapshots,
             "auditLog": audit,
             "errorLogs": error_logs,
             "activeSessions": active_sessions,
-            "totpEnabled": false,
+            "totpEnabled": totp_enabled,
             "health": { "runtime": "WARP Engine v3 (Rust)", "ok": true },
             "seoGeo": seo_geo,
             "hasControlHub": has_control_hub,
@@ -576,6 +591,21 @@ pub async fn legacy_cms_post(
     let Some(user) = extract_user(&headers, &state) else {
         return json_out(StatusCode::UNAUTHORIZED, json!({"ok": false, "error": "Nicht angemeldet."}));
     };
+
+    // Serverseitige CSRF-Prüfung für alle Cookie-basierten Schreib-Requests (Defense in Depth)
+    if user.auth_provider != "token" {
+        let supplied_csrf = headers
+            .get("x-csrf-token")
+            .and_then(|v| v.to_str().ok())
+            .or_else(|| payload.get("csrf").and_then(|v| v.as_str()))
+            .unwrap_or("");
+        if supplied_csrf != state.warp.csrf_secret.as_str() {
+            return json_out(
+                StatusCode::FORBIDDEN,
+                json!({"ok": false, "error": "Ungültiges CSRF-Token. Bitte Seite neu laden."}),
+            );
+        }
+    }
 
     match action {
         "accept_master_consent" => {
@@ -768,7 +798,7 @@ pub async fn legacy_cms_post(
                 return json_out(StatusCode::FORBIDDEN, json!({"ok": false, "error": "Admin erforderlich."}));
             }
             let allowed_keys = [
-                "site_url", "discord_webhook_url", "discord_role_id", "nordik_ui_theme",
+                "site_url", "discord_webhook_url", "discord_role_id", "nordik_ui_theme", "nordik_auto_update",
                 "oidc_enabled", "oidc_issuer", "oidc_client_id", "oidc_client_secret",
                 "oidc_admin_group", "oidc_editor_group", "oidc_allow_local_fallback",
                 "smtp_host", "smtp_port", "smtp_user", "smtp_pass", "smtp_from", "smtp_encryption",
@@ -794,6 +824,9 @@ pub async fn legacy_cms_post(
                     if k == "nordik_ui_theme" && val != "default" && val != "nordic" {
                         continue;
                     }
+                    if k == "nordik_auto_update" && !matches!(val, "off" | "patch" | "all") {
+                        continue;
+                    }
                     let _ = state.warp.db.set_setting(k, val);
                 }
             }
@@ -812,6 +845,24 @@ pub async fn legacy_cms_post(
             );
             let sent = state.warp.jobs.emit_webhooks(&ev).await.unwrap_or(0);
             json_out(StatusCode::OK, json!({"ok": true, "sent": sent}))
+        }
+        "check_update" => {
+            if user.role != "admin" {
+                return json_out(StatusCode::FORBIDDEN, json!({"ok": false, "error": "Admin erforderlich."}));
+            }
+            match crate::updater::check_for_update(&state, true).await {
+                Ok(notice) => json_out(StatusCode::OK, json!({"ok": true, "updateNotice": notice})),
+                Err(e) => json_out(StatusCode::BAD_GATEWAY, json!({"ok": false, "error": e})),
+            }
+        }
+        "remote_core_update" | "install_update" => {
+            if user.role != "admin" {
+                return json_out(StatusCode::FORBIDDEN, json!({"ok": false, "error": "Admin erforderlich."}));
+            }
+            match crate::updater::install_latest_update(&state, &user.email).await {
+                Ok(res) => json_out(StatusCode::OK, res),
+                Err(e) => json_out(StatusCode::BAD_REQUEST, json!({"ok": false, "error": e})),
+            }
         }
         "clear_error_logs" => {
             if user.role != "admin" {
