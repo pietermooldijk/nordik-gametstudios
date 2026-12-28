@@ -166,12 +166,38 @@ pub async fn legacy_cms_get(
     // Standard-Bootstrap für cms/cms.js
     let user = extract_user(&headers, &state);
     if user.is_none() {
+        let oidc_enabled = state.warp.db.get_setting("oidc_enabled").ok().flatten().as_deref() == Some("1");
+        let oidc_issuer = state.warp.db.get_setting("oidc_issuer").ok().flatten().unwrap_or_default();
+        let oidc_cid = state.warp.db.get_setting("oidc_client_id").ok().flatten().unwrap_or_default();
+        let oidc_ready = oidc_enabled && !oidc_issuer.trim().is_empty() && !oidc_cid.trim().is_empty();
+        let allow_local = state
+            .warp
+            .db
+            .get_setting("oidc_allow_local_fallback")
+            .ok()
+            .flatten()
+            .as_deref()
+            != Some("0");
+        let ui_theme = state
+            .warp
+            .db
+            .get_setting("nordik_ui_theme")
+            .ok()
+            .flatten()
+            .unwrap_or_else(|| "default".into());
         return json_out(
             StatusCode::OK,
             json!({
                 "ok": true,
                 "authenticated": false,
                 "user": null,
+                "bootstrap": false,
+                "oidc": {
+                    "ready": oidc_ready,
+                    "allowLocal": allow_local,
+                },
+                "site": { "version": env!("CARGO_PKG_VERSION") },
+                "uiTheme": ui_theme,
                 "csrf": state.warp.csrf_secret.as_str(),
             }),
         );
