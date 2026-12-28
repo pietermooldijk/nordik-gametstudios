@@ -1,0 +1,209 @@
+{
+  "latestId": "2.1.0",
+  "releases": [
+    {
+      "id": "2.1.0",
+      "version": "2.1.0",
+      "type": "update",
+      "title": "Gamet Studios Nordik v2.1.0 — Auto-Version, UI-Farbwelten & DSGVO 2-Klick-Video",
+      "date": "2026-12-28",
+      "changes": [
+        "Zwei wählbare CMS-Farbwelten unter Einstellungen → Design & Tokens: „Studio Standard“ im originalen Gamet-Studios-Magenta (#ba52ba) und „Nordik-Farbwelt“ (Fjord Night & Oslo Snow in Nordik-Blau).",
+        "Vollautomatische Versions-Synchronisierung: Footer-Badge und CMS-Sidebar ziehen die laufende Version live aus dem Rust-Server (/api/v1/nordik/status).",
+        "Automatisches Favicon-Fallback (/favicon.ico + Apple-Touch-Icon) direkt aus den Marken-Einstellungen.",
+        "DSGVO 2-Klick-Consent für YouTube/Vimeo-Videoblöcke, neuer Highlights-Grid-Baustein im Visual Studio & editierbare E-Mail-Antwortvorlagen.",
+        "Saubere eingeklappte Seitenleiste mit vertikal zentrierten Profil-, Theme- & Logout-Icons."
+      ]
+    },
+    {
+      "id": "2.0.0",
+      "version": "2.0.0",
+      "type": "update",
+      "title": "Gamet Studios Nordik v2.0 — 100 % Rust Backend (WARP Engine v3) & Enterprise UI",
+      "date": "2026-12-27",
+      "changes": [
+        "Vollständige Modernisierung des Backends auf Rust (WARP Engine v3 + Nordik CMS v2) — kein PHP oder Python im Betrieb mehr erforderlich (~1,4 MB RAM).",
+        "Neues Enterprise-Design mit einklappbarer Seitenleiste, Startseiten-Cockpit, WordPress-Seitenverwaltung, Elementor-Pro Vollbild-Visual-Studio mit Live-Drag-&-Drop-Vorschau, Undo/Redo und Google-SERP-Preview.",
+        "Zentraler Einstellungs-Hub: Design & Tokens (live auf der Website), Cookie-freie Analytics, Übersetzungen & 24h-Vorschau-Links, Globale Blöcke, Snapshots, Team & Authentik SSO sowie Discord-Integrationen.",
+        "Vollständige Sicherheitshärtung: Envelope AEAD enc:v2:-Verschlüsselung aller Secrets, Argon2id-Passwörter, globale HTTP-Security-Header, Sperre von /admin/ & Quellcode-Dateien, einheitliche Nordik-Modals statt Browser-Popups."
+      ]
+    },
+    {
+      "id": "1.8.1",
+      "version": "1.8.1",
+      "type": "update",
+      "title": "Gamet Studios Nordik v1.8.1 — Optionale Nordik-Farbwelt (Fjord Night & Oslo Snow)",
+      "date": "2026-12-18",
+      "changes": [
+        "Neue optionale System-Farbwelt unter System → Betrieb: Umschaltbar zwischen „Studio Standard“ und der skandinavischen „Nordik-Farbwelt“ (Fjord Night im Dark Mode, Oslo Snow mit Nordik-Blau #1d1b47 im Light Mode).",
+        "Sofortige Live-Vorschau ohne Neuladen, dauerhafte Speicherung in der SQLite-Datenbank und automatische Übernahme auf Login-Screen, Splash-Screen und Admin-Dashboard."
+      ]
+    },
+    {
+      "id": "1.8.0",
+      "version": "1.8",
+      "type": "update",
+      "title": "Gamet Studios Nordik v1.8 — Neues Nordik Rebranding & System-Design",
+      "date": "2026-12-18",
+      "changes": [
+        "Offizielles Rebranding: Gamet Studios CMSS heißt ab sofort Gamet Studios Nordik.",
+        "Fest integriertes Nordik-Logo im System-Header sowie Nordik-System-Logo auf dem Login-Screen — automatisch in Weiß im Dark Mode und im Nordik-Blau (#1d1b47) im Light Mode.",
+        "Weißes Nordik-Icon als eigenes System-Favicon für die Nordik-Oberfläche; das Kunden-Favicon auf der öffentlichen Webseite bleibt vollständig unberührt.",
+        "Integritätsgeschützte System-Logos: Alle Nordik-Systemlogos sind direkt im signierten Core verankert und werden automatisch per Core-Update verteilt."
+      ]
+    },
+    {
+      "id": "1.7.0",
+      "version": "1.7",
+      "type": "update",
+      "title": "Gamet Studios CMSS v1.7 — Enterprise Asset Management, DSGVO, 2FA & Remote-Updates",
+      "date": "2026-12-05",
+      "changes": [
+        "Enterprise Asset Management über Cloud Core: Automatische Responsive-WebP-Varianten (400w, 800w, 1600w via cwebp) sowie serverseitige Video-Komprimierung & Poster-Generierung via ffmpeg.",
+        "Medien-Papierkorb (30 Tage): Gelöschte Bilder und Videos landen zuerst 30 Tage im geschützten Papierkorb und können per 1 Klick wiederhergestellt oder endgültig entfernt werden.",
+        "Copyright- & Lizenz-Verwaltung pro Medium: Rechteinhaber, Lizenztyp und Ablaufdatum direkt im Medien-Manager pflegen — inkl. automatischer Ablaufwarnungen.",
+        "Stille Gemini-Helfer im Hintergrund (ohne Kreativitätsverlust): Automatische Bild-Alt-Texte beim Upload, Journal-Teaser & Kategorien nur wenn leer, leiser DE→EN Projekt-Sync für fehlende Übersetzungen und automatische Postfach-Triage-Labels.",
+        "DSGVO-Automatik im Postfach: Konfigurierbare Aufbewahrungsfrist (30/90/180/365 Tage) mit automatischer Anonymisierung oder Löschung, 1-Klick DSGVO-Datenauskunft (Art. 15 PDF) sowie manuelle Anonymisierung.",
+        "2FA (Authenticator-App / RFC 6238 TOTP) & Aktive Sessions: Lokale Accounts mit Authenticator-App schützen + eingeloggte Geräte im System-Tab einsehen und einzeln oder per „Alle anderen abmelden“ beenden.",
+        "Signiertes Remote-Core-Update über die Masterseite: RSA-2048-signierte & AES-256-verschlüsselte Core-Update-ZIPs direkt im Dashboard & wegklickbaren Update-Banner installieren (manuelles ZIP-Update bleibt als Fallback erhalten).",
+        "Verbesserter Control Hub (/control/): Studio-Design mit KPI-Karten, Live-Suche, Filtern, Notizen, Offline-Erkennung für reine WARP-Engine-Apps und Alle-Anpingen."
+      ]
+    },
+    {
+      "id": "1.6.0",
+      "version": "1.6",
+      "type": "update",
+      "title": "Gamet Studios CMSS v1.6 — Cloud Core C++20, Fullscreen-Onboarding & Sicherheit",
+      "date": "2026-12-01",
+      "changes": [
+        "Gamet Studios Cloud Core (C++20 Docker-Backend): Schnelle Journal-Volltextsuche, automatische 1200×630 OpenGraph-Vorschaubilder aus Gemini SEO/GEO, tägliche Cloud-Backups und 1-Klick PDF-Export für Postfach-Anfragen & Bewerbungen.",
+        "Fullscreen-Onboarding mit Datenschutz-Consent-Gate: Animierter 3-Schritte-Startassistent (Projektname, Dark/White Mode, Clean-Design, Wo-ist-was-Tour) — verbindet sich erst nach ausdrücklicher Einwilligung zur IP-Speicherung, Seitenprüfung & Remote-Sperre mit Masterserver & Cloud Core.",
+        "Bot- & DDoS-Schutz: 30-Minuten-Cooldown pro IP-Adresse beim Erstellen neuer Seiten, Rate-Limits auf Suche/Passwort-Reset/Error-Logs, Payload-Größenlimit (26 MB) und Sicherheits-Header.",
+        "Team-Login Passwort-Reset per E-Mail (noreply@gametstudios.media) über integrierten SMTP-Client inkl. Brute-Force- & Bot-Rate-Limit.",
+        "Zentrales Error-Log im System-Tab: Protokolliert aufpoppende Fehler-Toasts sowie JS-/Promise-Fehler automatisch in SQLite.",
+        "YouTube- & Vimeo-Video-Einbettung in Video-Blöcken und Journal-Artikeln, vereinfachte Hero-Button-Hover-Animation sowie Option für komplett cleanes Design ohne Farbpunkte oder Verläufe."
+      ]
+    },
+    {
+      "id": "1.5.0",
+      "version": "1.5",
+      "type": "update",
+      "title": "Gamet Studios CMSS v1.5 — WYSIWYG-Editor, Resize-Handles & Medien-Dateimanager",
+      "date": "2026-11-22",
+      "changes": [
+        "WYSIWYG-Bearbeitung direkt in der Vorschau: Texte, Überschriften, Zitate und Bildunterschriften direkt anklicken und wie in Word formatieren (Fett, Kursiv, Unterstrichen, Links) — inklusive Live-Synchronisierung.",
+        "Drag-to-Resize für Bausteine & Spalten: Bilder, Textblöcke und Layout-Elemente per ↘-Anfasser direkt größer/kleiner ziehen mit automatischer Layout-Anpassung.",
+        "Neuer Medien-Dateimanager im Vollbild: Ohne störende Seitenvorschau, mit Ordnerstruktur links, Suchfeld, Ungenutzt-Filter sowie Umschaltung zwischen Galerie- und Listenansicht.",
+        "Coolicons SVG-Icons im gesamten CMSS statt Emojis.",
+        "Authentik-SSO-Fix: Rollenwechsel (Admin / Editor) werden jetzt auch bei laufenden Sessions live über den Userinfo-Endpunkt aktualisiert.",
+        "Mitglieder-Vorschau-Fix: Beim Ändern oder Hochladen eines Profilbilds bleibt die Vorschau jetzt zuverlässig auf der Profil-Detailseite des Mitglieds."
+      ]
+    },
+    {
+      "id": "1.4.2",
+      "version": "1.4.2",
+      "type": "update",
+      "title": "Gamet Studios CMSS v1.4.2 — Gemini Auto-SEO & GEO + WARP Engine v2.0",
+      "date": "2026-11-22",
+      "changes": [
+        "Google Gemini Auto-SEO & GEO (gemini-3.8-flash mit automatischem Fallback auf gemini-3.5-flash-lite & gemini-3.7-flash): Generiert beim Speichern automatisch SEO-Titles, Meta-Descriptions, OpenGraph, /llms.txt und Schema.org FAQPage JSON-LD für geänderte Projekte, Blogposts und Seiten.",
+        "API-Key-Sicherheit: Der Gemini API Key wird ausschließlich serverseitig in der geschützten SQLite-DB gespeichert und niemals an den Browser ausgeliefert.",
+        "WARP / Gamet Studios Engine v2.0 im Systemkern: SQLite Query-Store, TTL-Cache, Background-Job-Queue, Bearer-API-Tokens, AES-256-GCM & HMAC-Tokens sowie Frontend-SDK (engine.js).",
+        "Verstärkter Lizenz- & Integritätsschutz (15-Dateien-SHA-256-Siegel + RSA-SHA256-signierte Masterserver-Quittungen) sowie aktualisierte Dokumentation & Blanko-Framework-Exports."
+      ]
+    },
+    {
+      "id": "1.4.1-hotfix",
+      "version": "1.4.1",
+      "type": "hotfix",
+      "title": "Hotfix v1.4.1 — RAM- & GPU-Performance-Optimierung",
+      "date": "2026-11-21",
+      "changes": [
+        "Drastisch reduzierter Arbeitsspeicher-Verbrauch (insbesondere Safari/macOS Retina): Dauerhafte GPU-Layer (will-change, translate3d und große CSS-Blur-Filter auf Gradienten) wurden entfernt bzw. nach Animationsende automatisch freigegeben.",
+        "Filmkorn-Overlay optimiert: Gekachelte 160px-SVG-Textur ohne ressourcenintensiven Fullscreen-Blend-Buffer.",
+        "Intelligentes Video- & Medien-Management: Hintergrundvideos pausieren automatisch außerhalb des sichtbaren Bereichs sowie in inaktiven Tabs; Hintergrundbilder laden lazy & asynchron.",
+        "Animationen & Smooth-Scroll (GSAP/Lenis) pausieren bei inaktiven Tabs; Medienbibliothek im CMSS spielt Video-Vorschauen erst beim Hover ab."
+      ]
+    },
+    {
+      "id": "1.4.0",
+      "version": "1.4",
+      "type": "update",
+      "title": "Gamet Studios CMSS v1.4 — Siri-Style Cmd+K Command Palette & Startbildschirm",
+      "date": "2026-11-20",
+      "changes": [
+        "Neues Start-Dashboard: Beim Öffnen des CMSS landest du auf einer übersichtlichen Startseite mit Schnellstatistiken, Direktaktionen und Update-Status.",
+        "Automatische Update-Benachrichtigung: Sobald auf gametstudios.media eine neuere Version erscheint, wird im Dashboard automatisch ein Update-Hinweis mit Link zum Discord angezeigt.",
+        "Siri-Style Command Palette (Cmd+K / Strg+K): Natürliche Befehle wie „Wartungsmodus an“, „Neuer Blogpost“, „Bild einfügen“, „Handy-Vorschau“ oder Seitennamen eintippen und direkt ausführen.",
+        "Apple-Style Startbildschirm, CMSS-Badge im Footer und Wartungsmodus-Fix."
+      ]
+    },
+    {
+      "id": "1.3.0",
+      "version": "1.3",
+      "type": "update",
+      "title": "Gamet Studios CMSS v1.3 — Visual Drag & Drop Page Builder",
+      "date": "2026-11-20",
+      "changes": [
+        "Direktes Drag & Drop in der Live-Vorschau: Alle Abschnitte lassen sich per „⠿ Ziehen“ direkt in der Vorschau verschieben, per Toolbar hoch/runter bewegen, duplizieren oder löschen.",
+        "Neue Bausteine-Palette (wie WordPress/Elementor): Spalten-Layout (1–4 Spalten), Textblock, Bild, Bild + Text, Video (MP4/YouTube), Buttons, Zitat, FAQ/Accordion und Trennlinie/Abstand per Drag & Drop in die Vorschau ziehen.",
+        "Elemente direkt in ein Layout einbauen & nebeneinander ziehen: Bausteine lassen sich an den linken/rechten Rand eines Elements ziehen, um automatisch neue Spalten zu erzeugen.",
+        "AES-256-verschlüsselte Core-Update-ZIPs mit Master-Passwort (verhindert Manipulation und automatisches Entpacken durch macOS/Safari)."
+      ]
+    },
+    {
+      "id": "1.2.1-hotfix",
+      "version": "1.2",
+      "type": "hotfix",
+      "title": "Hotfix v1.2.1 — Aufgeräumte Topbar & automatische Versionsnummer",
+      "date": "2026-11-19",
+      "changes": [
+        "Topbar aufgeräumt: Kompaktes CMSS-Logo, klickbare Versions-Pill (öffnet Neuigkeiten) und kürzerer Abmelden-Button ohne Überlappung.",
+        "Versionsnummer wird bei jedem Core-Update automatisch aus cms/changelog.json übernommen (im CMSS und in data/site.json)."
+      ]
+    },
+    {
+      "id": "1.2.0",
+      "version": "1.2",
+      "type": "update",
+      "title": "Gamet Studios CMSS v1.2 — Betrieb, Redaktion & Medien-Suite",
+      "date": "2026-11-19",
+      "changes": [
+        "Update- & Hotfix-Meldungen: Beim ersten Öffnen nach jedem Update oder Hotfix erscheint automatisch eine Übersicht aller Änderungen.",
+        "System-Health-Check (Admin): Zeigt PHP-Version, Schreibrechte (644/755), SQLite, cURL, ZipArchive, GD/WebP und Authentik-Status auf einen Blick.",
+        "Automatische Snapshots & 1-Klick-Rollback: Vor jedem Speichern wird automatisch ein JSON-Snapshot angelegt (die letzten 15 Stände wiederherstellbar).",
+        "Audit-Log (Admin): Protokolliert in SQLite, wer wann welche Änderungen, Uploads oder Exporte durchgeführt hat.",
+        "Wartungsmodus-Schalter: Besucher sehen eine Wartungsseite, während eingeloggte Teammitglieder normal weiterarbeiten können.",
+        "Entwürfe & geplante Veröffentlichung: Projekte und Journal-Posts lassen sich als Entwurf markieren oder zeitlich planen.",
+        "SEO- & OpenGraph-Editor pro Seite: Titel, Meta-Description, OG-Bild und Indexierung direkt im Seiten-Editor anpassbar.",
+        "Impressum & Datenschutz im CMSS editierbar: Rechtstexte lassen sich auf Wunsch direkt im CMSS pflegen.",
+        "Redirect-Manager: Einfache Weiterleitungen (z. B. /alt → /de/projekte) direkt im CMSS verwalten.",
+        "Automatische WebP-Konvertierung & Komprimierung beim Bildupload (JPG/PNG → WebP, max. 1920px) + Finder für ungenutzte Medien.",
+        "Automatischer sitemap.xml-Generator bei jedem Speichern."
+      ]
+    },
+    {
+      "id": "1.1.1-hotfix",
+      "version": "1.1",
+      "type": "hotfix",
+      "title": "Hotfix v1.1.1 — Authentik & Vorschau",
+      "date": "2026-11-18",
+      "changes": [
+        "Authentik-Logout ohne Query-Parameter-Konflikt korrigiert.",
+        "Live-Vorschau im CMSS flackert beim Tippen nicht mehr (Animationen im Preview-Modus deaktiviert).",
+        "Automatische 644/755-Rechte beim Core-Update-ZIP-Import auf Plesk."
+      ]
+    },
+    {
+      "id": "1.1.0",
+      "version": "1.1",
+      "type": "update",
+      "title": "Gamet Studios CMSS v1.1 — Authentik SSO & Rollen",
+      "date": "2026-11-18",
+      "changes": [
+        "Authentik OpenID Connect (OIDC) als Haupt-Login integriert.",
+        "Zwei Rollen eingeführt: Admin (Vollzugriff) und Editor (Inhalte & Postfach)."
+      ]
+    }
+  ]
+}
