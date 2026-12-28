@@ -10,6 +10,12 @@
 //! - Beendet sich danach sauber mit Exit-Code 0, sodass `systemd` (`Restart=always`) sofort die neue Version startet.
 
 use crate::NordikState;
+use axum::{
+    body::Bytes,
+    http::{HeaderMap, StatusCode},
+    response::{IntoResponse, Response},
+    Json,
+};
 use flate2::read::GzDecoder;
 use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
@@ -17,13 +23,15 @@ use std::io::Cursor;
 use std::path::PathBuf;
 use std::time::Duration;
 use tar::Archive;
+use warp_crypto::{random_hex, webhook_hmac_hex};
 
 const GITHUB_LATEST_API: &str =
     "https://api.github.com/repos/pietermooldijk/nordik-gametstudios/releases/latest";
 const ALLOWED_DOWNLOAD_PREFIX: &str =
     "https://github.com/pietermooldijk/nordik-gametstudios/releases/download/";
 const MAX_RELEASE_BYTES: usize = 45 * 1024 * 1024;
-const CHECK_INTERVAL_SECS: i64 = 6 * 3600;
+/// Alle 5 Minuten mit GitHub-ETag (`If-None-Match` -> 304 zählt nicht gegen das Rate-Limit!)
+const CHECK_INTERVAL_SECS: i64 = 300;
 
 /// Parst eine SemVer-Version wie `"v2.3.0"` oder `"2.3.0-alpha.1"` in `(major, minor, patch)`.
 pub fn parse_semver(raw: &str) -> Option<(u64, u64, u64)> {
@@ -68,8 +76,49 @@ pub fn can_self_update() -> bool {
     }
 }
 
+/// Liefert oder erzeugt das verschlüsselte GitHub-Webhook-Secret (`enc:v2:` in SQLite).
+pub fn get_or_create_webhook_secret(state: &NordikState) -> String {
+    if let Ok(Some(existing)) = state.warp.db.get_setting("nordik_update_webhook_secret") {
+        let trimmed = existing.trim();
+        if trimmed.len() >= 24 {
+            return trimmed.to_string();
+        }
+    }
+    let fresh = random_hex(24);
+    let _ = state.warp.db.set_setting("nordik_update_webhook_secret", &fresh);
+    fresh
+}
+
+pub fn rotate_webhook_secret(state: &NordikState) -> String {
+    let fresh = random_hex(24);
+    let _ = state.warp.db.set_setting("nordik_update_webhook_secret", &fresh);
+    fresh
+}
+
+/// Prüft GitHubs `X-Hub-Signature-256: sha256=<hex>` in konstanter Zeit.
+pub fn verify_github_signature(secret: &str, body: &[u8], sig_header: &str) -> bool {
+    let Some(supplied_hex) = sig_header.trim().strip_prefix("sha256=") else {
+        return false;
+    };
+    if secret.is_empty() || supplied_hex.len() != 64 {
+        return false;
+    }
+    let Ok(expected) = webhook_hmac_hex(body, secret) else {
+        return false;
+    };
+    if expected.len() != supplied_hex.len() {
+        return false;
+    }
+    // Constant-time Vergleich
+    let mut diff: u8 = 0;
+    for (a, b) in expected.bytes().zip(supplied_hex.to_ascii_lowercase().bytes()) {
+        diff |= a ^ b;
+    }
+    diff == 0
+}
+
 /// Liefert den aktuellen Update-Status aus SQLite für `GET /api/cms.php`.
-pub fn current_update_notice(state: &NordikState) -> Value {
+pub fn current_update_notice(state: &NordikState, include_admin_secret: bool) -> Value {
     let local = env!("CARGO_PKG_VERSION").to_string();
     let latest = state
         .warp
@@ -102,6 +151,11 @@ pub fn current_update_notice(state: &NordikState) -> Value {
         .unwrap_or_else(|| "off".into());
 
     let has_update = !latest.is_empty() && is_newer_version(&latest, &local);
+    let webhook_secret = if include_admin_secret {
+        Some(get_or_create_webhook_secret(state))
+    } else {
+        None
+    };
     json!({
         "hasUpdate": has_update,
         "localVersion": local,
@@ -110,10 +164,13 @@ pub fn current_update_notice(state: &NordikState) -> Value {
         "lastCheck": last_check,
         "autoUpdate": auto_update,
         "canSelfUpdate": can_self_update(),
+        "checkIntervalMinutes": CHECK_INTERVAL_SECS / 60,
+        "webhookPath": "/api/v1/nordik/update/webhook",
+        "webhookSecret": webhook_secret,
     })
 }
 
-/// Fragt die GitHub-Release-API nach der neuesten Nordik-Version ab.
+/// Fragt die GitHub-Release-API mit ETag (`If-None-Match`) nach der neuesten Nordik-Version ab.
 pub async fn check_for_update(state: &NordikState, force: bool) -> Result<Value, String> {
     let now = chrono::Utc::now().timestamp();
     let last_ts: i64 = state
@@ -126,7 +183,7 @@ pub async fn check_for_update(state: &NordikState, force: bool) -> Result<Value,
         .unwrap_or(0);
 
     if !force && (now - last_ts) < CHECK_INTERVAL_SECS {
-        return Ok(current_update_notice(state));
+        return Ok(current_update_notice(state, false));
     }
 
     let client = reqwest::Client::builder()
@@ -135,15 +192,34 @@ pub async fn check_for_update(state: &NordikState, force: bool) -> Result<Value,
         .build()
         .map_err(|e| e.to_string())?;
 
-    let resp = client
+    let mut req = client
         .get(GITHUB_LATEST_API)
-        .header("Accept", "application/vnd.github+json")
+        .header("Accept", "application/vnd.github+json");
+    if !force {
+        if let Ok(Some(etag)) = state.warp.db.get_setting("nordik_github_etag") {
+            if !etag.trim().is_empty() {
+                req = req.header("If-None-Match", etag.trim());
+            }
+        }
+    }
+
+    let resp = req
         .send()
         .await
         .map_err(|e| format!("GitHub-Abfrage fehlgeschlagen: {e}"))?;
 
+    let now_iso = chrono::Utc::now().to_rfc3339();
+    if resp.status() == reqwest::StatusCode::NOT_MODIFIED {
+        let _ = state.warp.db.set_setting("nordik_last_update_check", &now_iso);
+        let _ = state.warp.db.set_setting("nordik_last_update_check_ts", &now.to_string());
+        return Ok(current_update_notice(state, false));
+    }
+
     if !resp.status().is_success() {
         return Err(format!("GitHub API HTTP {}", resp.status()));
+    }
+    if let Some(etag) = resp.headers().get("etag").and_then(|v| v.to_str().ok()) {
+        let _ = state.warp.db.set_setting("nordik_github_etag", etag);
     }
     let rel: Value = resp.json().await.map_err(|e| e.to_string())?;
     let tag = rel
@@ -175,7 +251,6 @@ pub async fn check_for_update(state: &NordikState, force: bool) -> Result<Value,
         }
     }
 
-    let now_iso = chrono::Utc::now().to_rfc3339();
     let _ = state.warp.db.set_setting("nordik_latest_version", &tag);
     let _ = state.warp.db.set_setting("nordik_latest_title", &title);
     let _ = state.warp.db.set_setting("nordik_latest_asset_url", &asset_url);
@@ -183,7 +258,75 @@ pub async fn check_for_update(state: &NordikState, force: bool) -> Result<Value,
     let _ = state.warp.db.set_setting("nordik_last_update_check", &now_iso);
     let _ = state.warp.db.set_setting("nordik_last_update_check_ts", &now.to_string());
 
-    Ok(current_update_notice(state))
+    Ok(current_update_notice(state, false))
+}
+
+/// Echtzeit-GitHub-Webhook (`POST /api/v1/nordik/update/webhook`):
+/// Reagiert sofort auf fertige Releases / Workflow-Runs und startet bei aktivem Auto-Update direkt die Installation.
+pub async fn handle_github_webhook(
+    state: NordikState,
+    headers: HeaderMap,
+    body: Bytes,
+) -> Response {
+    let secret = get_or_create_webhook_secret(&state);
+    let sig = headers
+        .get("x-hub-signature-256")
+        .and_then(|v| v.to_str().ok())
+        .unwrap_or("");
+    if !verify_github_signature(&secret, &body, sig) {
+        return (
+            StatusCode::UNAUTHORIZED,
+            Json(json!({"ok": false, "error": "Ungültige GitHub-Webhook-Signatur."})),
+        )
+            .into_response();
+    }
+
+    let event = headers
+        .get("x-github-event")
+        .and_then(|v| v.to_str().ok())
+        .unwrap_or("");
+    if event == "ping" {
+        return (StatusCode::OK, Json(json!({"ok": true, "pong": true}))).into_response();
+    }
+
+    let payload: Value = serde_json::from_slice(&body).unwrap_or_else(|_| json!({}));
+    let should_trigger = match event {
+        "release" => matches!(
+            payload.get("action").and_then(|v| v.as_str()),
+            Some("released" | "published" | "edited")
+        ),
+        "workflow_run" => {
+            payload.get("action").and_then(|v| v.as_str()) == Some("completed")
+                && payload
+                    .get("workflow_run")
+                    .and_then(|w| w.get("conclusion"))
+                    .and_then(|v| v.as_str())
+                    == Some("success")
+        }
+        _ => false,
+    };
+
+    if !should_trigger {
+        return (StatusCode::OK, Json(json!({"ok": true, "ignored": true}))).into_response();
+    }
+
+    tokio::spawn(async move {
+        if let Ok(notice) = check_for_update(&state, true).await {
+            let has_update = notice.get("hasUpdate").and_then(|v| v.as_bool()).unwrap_or(false);
+            let mode = notice.get("autoUpdate").and_then(|v| v.as_str()).unwrap_or("off");
+            let latest = notice.get("latestVersion").and_then(|v| v.as_str()).unwrap_or("");
+            let local = env!("CARGO_PKG_VERSION");
+
+            let should_auto = has_update
+                && can_self_update()
+                && (mode == "all" || (mode == "patch" && is_patch_update(latest, local)));
+            if should_auto {
+                let _ = install_latest_update(&state, "GitHub-Webhook Auto-Updater").await;
+            }
+        }
+    });
+
+    (StatusCode::ACCEPTED, Json(json!({"ok": true, "triggered": true}))).into_response()
 }
 
 /// Verifiziert eine Datei gegen eine `SHA256SUMS.txt`-Zeile.
@@ -459,5 +602,11 @@ mod tests {
         let sums = format!("{hex}  nordik-cms-v2-release.tar.gz\n");
         assert!(verify_sha256_sums(data, &sums, "nordik-cms-v2-release.tar.gz"));
         assert!(!verify_sha256_sums(b"tampered", &sums, "nordik-cms-v2-release.tar.gz"));
+
+        let secret = "super-secret-webhook-key-123456";
+        let sig = format!("sha256={}", webhook_hmac_hex(data, secret).unwrap());
+        assert!(verify_github_signature(secret, data, &sig));
+        assert!(!verify_github_signature(secret, b"tampered", &sig));
+        assert!(!verify_github_signature("wrong-secret", data, &sig));
     }
 }
