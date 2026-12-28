@@ -1,5 +1,8 @@
 # Changelog — Gamet Studios Nordik CMS
 
+## [2.5.1] — 2026-12-28
+- **Seitenleiste entschlackt (`enterprise.css`):** Trennlinie zwischen Nordik-Logo und Suchfeld entfernt sowie Badge-Umrandungen in der Seitenleiste (aktive Menüpunkte, `⌘K`, Version & Hilfe) für einen ruhigeren, cleaneren Look entfernt.
+
 ## [2.5.0] — 2026-12-28
 - **Live-Fortschritts-Widget für Gemini (`GET /api/v1/nordik/gemini/status`):** Dauerhaftes Live-Status-Widget unten rechts im CMS mit echtem Prozent-Fortschrittsbalken und aktuellem Arbeitsschritt (bei jedem Speichern, jeder neuen Seite, jeder Übersetzung und jedem SEO-Check).
 - **Gemini SEO/GEO-Test (`run_gemini_seo`) in Rust implementiert:** Prüft den API-Key live gegen `gemini-2.5-flash` (statt altem Text „3.8 Flash“ & „Unbekannte CMS-Aktion“), generiert echte `seo-geo.json`-Fakten und setzt `gemini_key_verified`.
