@@ -1,6 +1,17 @@
 {
-  "latestId": "2.2.0",
+  "latestId": "2.2.1",
   "releases": [
+    {
+      "id": "2.2.1",
+      "version": "2.2.1",
+      "type": "hotfix",
+      "title": "Gamet Studios Nordik v2.2.1 — Echter Blanko Framework Export (.zip) in Rust",
+      "date": "2026-12-28",
+      "changes": [
+        "Blanko Nordik Framework Export (.zip) erzeugt jetzt eine 100 % neutrale Starter-Instanz ohne jegliche Gamet-Studios-Daten, Medien, Datenbanken, Master-Keys oder Control-Hub-Dateien.",
+        "Vollständige Rust-Implementierung für Webseiten-Backup (.zip), Core-Update (.zip) und Standalone WARP-Engine-Export."
+      ]
+    },
     {
       "id": "2.2.0",
       "version": "2.2.0",
