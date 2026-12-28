@@ -55,7 +55,12 @@ async fn main() {
         }
     }
     let warp_state = HttpState::new(db, &apps_dir, &uploads_dir);
-    let nordik_state = NordikState::new(warp_state, &data_dir, &snapshots_dir);
+    let mut nordik_state = NordikState::new(warp_state, &data_dir, &snapshots_dir);
+    nordik_state.warp.static_root = static_root.clone();
+    nordik_cms::telemetry::spawn_background_sync(
+        nordik_state.clone(),
+        format!("http://{bind_addr}"),
+    );
     let router = build_nordik_router(nordik_state, static_root.as_deref());
 
     println!("Gamet Studios Nordik CMS v{} läuft auf http://{bind_addr}", env!("CARGO_PKG_VERSION"));
