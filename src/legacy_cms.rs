@@ -386,6 +386,17 @@ pub async fn legacy_cms_get(
         "gemini_api_key_configured": has_s("gemini_api_key"),
     });
 
+    let changelog: Value = state
+        .warp
+        .static_root
+        .as_deref()
+        .and_then(|r| std::fs::read_to_string(r.join("cms/changelog.json")).ok())
+        .and_then(|raw| serde_json::from_str(&raw).ok())
+        .or_else(|| serde_json::from_str(include_str!("../starter/cms/changelog.json")).ok())
+        .unwrap_or_else(|| json!({"latestId": env!("CARGO_PKG_VERSION"), "releases": []}));
+
+    let has_control_hub = crate::telemetry::is_master_instance(&state);
+
     let active_user = user.as_ref().unwrap();
     let is_admin = active_user.role == "admin";
     let active_sessions = state
@@ -475,7 +486,7 @@ pub async fn legacy_cms_get(
             "mediaMeta": media_meta,
             "unusedImages": [],
             "submissions": submissions,
-            "changelog": { "releases": [] },
+            "changelog": changelog,
             "updateNotice": { "hasUpdate": false },
             "users": users_list,
             "systemSettings": system_settings,
@@ -486,7 +497,7 @@ pub async fn legacy_cms_get(
             "totpEnabled": false,
             "health": { "runtime": "WARP Engine v3 (Rust)", "ok": true },
             "seoGeo": seo_geo,
-            "hasControlHub": false,
+            "hasControlHub": has_control_hub,
         }),
     )
 }
