@@ -1,5 +1,9 @@
 # Changelog — Gamet Studios Nordik CMS
 
+## [2.1.3] — 2026-12-28
+- **Authentik OIDC Login-Loop Fix:** OIDC-Benutzer werden beim Callback automatisch in der lokalen `users`-Tabelle provisioniert/synchronisiert (`AuthService::provision_oidc_user`), sodass die Session-Prüfung (`user_sessions JOIN users`) in Nordik CMS und im Control Hub sofort greift.
+- **OIDC Cookie-Sicherheit:** `warp_session`-Cookie wird nach OIDC-Callback hinter HTTPS jetzt automatisch mit `; Secure` gesetzt und im Audit-Log erfasst.
+
 ## [2.1.2] — 2026-12-28
 - **OIDC Login-Screen Fix:** Unangemeldetes `GET /api/cms.php` liefert jetzt `oidc.ready`, `oidc.allowLocal`, `site.version` und `uiTheme` mit, sodass der **„Mit Authentik anmelden“**-Button und das gewählte CMS-Theme sofort auf dem Login-Screen erscheinen.
 
